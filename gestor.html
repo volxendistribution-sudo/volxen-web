@@ -577,7 +577,7 @@
 
                         <div class="gs-cart-layout">
                             <div class="gs-cart-main">
-                                <label class="gs-cart-select-all">
+                                <label class="gs-cart-select-all" for="gsCartSelectAll">
                                     <input id="gsCartSelectAll" type="checkbox" checked>
                                     <span>Seleccionar todos para este vale</span>
                                 </label>
@@ -833,8 +833,8 @@
                 </button>
             </div>
             <div class="gs-receipt-options">
-                <label><input id="gsReceiptAddress" type="checkbox"> Incluir dirección</label>
-                <label><input id="gsReceiptPhone" type="checkbox"> Incluir teléfono</label>
+                <label for="gsReceiptAddress"><input id="gsReceiptAddress" type="checkbox"> Incluir dirección</label>
+                <label for="gsReceiptPhone"><input id="gsReceiptPhone" type="checkbox"> Incluir teléfono</label>
             </div>
             <div id="gsReceiptPreview" class="gs-receipt-preview" aria-live="polite"></div>
             <p id="gsReceiptError" class="gs-form-error" role="alert" hidden></p>

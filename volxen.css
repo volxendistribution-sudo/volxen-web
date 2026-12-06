@@ -254,6 +254,10 @@
         border-color: var(--gi);
         box-shadow: 0 0 0 3px var(--gl-focus);
     }
+    .input-base:focus-visible {
+        outline: 2px solid var(--gi);
+        outline-offset: 2px;
+    }
 
     .nav-chip {
         position: relative;

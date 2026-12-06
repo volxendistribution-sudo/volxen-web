@@ -527,10 +527,10 @@ function opLista(size) {
     return OPS.map(o => opCard(o, size)).join("");
 }
 function operadoras() {
-    return '<div id="operadoras" class="pantalla fixed inset-0 z-50 overflow-y-auto">' +
+    return '<div id="operadoras" role="dialog" aria-modal="true" aria-labelledby="operadorasTitle" class="pantalla fixed inset-0 z-50 overflow-y-auto">' +
         '<a href="#" aria-label="Cerrar" class="fixed inset-0 bg-fg/70 backdrop-blur-sm cursor-default"></a>' +
         '<div class="relative min-h-full flex items-center justify-center p-4 pointer-events-none"><div class="relative bg-s2 rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl z-10 space-y-6 pointer-events-auto">' +
-        '<div class="flex items-center justify-between"><div class="flex items-center space-x-3"><img src="logo.svg" alt="" class="h-8 w-auto shrink-0"><h3 class="font-bold text-fg">Contacte con nuestras operadoras</h3></div><a href="#" aria-label="Cerrar" class="text-mu hover:text-fg"><i class="fa-solid fa-xmark text-lg"></i></a></div>' +
+        '<div class="flex items-center justify-between"><div class="flex items-center space-x-3"><img src="logo.svg" alt="" class="h-8 w-auto shrink-0"><h3 id="operadorasTitle" class="font-bold text-fg">Contacte con nuestras operadoras</h3></div><a href="#" aria-label="Cerrar" class="text-mu hover:text-fg"><i class="fa-solid fa-xmark text-lg"></i></a></div>' +
         '<p class="text-sm text-mu leading-relaxed">¿Necesita información sobre un producto o quiere consultar su pedido? Contacte con una de nuestras operadoras y reciba atención personalizada.</p>' +
         '<div id="operadorasLista" class="op-list">' + opLista(40) + '</div>' +
         '</div></div></div>';
@@ -622,8 +622,8 @@ function menuOverlay() {
         ).join("")
     ).join("");
     const promotor = { href: "gestor.html", icon: "fa-chart-line", text: "Panel de promotor" };
-    return '<div class="ov" id="mnv"><div class="bx sh lf"><button class="xb" data-a="close" aria-label="Cerrar">×</button>' +
-        '<span class="ey menu-ey">Navegar</span><nav class="mn" aria-label="Menú principal">' +
+    return '<div class="ov" id="mnv" role="dialog" aria-modal="true" aria-labelledby="menuDialogTitle"><div class="bx sh lf"><button class="xb" data-a="close" aria-label="Cerrar">×</button>' +
+        '<span id="menuDialogTitle" class="ey menu-ey">Navegar</span><nav class="mn" aria-label="Menú principal">' +
         nav +
         '<a href="' + promotor.href + '" data-promotor-only hidden style="--mn-i:' + i + '"><i class="fa-solid ' + promotor.icon + ' mn-ico" aria-hidden="true"></i><span>' + promotor.text + '</span></a>' +
         '</nav>' +
