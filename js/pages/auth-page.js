@@ -20,6 +20,7 @@ const registerEmail = $("registerEmail");
 const registerPassword = $("registerPassword");
 const registerConfirm = $("registerPasswordConfirm");
 const registerError = $("registerError");
+const registerConsent = $("registerConsent");
 
 const reduceMotion = function () {
     return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -290,6 +291,12 @@ if (registerForm) {
         }
 
         if (invalid) return;
+
+        if (registerConsent && !registerConsent.checked) {
+            setError(registerError, "Marca la casilla del aviso de privacidad para crear la cuenta.");
+            registerConsent.focus();
+            return;
+        }
 
         setBusy(registerButton, true, "Crear cuenta", "Creando cuenta…");
         try {

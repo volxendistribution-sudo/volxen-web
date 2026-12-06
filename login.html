@@ -67,6 +67,8 @@
                         <a class="auth-link" href="recuperar.html">¿Olvidaste tu contraseña?</a>
                     </div>
 
+                    <p class="auth-bottom">Al iniciar sesión se tratan tus datos según el <a href="privacidad.html">aviso de privacidad</a>.</p>
+
                     <p id="loginError" class="auth-error" role="alert" aria-live="assertive" aria-atomic="true"></p>
 
                     <button type="submit" id="loginBtn" class="auth-primary">Iniciar sesión</button>
@@ -113,6 +115,11 @@
                     <div class="auth-field">
                         <label for="registerPasswordConfirm">Confirmar contraseña</label>
                         <input id="registerPasswordConfirm" name="passwordConfirm" class="auth-input" type="password" autocomplete="new-password" minlength="8" required>
+                    </div>
+
+                    <div class="auth-field flex items-start gap-2">
+                        <input id="registerConsent" type="checkbox" class="mt-1" required aria-required="true">
+                        <label for="registerConsent">He leído el <a href="privacidad.html">aviso de privacidad</a> y acepto el tratamiento de mis datos para crear mi cuenta. *</label>
                     </div>
 
                     <p id="registerError" class="auth-error" role="alert" aria-live="assertive" aria-atomic="true"></p>

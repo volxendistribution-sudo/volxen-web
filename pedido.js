@@ -13,6 +13,8 @@
         clearError(er);
         const it=Object.keys(K).map(id=>P.find(x=>x.id===id)).filter(Boolean);
         if(!it.length){setError(er, "Su pedido está vacío.");return}
+        const consent=$("privacyConsent");
+        if(consent&&!consent.checked){setError(er, "Marque la casilla del aviso de privacidad para continuar.");consent.focus();return}
         b.disabled=true;b.textContent="Registrando…";
         b.setAttribute("aria-busy", "true");
         try{
