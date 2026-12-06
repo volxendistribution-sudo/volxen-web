@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#2E4A3F">
+    <meta name="description" content="Borrador interno de la política de privacidad de VOLXEN. Contiene datos pendientes de completar.">
+    <title>Privacidad (borrador) | VOLXEN</title>
+
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="dist/fonts/DM-Sans-Regular.woff2">
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="dist/fonts/DM-Sans-SemiBold.woff2">
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="dist/fonts/InterTight-Regular.woff2">
+
+    <script src="js/pages/gestor-theme.js"></script>
+    <link rel="stylesheet" href="dist/volxen.css">
+</head>
+
+<body class="h-full bg-bg text-fg flex flex-col font-sans antialiased selection:bg-g selection:text-fg" data-page="legal-privacidad">
+
+    <a href="#main" class="skip-link">Saltar al contenido principal</a>
+
+    <main id="main" class="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <article class="form-card space-y-6" aria-labelledby="legalTitle">
+            <p class="ey">Borrador interno</p>
+            <h1 id="legalTitle">Política de privacidad</h1>
+            <p class="form-intro">Este texto es un borrador de trabajo. Los apartados marcados como [PENDIENTE] deben completarse y revisarse antes de publicarlo. No es todavía una política definitiva.</p>
+
+            <section class="space-y-4" aria-labelledby="responsable">
+                <h2 id="responsable">1. Responsable</h2>
+                <p>[PENDIENTE: nombre legal del responsable, domicilio, correo electrónico y teléfono de contacto.]</p>
+            </section>
+
+            <section class="space-y-4" aria-labelledby="datos">
+                <h2 id="datos">2. Datos que recoge el sitio</h2>
+                <div class="space-y-2">
+                    <p><b>Pedidos.</b> Nombre y apellidos, dirección, teléfono, municipio, correo electrónico opcional, notas del pedido y carnet de identidad opcional.</p>
+                    <p><b>Cuenta.</b> Datos asociados al registro y a la sesión, como el correo electrónico. [PENDIENTE: detallar todos los datos de cuenta.]</p>
+                    <p><b>Consultas.</b> Nombre, teléfono, correo electrónico, tipo de consulta, número de pedido opcional y mensaje.</p>
+                    <p><b>Certificados de garantía.</b> Datos del pedido que se muestran al verificar un certificado.</p>
+                    <p><b>Datos técnicos.</b> [PENDIENTE: indicar si se añaden registros, analíticas o píxeles.]</p>
+                </div>
+            </section>
+
+            <section class="space-y-4" aria-labelledby="finalidades">
+                <h2 id="finalidades">3. Para qué se usan</h2>
+                <div class="space-y-2">
+                    <p>Registrar y gestionar pedidos, coordinar la entrega y el pago contra entrega, responder consultas, gestionar cuentas y verificar certificados de garantía.</p>
+                    <p>[PENDIENTE: condición o base prevista para cada finalidad, plazo de conservación y decisiones sobre comunicaciones comerciales.]</p>
+                </div>
+            </section>
+
+            <section class="space-y-4" aria-labelledby="carnet">
+                <h2 id="carnet">4. Carnet de identidad</h2>
+                <div class="space-y-2">
+                    <p>El carnet es un dato opcional en el formulario de pedido. No forma parte de la llamada que registra el pedido en la base de datos.</p>
+                    <p>Si se escribe, se incluye en el mensaje de WhatsApp que el cliente decide enviar a su asesor. El sitio no envía ese mensaje de forma automática.</p>
+                    <p>[PENDIENTE: confirmar si el carnet es necesario, para qué, quién puede verlo, cuánto se conserva y cómo se elimina.]</p>
+                </div>
+            </section>
+
+            <section class="space-y-4" aria-labelledby="almacenamiento">
+                <h2 id="almacenamiento">5. Almacenamiento local del navegador</h2>
+                <p>El sitio guarda datos en el almacenamiento local del navegador. No son cookies y permanecen en el dispositivo hasta que se borran desde el navegador o desde el propio sitio.</p>
+                <div class="space-y-2">
+                    <p><b>vx_k</b>: carrito del cliente.</p>
+                    <p><b>vx_gc</b>: carrito del gestor.</p>
+                    <p><b>vx_sesion</b>: datos de la sesión de la cuenta.</p>
+                    <p><b>vx_pkce</b>: dato temporal del proceso de acceso.</p>
+                    <p><b>vx_pedidos</b>: códigos de pedidos guardados para el seguimiento.</p>
+                    <p><b>vx_hist_client</b> y <b>vx_hist_gestor</b>: búsquedas recientes.</p>
+                    <p><b>vx_recuperacion_intentos</b>: control de intentos al recuperar una cuenta.</p>
+                    <p><b>volxen-gs-theme</b>: preferencia de tema claro u oscuro.</p>
+                    <p><b>vx_gestor_notif_ocultas_&lt;id&gt;</b>: notificaciones ocultas del gestor.</p>
+                </div>
+                <p>[PENDIENTE: plazos, forma de borrado y revisión de cualquier almacenamiento que se añada. En el código revisado no se han identificado cookies propias ni píxeles de seguimiento.]</p>
+            </section>
+
+            <section class="space-y-4" aria-labelledby="conservacion">
+                <h2 id="conservacion">6. Conservación</h2>
+                <p>[PENDIENTE: plazos de conservación para pedidos, cuentas, consultas, certificados y copias de seguridad.]</p>
+            </section>
+
+            <section class="space-y-4" aria-labelledby="terceros">
+                <h2 id="terceros">7. Servicios de terceros</h2>
+                <div class="space-y-2">
+                    <p><b>Supabase</b>: base de datos y autenticación.</p>
+                    <p><b>cdnjs / Font Awesome</b>: recursos estáticos cargados desde un servicio externo.</p>
+                    <p><b>WhatsApp</b>: enlace externo que el cliente abre de forma voluntaria para avisar a su asesor.</p>
+                </div>
+                <p>[PENDIENTE: relación completa de proveedores, región de alojamiento, contratos, transferencias y cualquier otro servicio que se añada.]</p>
+            </section>
+
+            <section class="space-y-4" aria-labelledby="derechos">
+                <h2 id="derechos">8. Derechos sobre los datos</h2>
+                <p>[PENDIENTE: canal para solicitar acceso, corrección o eliminación, plazo de respuesta y procedimiento.] El sitio no ofrece por ahora un flujo automático de eliminación o exportación de cuenta.</p>
+            </section>
+
+            <section class="space-y-4" aria-labelledby="seguridad">
+                <h2 id="seguridad">9. Seguridad</h2>
+                <p>La sesión se guarda en el almacenamiento local del navegador y las tablas de Supabase incluyen políticas de acceso en el repositorio. [PENDIENTE: revisar medidas técnicas, cabeceras y procedimiento ante incidentes.]</p>
+            </section>
+
+            <section class="space-y-4" aria-labelledby="menores">
+                <h2 id="menores">10. Menores</h2>
+                <p>[PENDIENTE: definir si el sitio se dirige a mayores de edad y cómo se comprueba.]</p>
+            </section>
+
+            <section class="space-y-4" aria-labelledby="cambios">
+                <h2 id="cambios">11. Cambios y contacto</h2>
+                <p>[PENDIENTE: fecha de última actualización, forma de avisar de cambios y datos de contacto.]</p>
+            </section>
+
+            <p class="text-sm text-mu">Este borrador no constituye asesoría legal ni una declaración de cumplimiento.</p>
+
+            <nav aria-label="Documentos legales en borrador" class="space-y-2">
+                <p><a href="terminos.html">Términos y condiciones (borrador)</a></p>
+                <p><a href="devoluciones.html">Garantía y devoluciones (borrador)</a></p>
+                <p><a href="index.html">Volver al inicio</a></p>
+            </nav>
+        </article>
+    </main>
+
+</body>
+</html>
