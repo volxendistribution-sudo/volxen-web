@@ -2,10 +2,11 @@
 (function(){
     const f=$("fd");
     if(f&&!$("ft")){f.insertAdjacentHTML("afterend",'<input id="ft" type="tel" inputmode="tel" placeholder="Teléfono *" autocomplete="tel"><input id="fe" type="email" placeholder="Correo electrónico (opcional)" autocomplete="email">')}
-    const bt=document.querySelector('[data-a="send"]');if(bt)bt.textContent="Registrar pedido";
+    const bt=$("btnSend");if(bt)bt.textContent="Registrar pedido";
     window.send=async function(){
-        const n=$("fn").value.trim(),d=$("fd").value.trim(),pv=$("fp").value,tl=$("ft").value.trim(),em=$("fe").value.trim(),ci=$("fc").value.replace(/\D/g,""),o=$("fo").value.trim(),b=document.querySelector('[data-a="send"]');
+        const n=$("fn").value.trim(),d=$("fd").value.trim(),pv=$("fp").value,tl=$("ft").value.trim(),em=$("fe").value.trim(),ci=$("fc").value.replace(/\D/g,""),o=$("fo").value.trim(),b=$("btnSend");
         const er=$("er");
+        if(b&&b.disabled)return;
         if(!n||!d||!tl){setError(er, "Complete su nombre, teléfono y dirección.");return}
         if(!pv){setError(er, "Seleccione su municipio.");return}
         if(ci&&ci.length!==11){setError(er, "El carnet de identidad tiene 11 dígitos. Complételo o déjelo en blanco.");return}
@@ -49,6 +50,9 @@
         b.disabled=false;b.textContent="Registrar pedido";
         b.removeAttribute("aria-busy");
     };
+
+    const form=$("orderForm");
+    if(form)form.addEventListener("submit",function(e){e.preventDefault();if(typeof window.send==="function")window.send();});
 
     function setError(el, msg) {
         if (!el) return;

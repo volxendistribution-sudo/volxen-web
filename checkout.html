@@ -106,7 +106,7 @@
                     <span id="bd-form" class="bg-fg text-g text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center" aria-live="polite" aria-atomic="true">0</span>
                 </div>
 
-                <div class="space-y-4" role="form" aria-labelledby="form-title">
+                <form id="orderForm" class="space-y-4" aria-labelledby="form-title" novalidate>
                     <h3 id="form-title" class="sr-only">Formulario de pedido</h3>
                     <div>
                         <label for="fn" class="lb">Nombre y apellidos *</label>
@@ -157,8 +157,8 @@
                         <textarea id="fo" class="input-base w-full" placeholder="Notas (opcional)" rows="3"></textarea>
                     </div>
                     <div id="er" class="text-ox text-sm min-h-[20px]" role="alert" aria-live="assertive" aria-atomic="true"></div>
-                    <button class="btn-primary w-full py-3" data-a="send" type="button">Registrar pedido</button>
-                </div>
+                    <button id="btnSend" class="btn-primary w-full py-3" type="submit">Registrar pedido</button>
+                </form>
             </div>
 
         </div>
