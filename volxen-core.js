@@ -527,7 +527,7 @@ function opLista(size) {
     return OPS.map(o => opCard(o, size)).join("");
 }
 function operadoras() {
-    return '<div id="operadoras" role="dialog" aria-modal="true" aria-labelledby="operadorasTitle" class="pantalla fixed inset-0 z-50 overflow-y-auto">' +
+    return '<div id="operadoras" role="dialog" aria-labelledby="operadorasTitle" class="pantalla fixed inset-0 z-50 overflow-y-auto">' +
         '<a href="#" aria-label="Cerrar" class="fixed inset-0 bg-fg/70 backdrop-blur-sm cursor-default"></a>' +
         '<div class="relative min-h-full flex items-center justify-center p-4 pointer-events-none"><div class="relative bg-s2 rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl z-10 space-y-6 pointer-events-auto">' +
         '<div class="flex items-center justify-between"><div class="flex items-center space-x-3"><img src="logo.svg" alt="" class="h-8 w-auto shrink-0"><h3 id="operadorasTitle" class="font-bold text-fg">Contacte con nuestras operadoras</h3></div><a href="#" aria-label="Cerrar" class="text-mu hover:text-fg"><i class="fa-solid fa-xmark text-lg"></i></a></div>' +
