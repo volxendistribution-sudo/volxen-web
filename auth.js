@@ -61,7 +61,11 @@
             email: user && user.email ? user.email : "",
             role: "",
             nombre: profile.nombre || profile.full_name || profile.name || "",
-            avatar: profile.avatar_url || profile.picture || profile.avatar || ""
+            avatar: profile.avatar_url || profile.picture || profile.avatar || "",
+            provider: user && user.app_metadata ? (user.app_metadata.provider || "") : "",
+            created_at: user && user.created_at ? user.created_at : "",
+            last_sign_in_at: user && user.last_sign_in_at ? user.last_sign_in_at : "",
+            consent_at: profile.privacy_consent_at || ""
         };
     }
 
@@ -75,6 +79,55 @@
             user: user,
             role_loaded: false
         };
+    }
+
+    function isNewUser(session) {
+        const user = session && session.user;
+        if (!user) return false;
+
+        const provider = String(user.provider || "").toLowerCase();
+        if (provider !== "google" && provider !== "facebook") return false;
+
+        const created = Date.parse(user.created_at || "");
+        if (!created) return false;
+
+        const last = Date.parse(user.last_sign_in_at || "");
+        if (!last) return Date.now() - created <= 2 * 60 * 1000;
+
+        return Math.abs(last - created) <= 2 * 60 * 1000;
+    }
+
+    function hasPrivacyConsent(session) {
+        return !!(session && session.user && session.user.consent_at);
+    }
+
+    async function acceptPrivacyConsent() {
+        const session = readSession();
+        if (!session || !session.access_token) {
+            throw new Error("Tu sesión ha expirado. Vuelve a iniciar sesión.");
+        }
+
+        const acceptedAt = new Date().toISOString();
+        const data = await authRequest("/user", {
+            method: "PUT",
+            token: session.access_token,
+            body: {
+                data: {
+                    privacy_consent_at: acceptedAt,
+                    privacy_consent_version: "2026-12"
+                }
+            }
+        });
+
+        if (data && data.user) {
+            session.user = normalizeUser(data.user);
+        } else {
+            session.user = session.user || normalizeUser(null);
+            session.user.consent_at = acceptedAt;
+        }
+
+        saveSession(session);
+        return session;
     }
 
     async function hydrateRole(session) {
@@ -524,6 +577,9 @@
         },
         accessToken: accessToken,
         handleAuthRedirect: handleAuthRedirect,
+        isNewUser: isNewUser,
+        hasPrivacyConsent: hasPrivacyConsent,
+        acceptPrivacyConsent: acceptPrivacyConsent,
         providers: providers,
         providerEnabled: providerEnabled,
         safeNext: safeNext,

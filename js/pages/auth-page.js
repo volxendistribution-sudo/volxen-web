@@ -22,6 +22,13 @@ const registerConfirm = $("registerPasswordConfirm");
 const registerError = $("registerError");
 const registerConsent = $("registerConsent");
 
+const socialConsentView = $("socialConsentView");
+const socialConsentCheck = $("socialConsentCheck");
+const socialConsentError = $("socialConsentError");
+const socialConsentAccept = $("socialConsentAccept");
+const socialConsentCancel = $("socialConsentCancel");
+const OAUTH_CONSENT_KEY = "vx_oauth_consent_pending";
+
 const reduceMotion = function () {
     return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 };
@@ -177,12 +184,81 @@ function showSuccess(message) {
     setNotice(message || "");
 }
 
+function rememberOAuthConsentPending(value) {
+    try {
+        if (value) window.localStorage.setItem(OAUTH_CONSENT_KEY, String(value));
+        else window.localStorage.removeItem(OAUTH_CONSENT_KEY);
+    } catch (e) {}
+}
+
+function pendingOAuthConsent() {
+    try {
+        return window.localStorage.getItem(OAUTH_CONSENT_KEY) || "";
+    } catch (e) {
+        return "";
+    }
+}
+
+function socialConsentRequired(session) {
+    if (!session || !session.user) return false;
+    if (VXAUTH.hasPrivacyConsent(session)) return false;
+
+    const provider = String(session.user.provider || "").toLowerCase();
+    if (provider !== "google" && provider !== "facebook") return false;
+    if (VXAUTH.isNewUser(session)) return true;
+    return pendingOAuthConsent() === String(session.user.id || "");
+}
+
+function clearOAuthConsentPending(session) {
+    const provider = String(session && session.user && session.user.provider || "").toLowerCase();
+    if (provider === "google" || provider === "facebook") {
+        rememberOAuthConsentPending("");
+    }
+}
+
+function showSocialConsent(session) {
+    if (session && session.user && session.user.id) {
+        rememberOAuthConsentPending(session.user.id);
+    }
+    if (loginView) loginView.hidden = true;
+    if (registerView) registerView.hidden = true;
+    if (successView) successView.hidden = true;
+    if (tabs) tabs.hidden = true;
+    if (socialConsentView) socialConsentView.hidden = false;
+    if (socialConsentCheck) socialConsentCheck.checked = false;
+    setError(socialConsentError, "");
+    if (socialConsentCheck) {
+        window.setTimeout(function () {
+            socialConsentCheck.focus();
+        }, 80);
+    }
+}
+
+function hideSocialConsent() {
+    if (socialConsentView) socialConsentView.hidden = true;
+    if (tabs) tabs.hidden = false;
+    if (loginView) loginView.hidden = false;
+    if (registerView) registerView.hidden = true;
+    if (successView) successView.hidden = true;
+    mode = "login";
+    setActiveTab("login");
+    updateUrl("login");
+    focusFirst("login");
+}
+
 async function start() {
     try {
         const result = await VXAUTH.handleAuthRedirect();
         if (result && result.type === "recovery") {
             location.replace("recuperar.html?modo=actualizar");
             return;
+        }
+        if (result && result.type === "oauth") {
+            if (socialConsentRequired(result.session)) {
+                showSocialConsent(result.session);
+                return;
+            }
+            clearOAuthConsentPending(result.session);
         }
     } catch (error) {
         setNotice(error.message, "error");
@@ -197,6 +273,11 @@ async function start() {
     try {
         const session = await VXAUTH.getSession();
         if (session) {
+            if (socialConsentRequired(session)) {
+                showSocialConsent(session);
+                return;
+            }
+            clearOAuthConsentPending(session);
             location.replace(next);
             return;
         }
@@ -354,6 +435,7 @@ document.addEventListener("click", async function (event) {
     const original = providerButton.innerHTML;
     providerButton.disabled = true;
     providerButton.textContent = "Redirigiendo…";
+    rememberOAuthConsentPending("1");
     try {
         await VXAUTH.signInWithOAuth(provider, { next: next });
     } catch (error) {
@@ -362,6 +444,41 @@ document.addEventListener("click", async function (event) {
         setError(errorBox, error.message);
     }
 });
+
+if (socialConsentAccept) {
+    socialConsentAccept.addEventListener("click", async function () {
+        setError(socialConsentError, "");
+        if (socialConsentCheck && !socialConsentCheck.checked) {
+            setError(socialConsentError, "Marca la casilla para continuar.");
+            socialConsentCheck.focus();
+            return;
+        }
+
+        socialConsentAccept.disabled = true;
+        socialConsentAccept.textContent = "Guardando…";
+        try {
+            await VXAUTH.acceptPrivacyConsent();
+            rememberOAuthConsentPending("");
+            location.replace(next);
+        } catch (error) {
+            socialConsentAccept.disabled = false;
+            socialConsentAccept.textContent = "Aceptar y continuar";
+            setError(socialConsentError, error.message);
+        }
+    });
+}
+
+if (socialConsentCancel) {
+    socialConsentCancel.addEventListener("click", async function () {
+        socialConsentCancel.disabled = true;
+        try {
+            await VXAUTH.signOut();
+        } catch (e) {}
+        socialConsentCancel.disabled = false;
+        setNotice("No se creó la cuenta. Puedes volver a intentarlo cuando quieras.");
+        hideSocialConsent();
+    });
+}
 
 setActiveTab(mode);
 start();
