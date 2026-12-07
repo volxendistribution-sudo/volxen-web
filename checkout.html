@@ -106,7 +106,7 @@
                     <span id="bd-form" class="bg-fg text-g text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center" aria-live="polite" aria-atomic="true">0</span>
                 </div>
 
-                <div class="space-y-4" role="form" aria-labelledby="form-title">
+                <form id="orderForm" class="space-y-4" aria-labelledby="form-title" novalidate>
                     <h3 id="form-title" class="sr-only">Formulario de pedido</h3>
                     <div>
                         <label for="fn" class="lb">Nombre y apellidos *</label>
@@ -150,15 +150,20 @@
                     <p class="nt text-xs">Por ahora solo entregamos en La Habana. La mensajería se coordina con su asesor.</p>
                     <div>
                         <label for="fc" class="lb">Carnet de identidad (opcional)</label>
-                        <input id="fc" inputmode="numeric" maxlength="13" autocomplete="off" class="input-base w-full" placeholder="11 dígitos" pattern="[0-9]{11}">
+                        <input id="fc" inputmode="numeric" maxlength="13" autocomplete="off" class="input-base w-full" placeholder="11 dígitos" pattern="[0-9]{11}" aria-describedby="fcHelp">
+                        <p id="fcHelp" class="nt text-xs">Opcional. Si lo escribe, se incluirá en el mensaje de WhatsApp que usted envía a su asesor. No se envía en el registro del pedido.</p>
                     </div>
                     <div>
                         <label for="fo" class="lb">Notas (opcional)</label>
                         <textarea id="fo" class="input-base w-full" placeholder="Notas (opcional)" rows="3"></textarea>
                     </div>
+                    <div class="flex items-start gap-2">
+                        <input id="privacyConsent" type="checkbox" class="mt-1" required aria-required="true">
+                        <label for="privacyConsent" class="text-xs text-mu">He leído el <a href="privacidad.html">aviso de privacidad</a> y acepto el tratamiento de mis datos para gestionar el pedido. *</label>
+                    </div>
                     <div id="er" class="text-ox text-sm min-h-[20px]" role="alert" aria-live="assertive" aria-atomic="true"></div>
-                    <button class="btn-primary w-full py-3" data-a="send" type="button">Registrar pedido</button>
-                </div>
+                    <button id="btnSend" class="btn-primary w-full py-3" type="submit">Registrar pedido</button>
+                </form>
             </div>
 
         </div>
