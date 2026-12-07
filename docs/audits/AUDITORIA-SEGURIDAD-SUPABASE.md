@@ -24,17 +24,21 @@ Los riesgos principales no están en las políticas RLS, sino en la capa de entr
 2. La sesión se guarda en `localStorage`, lo que agrava cualquier XSS.
 3. `crear_pedido` y `consultar_pedido_tracking` se invocan públicamente, pero su definición no está en las migraciones: no se puede verificar su validación real.
 4. Las RPC públicas de escritura no muestran rate limiting ni CAPTCHA en el repositorio.
-5. Quedan detalles menores de endurecimiento: función legacy `is_admin()`, permiso de ejecución sobre una función trigger y páginas privadas indexables.
+5. Quedan detalles menores de endurecimiento: función legacy `is_admin()` y permiso de ejecución sobre una función trigger. Los paneles privados ya declaran `noindex`.
 
 ## Hallazgos
 
-### 1. Sin CSP ni cabeceras de seguridad — Media-alta
+### 1. Sin CSP ni cabeceras de seguridad — Media-alta (mitigado en esta rama)
 
 **Evidencia**
 
 - `wrangler.jsonc:1-11` solo configura assets y observabilidad; no define cabeceras.
-- No existe `_headers` ni `_redirects` en el repositorio.
+- Antes de esta rama no existía `_headers` ni `_redirects` en el repositorio.
 - No se encontró `Content-Security-Policy`, `X-Frame-Options`, `Strict-Transport-Security`, `Referrer-Policy` ni `Permissions-Policy` en HTML o configuración.
+
+**Estado**
+
+Esta rama añade `_headers` y el build lo publica en `dist/`. La CSP usa `'unsafe-inline'` porque la aplicación tiene scripts y estilos inline; reduce el riesgo de recursos externos y framing, pero no sustituye una CSP basada en nonces o hashes a medio plazo.
 
 **Impacto**
 
@@ -149,21 +153,21 @@ La función retorna `trigger`, por lo que no debería poder invocarse directamen
 
 Revocar `EXECUTE` de `authenticated` y dejar la función solo para el trigger. Verificar que el trigger sigue funcionando sin ese permiso.
 
-### 8. Páginas privadas sin `noindex` — Baja
+### 8. Paneles privados ya declaran `noindex` — Informativa
 
 **Evidencia**
 
-- `admin.html` y `gestor.html` son archivos estáticos públicos.
-- No se encontró `meta robots` ni `X-Robots-Tag` en esas páginas.
+- `admin.html:6` incluye `<meta name="robots" content="noindex">`.
+- `gestor.html:6` incluye `<meta name="robots" content="noindex, nofollow">`.
 - La autorización real se hace por RPC/RLS (`admin.html:642-646`, `js/pages/gestor.js:4435-4447`).
 
 **Impacto**
 
-No expone datos por sí solo, pero revela la existencia y estructura de paneles internos y facilita reconocimiento.
+Ninguno directo: la metaetiqueta evita la indexación y no sustituye la autorización del servidor.
 
 **Recomendación**
 
-Añadir `noindex, nofollow` y cabecera `X-Robots-Tag: noindex` para `admin.html`, `gestor.html` y páginas de cuenta. Mantener la autorización del servidor como control principal.
+Añadir además `X-Robots-Tag: noindex` para paneles y rutas de cuenta como defensa en profundidad. Mantener RLS/RPC como control principal.
 
 ### 9. Clave publicable duplicada en script — Informativa
 
@@ -196,7 +200,7 @@ Leer la configuración desde una variable de entorno o desde un archivo no versi
 
 ## Pruebas ejecutadas
 
-- `node --test tests/security.test.js`: 13 pruebas, 13 correctas.
+- `node --test tests/security.test.js`: 15 pruebas, 15 correctas.
 - Búsqueda de `service_role`, `sb_secret_`, `PRIVATE_KEY`, `BEGIN PRIVATE KEY` y JWT: sin hallazgos privados.
 - Revisión estática de migraciones, `auth.js`, `wrangler.jsonc`, `config.js` (sin imprimir valores) y políticas RLS.
 
@@ -211,10 +215,9 @@ Leer la configuración desde una variable de entorno o desde un archivo no versi
 
 ## Prioridad recomendada
 
-1. Añadir CSP y cabeceras de seguridad.
+1. Validar en producción la CSP y añadir HSTS cuando el dominio esté estable.
 2. Versionar y revisar `crear_pedido` y `consultar_pedido_tracking`.
 3. Añadir rate limiting/CAPTCHA a RPC públicas de escritura.
 4. Endurecer la sesión (cookies `HttpOnly` o CSP estricta + revisión XSS).
 5. Limpiar `is_admin()` legacy y el permiso de la función trigger.
-6. Añadir `noindex` a paneles y páginas de cuenta.
-7. Documentar y probar el estado real de RLS/Storage en el proyecto Supabase.
+6. Documentar y probar el estado real de RLS/Storage en el proyecto Supabase.
