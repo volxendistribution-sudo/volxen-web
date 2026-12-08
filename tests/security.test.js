@@ -187,3 +187,11 @@ test("los paneles privados declaran noindex", () => {
     assert.match(read("admin.html"), /<meta name="robots" content="noindex"/);
     assert.match(read("gestor.html"), /<meta name="robots" content="noindex, nofollow"/);
 });
+
+test("el trigger de precio no se puede invocar como RPC", () => {
+    const sql = read("supabase/migrations/20261209090000_revocar_execute_trigger_precio.sql");
+
+    assert.match(sql, /revoke all on function public\.gestor_precio_guardado_validar\(\)/i);
+    assert.match(sql, /from public, anon, authenticated/i);
+    assert.doesNotMatch(sql, /grant execute/i);
+});
