@@ -15,6 +15,7 @@
         if(!it.length){setError(er, "Su pedido está vacío.");return}
         const consent=$("privacyConsent");
         if(consent&&!consent.checked){setError(er, "Marque la casilla del aviso de privacidad para continuar.");consent.focus();return}
+        if(!puedeEnviar())return;
         b.disabled=true;b.textContent="Registrando…";
         b.setAttribute("aria-busy", "true");
         try{
@@ -55,6 +56,26 @@
 
     const form=$("orderForm");
     if(form)form.addEventListener("submit",function(e){e.preventDefault();if(typeof window.send==="function")window.send();});
+
+    function puedeEnviar(){
+        try{
+            const clave="vx_envio_pedido",ahora=Date.now(),minMs=20000,maxHora=10;
+            const prev=JSON.parse(localStorage.getItem(clave)||"{}");
+            const marcas=(prev.marcas||[]).filter(t=>ahora-t<3600000);
+            if(prev.ultimo&&ahora-prev.ultimo<minMs){
+                const seg=Math.ceil((minMs-(ahora-prev.ultimo))/1000);
+                setError($("er"),"Espere "+seg+" s antes de registrar otro pedido.");
+                return false;
+            }
+            if(marcas.length>=maxHora){
+                setError($("er"),"Ha registrado demasiados pedidos seguidos. Inténtelo más tarde.");
+                return false;
+            }
+            marcas.push(ahora);
+            localStorage.setItem(clave,JSON.stringify({ultimo:ahora,marcas:marcas}));
+            return true;
+        }catch(e){return true}
+    }
 
     function setError(el, msg) {
         if (!el) return;

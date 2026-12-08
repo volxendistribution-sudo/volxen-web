@@ -30,6 +30,26 @@ export async function initConsulta() {
 
     function validEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
 
+    function puedeEnviar() {
+        try {
+            var clave = "vx_envio_consulta", ahora = Date.now(), minMs = 20000, maxHora = 10;
+            var prev = JSON.parse(localStorage.getItem(clave) || "{}");
+            var marcas = (prev.marcas || []).filter(function (t) { return ahora - t < 3600000; });
+            if (prev.ultimo && ahora - prev.ultimo < minMs) {
+                var seg = Math.ceil((minMs - (ahora - prev.ultimo)) / 1000);
+                if (err) err.textContent = "Espere " + seg + " s antes de enviar otro mensaje.";
+                return false;
+            }
+            if (marcas.length >= maxHora) {
+                if (err) err.textContent = "Ha enviado demasiados mensajes seguidos. Inténtelo más tarde.";
+                return false;
+            }
+            marcas.push(ahora);
+            localStorage.setItem(clave, JSON.stringify({ ultimo: ahora, marcas: marcas }));
+            return true;
+        } catch (e) { return true; }
+    }
+
     function esc(value) {
         return String(value == null ? "" : value).replace(/[&<>"]/g, function (character) {
             return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[character];
@@ -166,6 +186,8 @@ export async function initConsulta() {
             if (!validEmail(email)) { if (err) err.textContent = "Escriba un correo electrónico válido."; if (mail) mail.focus(); return; }
             if (msg.length < 5) { if (err) err.textContent = "Escriba su mensaje."; if (message) message.focus(); return; }
             if (consent && !consent.checked) { if (err) err.textContent = "Marque la casilla del aviso de privacidad."; if (consent) consent.focus(); return; }
+
+            if (!puedeEnviar()) return;
 
             if (err) err.textContent = "";
             if (sub) { sub.disabled = true; sub.textContent = "Enviando…"; }
