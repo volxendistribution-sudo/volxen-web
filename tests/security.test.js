@@ -176,6 +176,7 @@ test("el build publica cabeceras de seguridad", () => {
     assert.match(headers, /frame-ancestors 'none'/);
     assert.match(headers, /X-Frame-Options: DENY/);
     assert.match(headers, /X-Content-Type-Options: nosniff/);
+    assert.match(headers, /Strict-Transport-Security: max-age=\d+; includeSubDomains/);
     assert.match(headers, /Referrer-Policy: strict-origin-when-cross-origin/);
     assert.match(headers, /Permissions-Policy:/);
     assert.match(headers, /\/admin\.html[\s\S]*?X-Robots-Tag: noindex/);
