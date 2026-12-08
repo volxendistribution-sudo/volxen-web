@@ -8,7 +8,7 @@ export async function initConsulta() {
     var form = VX.$("consultaForm"), card = VX.$("consultaCard"), ok = VX.$("consultaOk"),
         err = VX.$("cerr"), sub = VX.$("csub"), newBtn = VX.$("cnew"),
         name = VX.$("cnombre"), phone = VX.$("ct"), mail = VX.$("ce"), tipo = VX.$("cqt"),
-        order = VX.$("cp"), message = VX.$("cm");
+        order = VX.$("cp"), message = VX.$("cm"), consent = VX.$("consentimiento");
 
     var historySection = VX.$("misConsultas"), historyList = VX.$("consultaHistory"),
         accountEmail = VX.$("consultaAccountEmail"), accountAvatar = VX.$("consultaAvatar"),
@@ -165,6 +165,7 @@ export async function initConsulta() {
             if (tel.replace(/\D/g, "").length < 6) { if (err) err.textContent = "Escriba un número de teléfono válido."; if (phone) phone.focus(); return; }
             if (!validEmail(email)) { if (err) err.textContent = "Escriba un correo electrónico válido."; if (mail) mail.focus(); return; }
             if (msg.length < 5) { if (err) err.textContent = "Escriba su mensaje."; if (message) message.focus(); return; }
+            if (consent && !consent.checked) { if (err) err.textContent = "Marque la casilla del aviso de privacidad."; if (consent) consent.focus(); return; }
 
             if (err) err.textContent = "";
             if (sub) { sub.disabled = true; sub.textContent = "Enviando…"; }

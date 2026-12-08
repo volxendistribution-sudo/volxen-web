@@ -166,3 +166,23 @@ test("config.js no declara secretos de servidor", () => {
     assert.match(config, /SUPABASE_KEY/);
     assert.doesNotMatch(config, /SERVICE_ROLE|PRIVATE_KEY|SECRET_KEY/i);
 });
+
+test("el build publica cabeceras de seguridad", () => {
+    const pkg = JSON.parse(read("package.json"));
+    const headers = read("_headers");
+
+    assert.match(pkg.scripts["build:html"], /robots\.txt sitemap\.xml _headers dist\//);
+    assert.match(headers, /Content-Security-Policy:/);
+    assert.match(headers, /frame-ancestors 'none'/);
+    assert.match(headers, /X-Frame-Options: DENY/);
+    assert.match(headers, /X-Content-Type-Options: nosniff/);
+    assert.match(headers, /Referrer-Policy: strict-origin-when-cross-origin/);
+    assert.match(headers, /Permissions-Policy:/);
+    assert.match(headers, /\/admin\.html[\s\S]*?X-Robots-Tag: noindex/);
+    assert.match(headers, /\/gestor\.html[\s\S]*?X-Robots-Tag: noindex/);
+});
+
+test("los paneles privados declaran noindex", () => {
+    assert.match(read("admin.html"), /<meta name="robots" content="noindex"/);
+    assert.match(read("gestor.html"), /<meta name="robots" content="noindex, nofollow"/);
+});

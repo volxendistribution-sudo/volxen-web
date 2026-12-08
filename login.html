@@ -68,6 +68,8 @@
                         <a class="auth-link" href="recuperar.html">¿Olvidaste tu contraseña?</a>
                     </div>
 
+                    <p class="auth-bottom">Al iniciar sesión se tratan tus datos según el <a href="privacidad.html">aviso de privacidad</a>.</p>
+
                     <p id="loginError" class="auth-error" role="alert" aria-live="assertive" aria-atomic="true"></p>
 
                     <button type="submit" id="loginBtn" class="auth-primary">Iniciar sesión</button>
@@ -116,6 +118,11 @@
                         <input id="registerPasswordConfirm" name="passwordConfirm" class="auth-input" type="password" autocomplete="new-password" minlength="8" required>
                     </div>
 
+                    <div class="auth-field flex items-start gap-2">
+                        <input id="registerConsent" type="checkbox" class="mt-1" required aria-required="true">
+                        <label for="registerConsent">He leído el <a href="privacidad.html">aviso de privacidad</a> y acepto el tratamiento de mis datos para crear mi cuenta. *</label>
+                    </div>
+
                     <p id="registerError" class="auth-error" role="alert" aria-live="assertive" aria-atomic="true"></p>
 
                     <button type="submit" id="registerBtn" class="auth-primary">Crear cuenta</button>
@@ -129,6 +136,18 @@
                 <p>Te enviamos un correo para confirmar tu cuenta. Después podrás iniciar sesión con tu correo y contraseña.</p>
                 <p>Si no lo encuentras, revisa la carpeta de correo no deseado.</p>
                 <button type="button" class="auth-primary" data-auth-switch="login">Volver a iniciar sesión</button>
+            </div>
+
+            <div id="socialConsentView" class="auth-success" role="region" aria-labelledby="socialConsentTitle" hidden>
+                <h2 id="socialConsentTitle">Confirma tu consentimiento</h2>
+                <p>Para terminar de crear tu cuenta con Google o Facebook necesitamos que aceptes el <a href="privacidad.html">aviso de privacidad</a>.</p>
+                <div class="auth-field flex items-start gap-2 text-left">
+                    <input id="socialConsentCheck" type="checkbox" class="mt-1" aria-required="true" aria-describedby="socialConsentError">
+                    <label for="socialConsentCheck">He leído el aviso de privacidad y acepto el tratamiento de mis datos para crear mi cuenta. *</label>
+                </div>
+                <p id="socialConsentError" class="auth-error" role="alert" aria-live="assertive" aria-atomic="true"></p>
+                <button type="button" id="socialConsentAccept" class="auth-primary">Aceptar y continuar</button>
+                <p class="auth-bottom"><button type="button" class="auth-link auth-link-btn" id="socialConsentCancel">Cancelar y cerrar sesión</button></p>
             </div>
         </section>
     </main>
