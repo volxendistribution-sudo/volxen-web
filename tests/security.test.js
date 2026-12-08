@@ -195,3 +195,39 @@ test("el trigger de precio no se puede invocar como RPC", () => {
     assert.match(sql, /from public, anon, authenticated/i);
     assert.doesNotMatch(sql, /grant execute/i);
 });
+
+test("crear_pedido se versiona y calcula precios en servidor", () => {
+    const sql = read("supabase/migrations/20261209091000_versionar_crear_pedido.sql");
+
+    assert.match(sql, /create or replace function public\.crear_pedido\(/i);
+    assert.match(sql, /security definer/i);
+    assert.match(sql, /set search_path = ''/i);
+    assert.match(sql, /from public\.productos/i);
+    assert.match(sql, /from public\.ofertas/i);
+    assert.match(sql, /v_precio_base := round\(coalesce\(v_precio_oferta, v_precio_producto\), 2\)/i);
+    assert.match(sql, /grant execute on function public\.crear_pedido\(text, text, text, text, text, text, jsonb\)\s+to anon, authenticated/i);
+    assert.doesNotMatch(sql, /p_precio_unitario|p_precio\b/i);
+});
+
+test("los formularios públicos limitan envíos repetidos", () => {
+    const pedido = read("pedido.js");
+    const consulta = read("js/pages/consulta.js");
+
+    assert.match(pedido, /vx_envio_pedido/);
+    assert.match(pedido, /function puedeEnviar/);
+    assert.match(consulta, /vx_envio_consulta/);
+    assert.match(consulta, /function puedeEnviar/);
+});
+
+test("existe la página de cookies y se publica", () => {
+    const html = read("cookies.html");
+    const pkg = JSON.parse(read("package.json"));
+    const core = read("volxen-core.js");
+
+    assert.match(html, /data-page="legal-cookies"/);
+    assert.match(html, /Cookies y almacenamiento/);
+    assert.match(pkg.scripts["build:html"], /cookies\.html/);
+    ["privacidad.html", "terminos.html", "devoluciones.html", "cookies.html"].forEach((page) => {
+        assert.match(core, new RegExp('href="' + page.replace(".", "\\.") + '"'), page);
+    });
+});
