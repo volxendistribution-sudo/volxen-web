@@ -1017,6 +1017,90 @@
         }
     }
 
+    function renderDeletionState(data) {
+        var status = refs.gsDeleteDataStatus;
+        var button = refs.gsDeleteDataOpen;
+        if (!status) return;
+        if (button) {
+            button.disabled = false;
+            button.textContent = "Solicitar eliminación de mis datos";
+        }
+        if (!data) {
+            status.textContent = "No tienes solicitudes de eliminación activas.";
+            return;
+        }
+        if (data.estado === "pendiente") {
+            var until = data.vence_at ? dateLabel(data.vence_at) : "";
+            var days = data.dias_restantes == null ? "" : " (" + data.dias_restantes + " días)";
+            status.textContent = "Solicitud registrada. Tus datos se eliminarán el " + until + days + ". Hasta entonces se conservan por seguridad antifraude.";
+            if (button) {
+                button.disabled = true;
+                button.textContent = "Solicitud en curso";
+            }
+        } else if (data.estado === "procesada") {
+            var done = data.procesado_at ? " el " + dateLabel(data.procesado_at) : "";
+            status.textContent = "Tus datos personales ya fueron eliminados" + done + ".";
+            if (button) {
+                button.disabled = true;
+                button.textContent = "Datos eliminados";
+            }
+        } else {
+            status.textContent = "Tu última solicitud fue cancelada. Puedes volver a solicitarlo.";
+        }
+    }
+
+    function loadDeletionState() {
+        if (!window.VXAUTH || typeof VXAUTH.rest !== "function") return Promise.resolve();
+        return VXAUTH.rest("/rpc/mi_solicitud_eliminacion", { method: "POST", body: {} })
+            .then(renderDeletionState)
+            .catch(function () {
+                if (refs.gsDeleteDataStatus) {
+                    refs.gsDeleteDataStatus.textContent = "No se pudo comprobar tu solicitud en este momento.";
+                }
+            });
+    }
+
+    function requestDeletion() {
+        var button = refs.gsDeleteDataConfirm;
+        if (!button || !window.VXAUTH || typeof VXAUTH.rest !== "function") return;
+        button.disabled = true;
+        button.textContent = "Enviando…";
+        VXAUTH.rest("/rpc/solicitar_eliminacion_datos", { method: "POST", body: { p_motivo: "" } })
+            .then(function (data) {
+                renderDeletionState(data);
+                if (refs.gsDeleteDataDialog && refs.gsDeleteDataDialog.open) refs.gsDeleteDataDialog.close();
+            })
+            .catch(function (error) {
+                if (refs.gsDeleteDataStatus) {
+                    refs.gsDeleteDataStatus.textContent = (error && error.message) || "No se pudo registrar la solicitud.";
+                }
+            })
+            .then(function () {
+                button.disabled = false;
+                button.textContent = "Sí, solicitar eliminación";
+            });
+    }
+
+    function bindDeletionEvents() {
+        if (refs.gsDeleteDataOpen && refs.gsDeleteDataDialog) {
+            refs.gsDeleteDataOpen.addEventListener("click", function () {
+                if (typeof refs.gsDeleteDataDialog.showModal === "function") {
+                    refs.gsDeleteDataDialog.showModal();
+                }
+            });
+        }
+        [refs.gsDeleteDataClose, refs.gsDeleteDataCancel].forEach(function (button) {
+            if (button) {
+                button.addEventListener("click", function () {
+                    if (refs.gsDeleteDataDialog) refs.gsDeleteDataDialog.close();
+                });
+            }
+        });
+        if (refs.gsDeleteDataConfirm) {
+            refs.gsDeleteDataConfirm.addEventListener("click", requestDeletion);
+        }
+    }
+
     function renderActivity() {
         if (!refs.gsActivity) return;
 
@@ -4366,6 +4450,8 @@
             "gsCommissionPaid", "gsCommissionPending", "gsCommissionReady", "gsCommissionDone",
             "gsProfileInitial", "gsProfileName", "gsProfileEmail", "gsProfileRole",
             "gsProfileCommission", "gsProfileState", "gsProfileSince", "gsActivity",
+            "gsDeleteDataOpen", "gsDeleteDataDialog", "gsDeleteDataClose", "gsDeleteDataStatus",
+            "gsDeleteDataConfirm", "gsDeleteDataCancel",
             "gsNotifications", "gsNotificationsCount", "gsNotificationsReadAll", "gsProductChanges", "gsCommissionHistory",
             "gsOrdersList", "gsClientsList", "gsSearch", "gsSearchLabel", "gsSearchResults", "gsStatusFilter", "gsMoreWrap", "gsMore",
             "gsLogout", "gsRetry", "gsErrorText", "gsApp", "gsSidebar", "gsSidebarToggle",
@@ -4415,6 +4501,7 @@
         }
 
         bindEvents();
+        bindDeletionEvents();
 
         let session = null;
         try {
@@ -4448,6 +4535,7 @@
         setPanelView("dashboard");
         setView("gsLoading");
         await load();
+        loadDeletionState();
         loadProductChanges();
         loadOffers();
         ensureCatalog().catch(function () {});

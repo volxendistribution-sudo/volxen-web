@@ -107,6 +107,75 @@ async function initAccount() {
         noticeEl.classList.toggle("is-error", Boolean(isError));
     }
 
+    var deleteOpen = VX.$("deleteDataOpen"), deleteDlg = VX.$("deleteDataDlg"),
+        deleteConfirm = VX.$("deleteDataConfirm"), deleteKeep = VX.$("deleteDataKeep"),
+        deleteStatus = VX.$("deleteDataStatus");
+
+    function renderDeletionState(data) {
+        if (!deleteOpen || !deleteStatus) return;
+        deleteOpen.disabled = false;
+        deleteOpen.textContent = "Solicitar eliminación de mis datos";
+        if (!data) {
+            deleteStatus.textContent = "No tienes solicitudes de eliminación activas.";
+            return;
+        }
+        if (data.estado === "pendiente") {
+            var until = formatShortDate(data.vence_at);
+            var days = data.dias_restantes == null ? "" : " (" + data.dias_restantes + " días)";
+            deleteStatus.textContent = "Solicitud registrada. Tus datos se eliminarán el " + until + days + ". Hasta entonces se conservan por seguridad antifraude.";
+            deleteOpen.disabled = true;
+            deleteOpen.textContent = "Solicitud en curso";
+        } else if (data.estado === "procesada") {
+            var done = data.procesado_at ? " el " + formatShortDate(data.procesado_at) : "";
+            deleteStatus.textContent = "Tus datos personales ya fueron eliminados" + done + ".";
+            deleteOpen.disabled = true;
+            deleteOpen.textContent = "Datos eliminados";
+        } else {
+            deleteStatus.textContent = "Tu última solicitud fue cancelada. Puedes volver a solicitarlo.";
+        }
+    }
+
+    function loadDeletionState() {
+        if (!deleteStatus || !window.VXAUTH || typeof VXAUTH.rest !== "function") return Promise.resolve();
+        return VXAUTH.rest("/rpc/mi_solicitud_eliminacion", { method: "POST", body: {} })
+            .then(renderDeletionState)
+            .catch(function () {
+                deleteStatus.textContent = "No se pudo comprobar tu solicitud en este momento.";
+            });
+    }
+
+    function requestDeletion() {
+        if (!deleteConfirm) return;
+        deleteConfirm.disabled = true;
+        deleteConfirm.textContent = "Enviando…";
+        VXAUTH.rest("/rpc/solicitar_eliminacion_datos", { method: "POST", body: { p_motivo: "" } })
+            .then(function (data) {
+                renderDeletionState(data);
+                if (deleteDlg && deleteDlg.open) deleteDlg.close();
+                setNotice("Tu solicitud de eliminación quedó registrada.");
+            })
+            .catch(function (error) {
+                setNotice((error && error.message) || "No se pudo registrar la solicitud.", true);
+            })
+            .then(function () {
+                deleteConfirm.disabled = false;
+                deleteConfirm.textContent = "Sí, solicitar eliminación";
+            });
+    }
+
+    if (deleteOpen && deleteDlg) {
+        deleteOpen.addEventListener("click", function () {
+            if (typeof deleteDlg.showModal === "function") deleteDlg.showModal();
+            else if (window.confirm("¿Solicitar la eliminación de tus datos personales?")) requestDeletion();
+        });
+    }
+    if (deleteKeep && deleteDlg) {
+        deleteKeep.addEventListener("click", function () { deleteDlg.close(); });
+    }
+    if (deleteConfirm) {
+        deleteConfirm.addEventListener("click", function () { requestDeletion(); });
+    }
+
     function loadOrders() {
         if (!list) return Promise.resolve();
         list.innerHTML = '<p class="account-empty">Cargando tus pedidos…</p>';
@@ -155,6 +224,7 @@ async function initAccount() {
     });
 
     await loadOrders();
+    await loadDeletionState();
     return session;
 }
 

@@ -501,6 +501,10 @@
                                     <div><dt>Estado</dt><dd id="gsProfileState">—</dd></div>
                                     <div><dt>Desde</dt><dd id="gsProfileSince">—</dd></div>
                                 </dl>
+                                <h3 class="gs-subsection-title">Privacidad y datos</h3>
+                                <p id="gsDeleteDataHelp" class="gs-muted">Puedes solicitar la eliminación de tus datos personales. Se conservan un máximo de 30 días por seguridad antifraude y después se eliminan de la base de datos.</p>
+                                <p id="gsDeleteDataStatus" class="gs-muted" role="status" aria-live="polite">Comprobando tu estado…</p>
+                                <button id="gsDeleteDataOpen" class="gs-button gs-button-ghost" type="button">Solicitar eliminación de mis datos</button>
                                 <h3 class="gs-subsection-title">Actividad por estado</h3>
                                 <div id="gsActivity" class="gs-activity" aria-live="polite"></div>
                             </section>
@@ -903,6 +907,25 @@
             <i class="fa-solid fa-xmark" aria-hidden="true"></i>
         </button>
         <div id="gsPreferencesMount" data-vx-prefs></div>
+    </dialog>
+
+    <dialog id="gsDeleteDataDialog" class="gs-doc-dialog" aria-labelledby="gsDeleteDataTitle" aria-describedby="gsDeleteDataMessage">
+        <div class="gs-doc-dialog-card">
+            <div class="gs-doc-dialog-head">
+                <div>
+                    <p class="gs-eyebrow">Privacidad</p>
+                    <h2 id="gsDeleteDataTitle">Solicitar eliminación de datos</h2>
+                </div>
+                <button id="gsDeleteDataClose" class="gs-product-close" type="button" aria-label="Cerrar">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
+            </div>
+            <p id="gsDeleteDataMessage" class="gs-muted">Vamos a registrar tu solicitud. Durante un máximo de 30 días conservaremos tus datos por seguridad antifraude y, después, se eliminarán de la base de datos. Los pedidos ya registrados pueden conservar datos contables sin identificarte.</p>
+            <div class="gs-doc-dialog-actions">
+                <button id="gsDeleteDataCancel" class="gs-button" type="button">Cancelar</button>
+                <button id="gsDeleteDataConfirm" class="gs-button gs-button-primary" type="button">Sí, solicitar eliminación</button>
+            </div>
+        </div>
     </dialog>
 
     <div id="ts"></div>

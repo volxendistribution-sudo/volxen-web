@@ -65,6 +65,13 @@
             </div>
             <p id="accountNotice" class="account-notice" role="status" aria-live="polite" hidden></p>
             <div id="accountOrders" class="account-orders" aria-live="polite"></div>
+
+            <section class="account-privacy" aria-labelledby="privacyDataTitle">
+                <h3 id="privacyDataTitle">Privacidad y tus datos</h3>
+                <p class="account-email">Puedes solicitar la eliminación de los datos personales que tenemos de ti. Se conservarán un máximo de 30 días por seguridad antifraude y después se eliminarán de la base de datos.</p>
+                <p id="deleteDataStatus" class="account-notice" role="status" aria-live="polite">Comprobando tu estado…</p>
+                <button id="deleteDataOpen" class="account-logout" type="button">Solicitar eliminación de mis datos</button>
+            </section>
         </section>
 
         <section id="preferences" class="vx-prefs-section" data-vx-prefs aria-label="Preferencias"></section>
@@ -102,6 +109,16 @@
         <div class="cancel-dialog-actions">
             <button type="button" id="cancelKeep" class="cancel-dialog-keep">Conservar pedido</button>
             <button type="button" id="cancelConfirm" class="cancel-dialog-confirm">Sí, cancelar</button>
+        </div>
+    </dialog>
+
+    <dialog id="deleteDataDlg" class="cancel-dialog" aria-labelledby="deleteDataTitle" aria-describedby="deleteDataMessage">
+        <div class="cancel-dialog-icon" aria-hidden="true"><i class="fa-solid fa-user-shield"></i></div>
+        <h2 id="deleteDataTitle">Solicitar eliminación de datos</h2>
+        <p id="deleteDataMessage">Vamos a registrar tu solicitud. Durante un máximo de 30 días conservaremos tus datos por seguridad antifraude y, después, se eliminarán de la base de datos. Los pedidos ya registrados pueden conservar datos contables sin identificarte.</p>
+        <div class="cancel-dialog-actions">
+            <button type="button" id="deleteDataKeep" class="cancel-dialog-keep">Cancelar</button>
+            <button type="button" id="deleteDataConfirm" class="cancel-dialog-confirm">Sí, solicitar eliminación</button>
         </div>
     </dialog>
 

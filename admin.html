@@ -282,6 +282,10 @@ Comisiones
 Pedidos
 </button>
 
+<button onclick="tab('e')">
+Eliminaciones
+</button>
+
 <button class="back" onclick="cerrarSesion()">
 Salir
 </button>
@@ -1218,7 +1222,7 @@ K.map(k =>
 
 '<div class="r">'+
 
-(k.imagen?'<img src="'+esc(k.imagen)+'" alt="" style="width:84px;height:60px;object-fit:contain;border-radius:8px;display:block;margin-bottom:8px">':'')+
+(k.imagen?'<img src="'+esc(k.imagen)+'" alt="'+esc(k.nombre)+'" style="width:84px;height:60px;object-fit:contain;border-radius:8px;display:block;margin-bottom:8px">':'')+
 
 esc(k.nombre)+
 
@@ -1339,6 +1343,13 @@ pedidos();
 }
 
 
+else if(n === "e"){
+
+solicitudesEliminacion();
+
+}
+
+
 else{
 
 form();
@@ -1414,6 +1425,141 @@ esc(e.message || "")+
 '</small>'+
 
 '</div>';
+
+}
+
+}
+
+
+/* =========================================================
+   SOLICITUDES DE ELIMINACIÓN DE DATOS
+========================================================= */
+
+function diasTexto(n){
+
+n = Number(n);
+
+if(!Number.isFinite(n)) return "—";
+
+if(n <= 0) return "hoy";
+
+if(n === 1) return "1 día";
+
+return n + " días";
+
+}
+
+
+async function solicitudesEliminacion(){
+
+$("v").innerHTML =
+'<h3>Solicitudes de eliminación</h3>'+
+'<p>Cargando solicitudes...</p>';
+
+try{
+
+const s = await api(
+"rpc/solicitudes_eliminacion_admin",
+"POST",
+{}
+);
+
+renderSolicitudes(Array.isArray(s) ? s : []);
+
+}catch(e){
+
+console.error(e);
+
+$("v").innerHTML =
+'<h3>Solicitudes de eliminación</h3>'+
+'<div class="r">'+
+'<strong>No se pudieron cargar las solicitudes.</strong>'+
+'<br><br>'+
+'<small>'+esc(e.message || "")+'</small>'+
+'</div>';
+
+}
+
+}
+
+
+function renderSolicitudes(a){
+
+const cabecera =
+'<h3>Solicitudes de eliminación</h3>'+
+'<p>Al vencer los 30 días se anonimizan los datos personales automáticamente. '+
+'También puedes procesar una solicitud ahora. Se conservan importes y fechas '+
+'por contabilidad y prevención de fraude.</p>';
+
+if(!a.length){
+
+$("v").innerHTML =
+cabecera+
+'<div class="r">No hay solicitudes de eliminación.</div>';
+
+return;
+
+}
+
+$("v").innerHTML = cabecera + a.map(s => {
+
+const estado = s.estado === "pendiente"
+? "Pendiente"
+: (s.estado === "procesada" ? "Procesada" : "Cancelada");
+
+const vence = s.vence_at
+? new Date(s.vence_at).toLocaleDateString("es")
+: "—";
+
+const solicitada = s.solicitado_at
+? new Date(s.solicitado_at).toLocaleDateString("es")
+: "—";
+
+return '<div class="r">'+
+'<strong>'+esc(s.email || "Sin correo")+'</strong>'+
+'<br>Rol: '+esc(s.rol || "cliente")+
+'<br>Estado: <span class="estado">'+esc(estado)+'</span>'+
+'<br>Solicitada: '+esc(solicitada)+
+'<br>Vence: '+esc(vence)+' ('+esc(diasTexto(s.dias_restantes))+' restantes)'+
+(s.motivo ? '<br>Motivo: '+esc(s.motivo) : '')+
+(s.estado === "pendiente"
+? '<br><button onclick="procesarEliminacion(\''+esc(s.id)+'\')">Procesar ahora</button>'
+: (s.procesado_at
+? '<br>Procesada: '+esc(new Date(s.procesado_at).toLocaleDateString("es"))
+: ''))+
+'</div>';
+
+}).join("");
+
+}
+
+
+async function procesarEliminacion(id){
+
+if(!id) return;
+
+if(!window.confirm(
+"¿Anonimizar ahora los datos personales de este usuario? "+
+"Esta acción no se puede deshacer."
+)) return;
+
+try{
+
+const r = await api(
+"rpc/procesar_eliminacion_datos",
+"POST",
+{p_id:id}
+);
+
+msg((r && r.mensaje) || "Solicitud procesada", true);
+
+solicitudesEliminacion();
+
+}catch(e){
+
+console.error(e);
+
+msg(e.message || "No se pudo procesar la solicitud", false);
 
 }
 

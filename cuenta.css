@@ -546,6 +546,31 @@ body.auth-page {
     margin-top: 1rem;
 }
 
+.account-privacy {
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--auth-border);
+    display: grid;
+    gap: .6rem;
+}
+
+.account-privacy h3 {
+    margin: 0;
+    color: var(--auth-text);
+    font-family: var(--d);
+    font-size: .9375rem;
+    font-weight: 700;
+}
+
+.account-privacy .account-notice {
+    margin: 0;
+}
+
+.account-logout:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
 .account-orders-title {
     margin: 0 0 .5rem;
     color: var(--auth-text);
