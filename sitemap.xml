@@ -128,4 +128,20 @@
     <xhtml:link rel="alternate" hreflang="es-CU" href="https://volxen.com/producto.html?id=86f947df-ad25-48b6-84e8-36b2441ac995" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://volxen.com/producto.html?id=86f947df-ad25-48b6-84e8-36b2441ac995" />
   </url>
+  <url>
+    <loc>https://volxen.com/privacidad.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="es-CU" href="https://volxen.com/privacidad.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://volxen.com/privacidad.html" />
+  </url>
+  <url>
+    <loc>https://volxen.com/cookies.html</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+    <xhtml:link rel="alternate" hreflang="es-CU" href="https://volxen.com/cookies.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://volxen.com/cookies.html" />
+  </url>
 </urlset>

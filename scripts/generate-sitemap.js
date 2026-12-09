@@ -19,6 +19,8 @@ const STATIC_PAGES = [
     { url: '/carrito.html', changefreq: 'monthly', priority: 0.5 },
     { url: '/checkout.html', changefreq: 'monthly', priority: 0.5 },
     { url: '/pedidos.html', changefreq: 'monthly', priority: 0.5 },
+    { url: '/privacidad.html', changefreq: 'yearly', priority: 0.3 },
+    { url: '/cookies.html', changefreq: 'yearly', priority: 0.3 },
 ];
 
 async function fetchFromSupabase(endpoint) {
