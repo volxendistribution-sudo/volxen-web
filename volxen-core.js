@@ -372,7 +372,7 @@ function cart() {
         const unitPrice = pr(p);
         const qty = K[p.id];
         const subtotal = unitPrice * qty;
-        return '<div class="li"><img src="' + esc(imgUrl(ft(p)[0] || "", { w: 80, h: 80, format: "webp", quality: 80 })) + '" alt="" class="cart-thumb"><div class="flex-1 min-w-0"><div class="flex items-start justify-between gap-2"><b class="truncate">' + esc(p.nombre) + '</b><button data-a="rm" data-id="' + esc(p.id) + '" aria-label="Quitar" class="remove-btn flex-shrink-0">×</button></div><div class="flex items-center gap-3 mt-2 text-sm"><span class="text-mu">Precio: ' + fm(unitPrice) + '</span><div class="q"><button data-a="qm" data-id="' + esc(p.id) + '" aria-label="Menos" class="qty-btn">−</button><i>' + qty + '</i><button data-a="qp" data-id="' + esc(p.id) + '" aria-label="Más" class="qty-btn">+</button></div></div><span class="cart-subtotal font-semibold text-fg">' + fm(subtotal) + '</span></div></div>';
+        return '<div class="li"><img src="' + esc(imgUrl(ft(p)[0] || "", { w: 80, h: 80, format: "webp", quality: 80 })) + '" alt="' + esc(p.nombre) + '" class="cart-thumb"><div class="flex-1 min-w-0"><div class="flex items-start justify-between gap-2"><b class="truncate">' + esc(p.nombre) + '</b><button data-a="rm" data-id="' + esc(p.id) + '" aria-label="Quitar" class="remove-btn flex-shrink-0">×</button></div><div class="flex items-center gap-3 mt-2 text-sm"><span class="text-mu">Precio: ' + fm(unitPrice) + '</span><div class="q"><button data-a="qm" data-id="' + esc(p.id) + '" aria-label="Menos" class="qty-btn">−</button><i>' + qty + '</i><button data-a="qp" data-id="' + esc(p.id) + '" aria-label="Más" class="qty-btn">+</button></div></div><span class="cart-subtotal font-semibold text-fg">' + fm(subtotal) + '</span></div></div>';
     }).join("") : '<p style="margin-top:1.5rem;text-align:center;color:var(--mu)">Su pedido está vacío. <a class="sl btn-ghost" href="catalogo.html" style="display:inline;width:auto;padding:8px 16px">Explorar el catálogo</a></p>';
 
     // Calculate totals
@@ -802,7 +802,7 @@ function trackDet(c) {
         o.it.map(p => {
             const m = img(p.producto_nombre);
             const trackImgSrc = m ? imgUrl(m, { w: 56, h: 56, format: "webp", quality: 80 }) : "";
-            return '<div class="track-item">' + (trackImgSrc ? '<img src="' + esc(trackImgSrc) + '" alt="" class="track-thumb">' : '') +
+            return '<div class="track-item">' + (trackImgSrc ? '<img src="' + esc(trackImgSrc) + '" alt="' + esc(p.producto_nombre) + '" class="track-thumb">' : '') +
                 '<div class="track-info"><b>' + esc(p.producto_nombre) + '</b><span>' + esc(p.cantidad) +
                 (Number(p.cantidad) > 1 ? ' unidades' : ' unidad') +
                 (p.subtotal != null ? ' <span class="track-subtotal">· ' + fm(Number(p.subtotal)) + '</span>' : '') + '</span></div></div>';
