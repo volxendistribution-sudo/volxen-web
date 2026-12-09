@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" data-gs-theme="dark">
+<html lang="es" data-surface="gestor" data-gs-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -18,6 +18,7 @@
 
     <link rel="preconnect" href="https://cdnjs.cloudflare.com">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
+    <script src="js/pages/prefs.js"></script>
     <link rel="stylesheet" href="dist/volxen.css">
     <link rel="stylesheet" href="cuenta.css">
     <link rel="stylesheet" href="gestor.css">
@@ -143,6 +144,10 @@
                         <span class="gs-side-icon"><i class="fa-solid fa-user" aria-hidden="true"></i></span>
                         <span class="gs-side-label">Mi cuenta</span>
                     </a>
+                    <button id="gsPreferencesOpen" class="gs-side-link" type="button" aria-label="Configuración" title="Configuración">
+                        <span class="gs-side-icon"><i class="fa-solid fa-sliders" aria-hidden="true"></i></span>
+                        <span class="gs-side-label">Configuración</span>
+                    </button>
                     <button id="gsLogout" class="gs-side-link gs-side-logout" type="button" aria-label="Cerrar sesión" title="Cerrar sesión">
                         <span class="gs-side-icon"><i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i></span>
                         <span class="gs-side-label">Cerrar sesión</span>
@@ -892,6 +897,13 @@
             <div id="gsNotifDrawerEvents" class="gs-notifications" aria-live="polite"></div>
         </section>
     </aside>
+
+    <dialog id="gsPreferencesDialog" class="gs-prefs-dialog" aria-labelledby="vxPrefsTitle">
+        <button id="gsPreferencesClose" class="gs-product-close" type="button" aria-label="Cerrar configuración">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+        <div id="gsPreferencesMount" data-vx-prefs></div>
+    </dialog>
 
     <div id="ts"></div>
 
