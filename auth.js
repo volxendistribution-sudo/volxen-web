@@ -61,11 +61,15 @@
             email: user && user.email ? user.email : "",
             role: "",
             nombre: profile.nombre || profile.full_name || profile.name || "",
+            apellidos: profile.apellidos || profile.last_name || "",
+            telefono: profile.telefono || profile.phone || "",
             avatar: profile.avatar_url || profile.picture || profile.avatar || "",
             provider: user && user.app_metadata ? (user.app_metadata.provider || "") : "",
             created_at: user && user.created_at ? user.created_at : "",
             last_sign_in_at: user && user.last_sign_in_at ? user.last_sign_in_at : "",
-            consent_at: profile.privacy_consent_at || ""
+            consent_at: profile.privacy_consent_at || "",
+            preferences: profile.preferencias && typeof profile.preferencias === "object" ? profile.preferencias : null,
+            metadata: profile
         };
     }
 
@@ -101,33 +105,57 @@
         return !!(session && session.user && session.user.consent_at);
     }
 
+    let metadataQueue = Promise.resolve();
+
+    function queueMetadata(task) {
+        const run = metadataQueue.then(task);
+        metadataQueue = run.catch(function () {});
+        return run;
+    }
+
+    async function currentMetadata(session) {
+        const existing = session && session.user && session.user.metadata && typeof session.user.metadata === "object"
+            ? session.user.metadata
+            : null;
+        if (existing && Object.keys(existing).length) return existing;
+        try {
+            const data = await authRequest("/user", { token: session.access_token });
+            return data && data.user_metadata && typeof data.user_metadata === "object" ? data.user_metadata : {};
+        } catch (e) {
+            return {};
+        }
+    }
+
     async function acceptPrivacyConsent() {
-        const session = readSession();
-        if (!session || !session.access_token) {
-            throw new Error("Tu sesión ha expirado. Vuelve a iniciar sesión.");
-        }
-
-        const acceptedAt = new Date().toISOString();
-        const data = await authRequest("/user", {
-            method: "PUT",
-            token: session.access_token,
-            body: {
-                data: {
-                    privacy_consent_at: acceptedAt,
-                    privacy_consent_version: "2026-12"
-                }
+        return queueMetadata(async function () {
+            const session = readSession();
+            if (!session || !session.access_token) {
+                throw new Error("Tu sesión ha expirado. Vuelve a iniciar sesión.");
             }
+
+            const acceptedAt = new Date().toISOString();
+            const current = await currentMetadata(session);
+            const data = await authRequest("/user", {
+                method: "PUT",
+                token: session.access_token,
+                body: {
+                    data: Object.assign({}, current, {
+                        privacy_consent_at: acceptedAt,
+                        privacy_consent_version: "2026-12"
+                    })
+                }
+            });
+
+            if (data && data.user) {
+                session.user = normalizeUser(data.user);
+            } else {
+                session.user = session.user || normalizeUser(null);
+                session.user.consent_at = acceptedAt;
+            }
+
+            saveSession(session);
+            return session;
         });
-
-        if (data && data.user) {
-            session.user = normalizeUser(data.user);
-        } else {
-            session.user = session.user || normalizeUser(null);
-            session.user.consent_at = acceptedAt;
-        }
-
-        saveSession(session);
-        return session;
     }
 
     async function hydrateRole(session) {
@@ -334,6 +362,39 @@
             method: "PUT",
             token: session.access_token,
             body: { password: password }
+        });
+    }
+
+    async function updateProfile(fields) {
+        return queueMetadata(async function () {
+            const session = await getSession();
+            if (!session) throw new Error("Tu sesión ha expirado. Vuelve a iniciar sesión.");
+            const patch = {};
+            Object.keys(fields || {}).forEach(function (key) {
+                if (fields[key] !== undefined) patch[key] = fields[key];
+            });
+            const current = await currentMetadata(session);
+            const data = await authRequest("/user", {
+                method: "PUT",
+                token: session.access_token,
+                body: { data: Object.assign({}, current, patch) }
+            });
+
+            if (data && data.user) {
+                session.user = normalizeUser(data.user);
+            } else {
+                session.user = session.user || normalizeUser(null);
+                if (patch.nombre !== undefined) session.user.nombre = patch.nombre || "";
+                if (patch.apellidos !== undefined) session.user.apellidos = patch.apellidos || "";
+                if (patch.telefono !== undefined) session.user.telefono = patch.telefono || "";
+                if (patch.preferencias !== undefined) {
+                    session.user.preferences = patch.preferencias && typeof patch.preferencias === "object" ? patch.preferencias : null;
+                }
+                session.user.metadata = Object.assign({}, current, patch);
+            }
+
+            saveSession(session);
+            return session.user;
         });
     }
 
@@ -571,6 +632,7 @@
         recover: recover,
         verifyRecoveryCode: verifyRecoveryCode,
         updatePassword: updatePassword,
+        updateProfile: updateProfile,
         signOut: signOut,
         getSession: getSession,
         getUser: function () {

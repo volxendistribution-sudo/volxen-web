@@ -3,16 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Rastree sus pedidos en VOLXEN. Consulte el estado, historial y detalles de sus compras. Ingrese su código de pedido y seguimiento.">
+    <meta name="description" content="Gestiona tu cuenta VOLXEN: datos personales, acceso, seguridad, preferencias, privacidad y consulta de tus pedidos.">
     <meta name="theme-color" content="#2E4A3F">
-    <meta property="og:title" content="Mis Pedidos - VOLXEN">
-    <meta property="og:description" content="Rastree sus pedidos en VOLXEN. Consulte estado, historial y detalles de sus compras.">
+    <meta property="og:title" content="Mi cuenta - VOLXEN">
+    <meta property="og:description" content="Gestiona tu cuenta VOLXEN: datos personales, acceso, seguridad, preferencias y pedidos.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://volxen.com/pedidos.html">
     <meta property="og:image" content="https://volxen.com/logo.svg">
     <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="Mis Pedidos - VOLXEN">
-    <meta name="twitter:description" content="Rastree sus pedidos en VOLXEN.">
+    <meta name="twitter:title" content="Mi cuenta - VOLXEN">
+    <meta name="twitter:description" content="Gestiona tu cuenta y consulta tus pedidos en VOLXEN.">
     <link rel="canonical" href="https://volxen.com/pedidos.html">
 
     <!-- Font Preloads -->
@@ -48,13 +48,15 @@
             </div>
         </section>
 
+        <div id="guestPreferences" hidden></div>
+
         <section id="accountPanel" class="form-card account-panel" aria-labelledby="accountTitle" hidden>
             <div class="account-head">
                 <div class="account-identity">
                     <span id="accountAvatar" class="account-avatar vx-avatar" aria-hidden="true"></span>
                     <div>
                         <p class="ey">Mi cuenta</p>
-                        <h2 id="accountTitle">Tus pedidos</h2>
+                        <h2 id="accountTitle">Tu cuenta</h2>
                         <p id="accountEmail" class="account-email"></p>
                     </div>
                 </div>
@@ -64,21 +66,129 @@
                 </div>
             </div>
             <p id="accountNotice" class="account-notice" role="status" aria-live="polite" hidden></p>
-            <div id="accountOrders" class="account-orders" aria-live="polite"></div>
 
-            <section class="account-privacy" aria-labelledby="privacyDataTitle">
-                <h3 id="privacyDataTitle">Privacidad y tus datos</h3>
-                <p class="account-email">Puedes solicitar la eliminación de los datos personales que tenemos de ti. Se conservarán un máximo de 30 días por seguridad antifraude y después se eliminarán de la base de datos.</p>
-                <p id="deleteDataStatus" class="account-notice" role="status" aria-live="polite">Comprobando tu estado…</p>
-                <button id="deleteDataOpen" class="account-logout" type="button">Solicitar eliminación de mis datos</button>
-            </section>
+            <nav class="account-nav" role="tablist" aria-orientation="horizontal" aria-label="Secciones de Mi cuenta">
+                <button type="button" class="account-nav-item is-active" role="tab" id="accountTabOrders" aria-selected="true" aria-controls="accountOrdersPanel" data-account-tab="orders">Mis pedidos</button>
+                <button type="button" class="account-nav-item" role="tab" id="accountTabProfile" aria-selected="false" aria-controls="accountProfilePanel" data-account-tab="profile">Datos personales</button>
+                <button type="button" class="account-nav-item" role="tab" id="accountTabAccess" aria-selected="false" aria-controls="accountAccessPanel" data-account-tab="access">Información de acceso</button>
+                <button type="button" class="account-nav-item" role="tab" id="accountTabSecurity" aria-selected="false" aria-controls="accountSecurityPanel" data-account-tab="security">Seguridad</button>
+                <button type="button" class="account-nav-item" role="tab" id="accountTabPreferences" aria-selected="false" aria-controls="accountPreferencesPanel" data-account-tab="preferences">Preferencias</button>
+                <button type="button" class="account-nav-item" role="tab" id="accountTabSettings" aria-selected="false" aria-controls="accountSettingsPanel" data-account-tab="settings">Configuración</button>
+            </nav>
+
+            <div class="account-sections">
+                <section id="accountOrdersPanel" class="account-section" role="tabpanel" aria-labelledby="accountTabOrders" data-account-panel="orders">
+                    <h3 class="account-section-title" id="accountOrdersTitle">Mis pedidos</h3>
+                    <p class="account-section-intro">Consulta el estado, el historial y los detalles de tus compras.</p>
+                    <div id="accountOrders" class="account-orders" aria-live="polite"></div>
+                </section>
+
+                <section id="accountProfilePanel" class="account-section" role="tabpanel" aria-labelledby="accountTabProfile" data-account-panel="profile" hidden>
+                    <h3 class="account-section-title" id="accountProfileTitle">Datos personales</h3>
+                    <p class="account-section-intro">Estos datos se guardan en tu cuenta y se usan para agilizar tus compras y la atención de tus pedidos.</p>
+                    <form id="profileForm" class="account-form" novalidate>
+                        <div class="auth-field">
+                            <label for="profileName">Nombre</label>
+                            <input id="profileName" name="nombre" class="auth-input" type="text" autocomplete="given-name" maxlength="80" required>
+                        </div>
+                        <div class="auth-field">
+                            <label for="profileSurnames">Apellidos</label>
+                            <input id="profileSurnames" name="apellidos" class="auth-input" type="text" autocomplete="family-name" maxlength="80">
+                        </div>
+                        <div class="auth-field">
+                            <label for="profilePhone">Teléfono</label>
+                            <input id="profilePhone" name="telefono" class="auth-input" type="tel" autocomplete="tel" inputmode="tel" maxlength="40" placeholder="+53 5 000 0000">
+                        </div>
+                        <p id="profileStatus" class="account-notice" role="status" aria-live="polite" hidden></p>
+                        <div class="account-form-actions">
+                            <button id="profileSave" class="auth-primary" type="submit">Guardar datos personales</button>
+                        </div>
+                    </form>
+                </section>
+
+                <section id="accountAccessPanel" class="account-section" role="tabpanel" aria-labelledby="accountTabAccess" data-account-panel="access" hidden>
+                    <h3 class="account-section-title" id="accountAccessTitle">Información de acceso</h3>
+                    <p class="account-section-intro">Consulta el correo y el método con el que accedes a tu cuenta. El correo de acceso no se edita desde aquí.</p>
+                    <dl class="account-facts">
+                        <div class="account-fact">
+                            <dt>Correo electrónico</dt>
+                            <dd id="accessEmail">—</dd>
+                        </div>
+                        <div class="account-fact">
+                            <dt>Método de acceso</dt>
+                            <dd id="accessProvider">—</dd>
+                        </div>
+                        <div class="account-fact">
+                            <dt>Cuenta creada</dt>
+                            <dd id="accessCreated">—</dd>
+                        </div>
+                        <div class="account-fact">
+                            <dt>Último acceso</dt>
+                            <dd id="accessLast">—</dd>
+                        </div>
+                    </dl>
+                    <div class="account-form-actions">
+                        <a class="account-logout" href="recuperar.html">Recuperar acceso</a>
+                    </div>
+                </section>
+
+                <section id="accountSecurityPanel" class="account-section" role="tabpanel" aria-labelledby="accountTabSecurity" data-account-panel="security" hidden>
+                    <h3 class="account-section-title" id="accountSecurityTitle">Seguridad</h3>
+                    <p class="account-section-intro">Cambia la contraseña de tu cuenta. Si no recuerdas la actual, cierra sesión y usa la recuperación de acceso.</p>
+                    <form id="passwordForm" class="account-form" novalidate>
+                        <div class="auth-field">
+                            <label for="newPassword">Nueva contraseña</label>
+                            <input id="newPassword" name="newPassword" class="auth-input" type="password" autocomplete="new-password" minlength="8" required>
+                        </div>
+                        <div class="auth-field">
+                            <label for="confirmPassword">Confirmar contraseña</label>
+                            <input id="confirmPassword" name="confirmPassword" class="auth-input" type="password" autocomplete="new-password" minlength="8" required>
+                        </div>
+                        <p id="passwordStatus" class="account-notice" role="status" aria-live="polite" hidden></p>
+                        <div class="account-form-actions">
+                            <button id="passwordSave" class="auth-primary" type="submit">Cambiar contraseña</button>
+                        </div>
+                    </form>
+                </section>
+
+                <section id="accountPreferencesPanel" class="account-section" role="tabpanel" aria-labelledby="accountTabPreferences" data-account-panel="preferences" hidden>
+                    <section id="preferences" class="vx-prefs-section" data-vx-prefs aria-label="Preferencias"></section>
+                </section>
+
+                <section id="accountSettingsPanel" class="account-section" role="tabpanel" aria-labelledby="accountTabSettings" data-account-panel="settings" hidden>
+                    <h3 class="account-section-title" id="accountSettingsTitle">Configuración</h3>
+                    <p class="account-section-intro">Privacidad, documentos legales y restablecimiento de tus preferencias.</p>
+
+                    <div class="account-settings-block account-privacy" aria-labelledby="privacyDataTitle">
+                        <h4 id="privacyDataTitle">Privacidad y tus datos</h4>
+                        <p>Puedes solicitar la eliminación de los datos personales que tenemos de ti. Se conservarán un máximo de 30 días por seguridad antifraude y después se eliminarán de la base de datos.</p>
+                        <p id="deleteDataStatus" class="account-notice" role="status" aria-live="polite">Comprobando tu estado…</p>
+                        <button id="deleteDataOpen" class="account-logout" type="button">Solicitar eliminación de mis datos</button>
+                    </div>
+
+                    <div class="account-settings-block">
+                        <h4>Documentos legales</h4>
+                        <ul class="account-legal-links">
+                            <li><a href="privacidad.html">Política de privacidad</a></li>
+                            <li><a href="terminos.html">Términos y condiciones</a></li>
+                            <li><a href="devoluciones.html">Garantía y devoluciones</a></li>
+                            <li><a href="cookies.html">Cookies y almacenamiento</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="account-settings-block">
+                        <h4>Apariencia y accesibilidad</h4>
+                        <p>Vuelve a la apariencia y accesibilidad predeterminadas de VOLXEN.</p>
+                        <button id="prefsReset" class="account-logout" type="button">Restablecer preferencias</button>
+                        <p id="settingsStatus" class="account-notice" role="status" aria-live="polite" hidden></p>
+                    </div>
+                </section>
+            </div>
         </section>
 
-        <section id="preferences" class="vx-prefs-section" data-vx-prefs aria-label="Preferencias"></section>
-
         <section id="trackCard" class="form-card">
-            <h1>Mis pedidos</h1>
-            <p class="form-intro">Consulte el estado de su pedido con el código que recibió al confirmar su compra y su código de seguimiento.</p>
+            <h1>Consultar un pedido</h1>
+            <p class="form-intro">Consulta el estado de un pedido con el código que recibiste al confirmar la compra y su código de seguimiento.</p>
             <form id="trackForm" novalidate>
                 <div class="field">
                     <label for="tc">Código del pedido</label>

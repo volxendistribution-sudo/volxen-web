@@ -169,6 +169,10 @@
         if (!button) return;
         updateButton(currentTheme());
         button.addEventListener("click", function () {
+            if (window.VXPREFS && typeof window.VXPREFS.toggleTheme === "function") {
+                window.VXPREFS.toggleTheme();
+                return;
+            }
             applyTheme(currentTheme() === "dark" ? "light" : "dark", true, true);
         });
     }

@@ -54,6 +54,42 @@ test("la cabecera hidrata el avatar desde la sesión", () => {
     assert.match(auth, /avatar: profile\.avatar_url \|\| profile\.picture \|\| profile\.avatar/);
 });
 
+test("Mi cuenta permite editar perfil y cambiar contraseña", () => {
+    const html = read("pedidos.html");
+    const js = read("js/pages/pedidos.js");
+    const auth = read("auth.js");
+
+    assert.match(html, /id="guestPreferences"/);
+    assert.match(html, /id="profileName"/);
+    assert.match(html, /id="profileSurnames"/);
+    assert.match(html, /id="profilePhone"/);
+    assert.match(html, /id="accountAccessPanel"/);
+    assert.match(html, /id="accountSecurityPanel"/);
+    assert.match(html, /id="accountSettingsPanel"/);
+    assert.match(js, /VXAUTH\.updateProfile/);
+    assert.match(js, /VXAUTH\.updatePassword/);
+    assert.match(js, /VXPREFS\.setUser/);
+    assert.match(js, /VXPREFS\.reset/);
+    assert.match(js, /function mountPreferences/);
+    assert.match(js, /mountPreferences\(true\)/);
+    assert.doesNotMatch(js, /Historial de pedidos/);
+    assert.match(js, /button\.tabIndex = active \? 0 : -1/);
+    assert.match(auth, /apellidos: profile\.apellidos/);
+    assert.match(auth, /telefono: profile\.telefono/);
+    assert.match(auth, /updateProfile: updateProfile/);
+});
+
+test("la cuenta no duplica el enlace independiente de Configuración", () => {
+    const core = read("volxen-core.js");
+    const html = read("pedidos.html");
+    const gestor = read("gestor.html");
+
+    assert.doesNotMatch(core, /text: "Configuración"/);
+    assert.doesNotMatch(core, /pedidos\.html#preferences/);
+    assert.match(html, /id="accountSettingsPanel"/);
+    assert.match(gestor, /Preferencias del panel/);
+});
+
 test("admin avisa cuando el cliente canceló el pedido", () => {
     const html = read("admin.html");
 

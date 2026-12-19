@@ -10,6 +10,9 @@
     var pending = null;
     var switchTimer = 0;
     var initialized = false;
+    var userScope = "";
+    var userPrefs = null;
+    var syncTimer = 0;
     var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     var colorScheme = window.matchMedia("(prefers-color-scheme: dark)");
 
@@ -31,13 +34,17 @@
         return root.getAttribute("data-surface") === "gestor" ? "gestor" : "store";
     }
 
+    function scopedKey(base) {
+        return userScope && surface() !== "gestor" ? base + ":" + userScope : base;
+    }
+
     function surfaceTheme() {
         return surface() === "gestor" ? "dark" : "light";
     }
 
     function readRaw() {
         try {
-            return JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {};
+            return JSON.parse(localStorage.getItem(scopedKey(STORAGE_KEY)) || "null") || {};
         } catch (error) {
             return {};
         }
@@ -45,7 +52,7 @@
 
     function readLegacyTheme() {
         try {
-            var value = localStorage.getItem(LEGACY_THEME_KEY);
+            var value = localStorage.getItem(scopedKey(LEGACY_THEME_KEY));
             return value === "light" || value === "dark" ? value : "";
         } catch (error) {
             return "";
@@ -67,23 +74,32 @@
     }
 
     function read() {
-        return normalize(readRaw());
+        var raw = userPrefs && typeof userPrefs === "object" ? userPrefs : readRaw();
+        return normalize(raw);
     }
 
     function write(prefs) {
         try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
+            localStorage.setItem(scopedKey(STORAGE_KEY), JSON.stringify(prefs));
         } catch (error) {}
     }
 
     function writeLegacyTheme(theme) {
         try {
             if (theme === "light" || theme === "dark") {
-                localStorage.setItem(LEGACY_THEME_KEY, theme);
+                localStorage.setItem(scopedKey(LEGACY_THEME_KEY), theme);
             } else {
-                localStorage.removeItem(LEGACY_THEME_KEY);
+                localStorage.removeItem(scopedKey(LEGACY_THEME_KEY));
             }
         } catch (error) {}
+    }
+
+    function scheduleRemote(prefs) {
+        if (!userScope || surface() === "gestor" || !window.VXAUTH || typeof VXAUTH.updateProfile !== "function") return;
+        window.clearTimeout(syncTimer);
+        syncTimer = window.setTimeout(function () {
+            VXAUTH.updateProfile({ preferencias: prefs }).catch(function () {});
+        }, 250);
     }
 
     function resolvedTheme(theme) {
@@ -96,6 +112,15 @@
         if (meta) meta.setAttribute("content", theme === "dark" ? "#12110F" : "#1F4036");
     }
 
+    function updateThemeToggle(theme) {
+        var button = document.getElementById("gsThemeToggle");
+        if (!button) return;
+        var dark = theme === "dark";
+        button.setAttribute("aria-checked", dark ? "true" : "false");
+        button.setAttribute("aria-label", dark ? "Cambiar a tema claro" : "Cambiar a tema oscuro");
+        button.setAttribute("title", dark ? "Tema oscuro" : "Tema claro");
+    }
+
     function apply(prefs) {
         var theme = resolvedTheme(prefs.theme);
         root.setAttribute("data-theme", theme);
@@ -105,12 +130,14 @@
         root.setAttribute("data-lang", prefs.lang);
         root.setAttribute("lang", prefs.lang);
         updateMeta(theme);
+        updateThemeToggle(theme);
     }
 
     function setThemeNow(theme) {
         root.setAttribute("data-theme", theme);
         root.setAttribute("data-gs-theme", theme);
         updateMeta(theme);
+        updateThemeToggle(theme);
     }
 
     function notify(prefs) {
@@ -256,6 +283,10 @@
 
         prefs[key] = value;
         write(prefs);
+        if (userScope && surface() !== "gestor") {
+            userPrefs = prefs;
+            scheduleRemote(prefs);
+        }
 
         if (key === "theme") {
             writeLegacyTheme(value);
@@ -276,12 +307,34 @@
 
     function reset() {
         try {
-            localStorage.removeItem(STORAGE_KEY);
-            localStorage.removeItem(LEGACY_THEME_KEY);
+            localStorage.removeItem(scopedKey(STORAGE_KEY));
+            localStorage.removeItem(scopedKey(LEGACY_THEME_KEY));
         } catch (error) {}
-        var prefs = read();
+        userPrefs = null;
+        var prefs = normalize({});
+        write(prefs);
+        if (userScope && surface() !== "gestor") {
+            userPrefs = prefs;
+            scheduleRemote(prefs);
+        }
         apply(prefs);
         notify(prefs);
+        return prefs;
+    }
+
+    function setUser(user) {
+        if (surface() === "gestor") return read();
+        var nextScope = user && user.id ? String(user.id) : "";
+        var nextPrefs = user && user.preferences && typeof user.preferences === "object" ? user.preferences : null;
+        var changed = nextScope !== userScope || JSON.stringify(nextPrefs) !== JSON.stringify(userPrefs);
+        userScope = nextScope;
+        userPrefs = nextPrefs;
+        var prefs = read();
+        if (changed) {
+            if (userScope) write(prefs);
+            apply(prefs);
+            notify(prefs);
+        }
         return prefs;
     }
 
@@ -303,11 +356,22 @@
     }
 
     function template() {
+        var gestor = surface() === "gestor";
+        var staffExtras = gestor
+            ? '<div class="vx-prefs-group"><p class="vx-prefs-group-title">Legal</p>' +
+              '<ul class="vx-prefs-legal">' +
+              '<li><a href="privacidad.html">Política de privacidad</a></li>' +
+              '<li><a href="terminos.html">Términos y condiciones</a></li>' +
+              '</ul></div>' +
+              '<div class="vx-prefs-actions"><button type="button" class="vx-prefs-reset" data-prefs-reset>Restablecer preferencias</button></div>'
+            : "";
         return '<div class="vx-prefs">' +
             '<div class="vx-prefs-head">' +
-            '<div><p class="vx-prefs-eyebrow">Configuración</p>' +
+            '<div><p class="vx-prefs-eyebrow">' + (gestor ? "Panel" : "Mi cuenta") + '</p>' +
             '<h2 id="vxPrefsTitle" class="vx-prefs-title">Preferencias</h2>' +
-            '<p class="vx-prefs-intro">Personaliza cómo se ve VOLXEN en este dispositivo.</p></div>' +
+            '<p class="vx-prefs-intro">' + (gestor
+                ? "Personaliza cómo se ve el panel en este dispositivo."
+                : "Elige cómo quieres ver el texto y la interfaz de tu cuenta.") + '</p></div>' +
             '<p class="vx-prefs-status" data-prefs-status role="status" aria-live="polite"></p>' +
             '</div>' +
 
@@ -331,20 +395,13 @@
             option("textSize", "large", "Grande", "Un poco más grande", '<span class="vx-prefs-font-sample" aria-hidden="true">Aa</span>') +
             option("textSize", "xlarge", "Muy grande", "Máxima legibilidad", '<span class="vx-prefs-font-sample" aria-hidden="true">Aa</span>') +
             '</div>' +
-            '<p class="vx-prefs-preview" aria-hidden="true">Así se verá el texto en VOLXEN.</p></fieldset>' +
+            '<p class="vx-prefs-preview" aria-hidden="true">Así se verá el texto en ' + (gestor ? "el panel." : "VOLXEN.") + '</p></fieldset>' +
 
             '<fieldset class="vx-prefs-group"><legend class="vx-prefs-group-title">Idioma</legend>' +
             '<label class="vx-prefs-select"><span>Idioma de la interfaz</span>' +
             '<select data-pref="lang"><option value="es">Español</option><option value="en" disabled>English (próximamente)</option></select>' +
             '</label></fieldset>' +
-
-            '<div class="vx-prefs-group"><p class="vx-prefs-group-title">Legal</p>' +
-            '<ul class="vx-prefs-legal">' +
-            '<li><span>Política de privacidad</span><span class="vx-prefs-badge">Próximamente</span></li>' +
-            '<li><span>Términos y condiciones</span><span class="vx-prefs-badge">Próximamente</span></li>' +
-            '</ul></div>' +
-
-            '<div class="vx-prefs-actions"><button type="button" class="vx-prefs-reset" data-prefs-reset>Restablecer preferencias</button></div>' +
+            staffExtras +
             '</div>';
     }
 
@@ -398,7 +455,7 @@
         });
 
         container.addEventListener("click", function (event) {
-            var resetButton = event.target.closest("[data-prefs-reset]");
+            var resetButton = event.target.closest ? event.target.closest("[data-prefs-reset]") : null;
             if (!resetButton) return;
             reset();
             showStatus(container, "Preferencias restablecidas");
@@ -467,7 +524,7 @@
         bindDialog();
         listenMedia();
         window.addEventListener("storage", function (event) {
-            if (event.key !== STORAGE_KEY && event.key !== LEGACY_THEME_KEY) return;
+            if (event.key !== scopedKey(STORAGE_KEY) && event.key !== scopedKey(LEGACY_THEME_KEY)) return;
             var prefs = read();
             apply(prefs);
             notify(prefs);
@@ -481,6 +538,7 @@
         set: set,
         toggleTheme: toggleTheme,
         reset: reset,
+        setUser: setUser,
         subscribe: subscribe,
         apply: apply,
         render: render,

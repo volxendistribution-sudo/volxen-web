@@ -66,10 +66,136 @@ export async function initPedidos() {
 async function initAccount() {
     var panel = VX.$("accountPanel"), guest = VX.$("accountGuest"),
         emailEl = VX.$("accountEmail"), list = VX.$("accountOrders"),
-        logout = VX.$("accountLogout"), avatarEl = VX.$("accountAvatar"),
-        noticeEl = VX.$("accountNotice");
+        logout = VX.$("accountLogout"), noticeEl = VX.$("accountNotice"),
+        prefsSection = VX.$("preferences"), prefsPanel = VX.$("accountPreferencesPanel"),
+        guestPrefs = VX.$("guestPreferences");
 
     if (!panel || !window.VXAUTH) return null;
+
+    function mountPreferences(forGuest) {
+        if (!prefsSection || !prefsPanel || !guestPrefs) return;
+        var target = forGuest ? guestPrefs : prefsPanel;
+        if (prefsSection.parentNode !== target) target.appendChild(prefsSection);
+        guestPrefs.hidden = !forGuest;
+    }
+
+    function setStatus(element, message, isError) {
+        if (!element) return;
+        element.textContent = message || "";
+        element.hidden = !message;
+        element.classList.toggle("is-error", Boolean(isError));
+    }
+
+    function renderAvatar(user) {
+        var avatarEl = VX.$("accountAvatar");
+        if (!avatarEl || !VX.avatarHtml) return;
+        var markup = VX.avatarHtml(user || {}, "account-avatar vx-avatar");
+        avatarEl.outerHTML = markup.replace(/^<span /, '<span id="accountAvatar" ');
+    }
+
+    function renderIdentity(user) {
+        user = user || {};
+        var titleEl = VX.$("accountTitle");
+        if (titleEl) titleEl.textContent = user.nombre ? String(user.nombre) : "Tu cuenta";
+        if (emailEl) emailEl.textContent = user.email || "";
+        renderAvatar(user);
+    }
+
+    function providerLabel(provider) {
+        var value = String(provider || "").toLowerCase();
+        if (!value || value === "email") return "Correo y contraseña";
+        if (value === "google") return "Google";
+        if (value === "facebook") return "Facebook";
+        return String(provider);
+    }
+
+    function renderAccess(user) {
+        user = user || {};
+        var accessEmail = VX.$("accessEmail");
+        var accessProvider = VX.$("accessProvider");
+        var accessCreated = VX.$("accessCreated");
+        var accessLast = VX.$("accessLast");
+        if (accessEmail) accessEmail.textContent = user.email || "—";
+        if (accessProvider) accessProvider.textContent = providerLabel(user.provider);
+        if (accessCreated) accessCreated.textContent = formatShortDate(user.created_at) || "—";
+        if (accessLast) accessLast.textContent = formatShortDate(user.last_sign_in_at) || "—";
+    }
+
+    function fillProfile(user) {
+        user = user || {};
+        var profileName = VX.$("profileName");
+        var profileSurnames = VX.$("profileSurnames");
+        var profilePhone = VX.$("profilePhone");
+        if (profileName) profileName.value = user.nombre || "";
+        if (profileSurnames) profileSurnames.value = user.apellidos || "";
+        if (profilePhone) profilePhone.value = user.telefono || "";
+    }
+
+    function initTabs() {
+        var buttons = Array.prototype.slice.call(panel.querySelectorAll("[data-account-tab]"));
+        var sections = Array.prototype.slice.call(panel.querySelectorAll("[data-account-panel]"));
+        if (!buttons.length || !sections.length) return;
+
+        var hashes = {
+            orders: "",
+            profile: "#datos-personales",
+            access: "#acceso",
+            security: "#seguridad",
+            preferences: "#preferences",
+            settings: "#configuracion"
+        };
+
+        function tabFromHash() {
+            var hash = String(location.hash || "").toLowerCase();
+            if (hash === "#preferences" || hash === "#preferencias") return "preferences";
+            if (hash === "#configuracion" || hash === "#configuración" || hash === "#settings") return "settings";
+            if (hash === "#datos-personales" || hash === "#perfil") return "profile";
+            if (hash === "#acceso") return "access";
+            if (hash === "#seguridad") return "security";
+            return "orders";
+        }
+
+        function activate(name, updateHash) {
+            var found = buttons.some(function (button) {
+                return button.getAttribute("data-account-tab") === name;
+            });
+            if (!found) name = "orders";
+
+            buttons.forEach(function (button) {
+                var active = button.getAttribute("data-account-tab") === name;
+                button.classList.toggle("is-active", active);
+                button.setAttribute("aria-selected", active ? "true" : "false");
+                button.tabIndex = active ? 0 : -1;
+            });
+            sections.forEach(function (section) {
+                section.hidden = section.getAttribute("data-account-panel") !== name;
+            });
+
+            if (updateHash && window.history && window.history.replaceState) {
+                window.history.replaceState(null, "", location.pathname + location.search + (hashes[name] || ""));
+            }
+        }
+
+        buttons.forEach(function (button, index) {
+            button.addEventListener("click", function () {
+                activate(button.getAttribute("data-account-tab"), true);
+            });
+            button.addEventListener("keydown", function (event) {
+                var next = null;
+                if (event.key === "ArrowRight" || event.key === "ArrowDown") next = (index + 1) % buttons.length;
+                else if (event.key === "ArrowLeft" || event.key === "ArrowUp") next = (index - 1 + buttons.length) % buttons.length;
+                else if (event.key === "Home") next = 0;
+                else if (event.key === "End") next = buttons.length - 1;
+                if (next === null) return;
+                event.preventDefault();
+                var target = buttons[next];
+                activate(target.getAttribute("data-account-tab"), true);
+                target.focus();
+            });
+        });
+        window.addEventListener("hashchange", function () { activate(tabFromHash(), false); });
+        activate(tabFromHash(), false);
+    }
 
     var session = null;
     try {
@@ -78,16 +204,18 @@ async function initAccount() {
 
     if (!session) {
         if (guest) guest.hidden = false;
+        mountPreferences(true);
+        if (window.VXPREFS && typeof VXPREFS.setUser === "function") VXPREFS.setUser(null);
         return null;
     }
 
+    mountPreferences(false);
     panel.hidden = false;
-    var titleEl = VX.$("accountTitle");
-    if (titleEl && session.user && session.user.nombre) titleEl.textContent = session.user.nombre;
-    if (emailEl) emailEl.textContent = session.user && session.user.email ? session.user.email : "";
-    if (avatarEl && VX.avatarHtml) {
-        avatarEl.outerHTML = VX.avatarHtml(session.user, "account-avatar vx-avatar");
-    }
+    if (window.VXPREFS && typeof VXPREFS.setUser === "function") VXPREFS.setUser(session.user);
+    renderIdentity(session.user);
+    renderAccess(session.user);
+    fillProfile(session.user);
+    initTabs();
 
     if (logout) {
         logout.addEventListener("click", async function () {
@@ -96,6 +224,7 @@ async function initAccount() {
             try {
                 await VXAUTH.signOut();
             } catch (e) {}
+            if (window.VXPREFS && typeof VXPREFS.setUser === "function") VXPREFS.setUser(null);
             location.href = "login.html";
         });
     }
@@ -105,6 +234,99 @@ async function initAccount() {
         noticeEl.textContent = message || "";
         noticeEl.hidden = !message;
         noticeEl.classList.toggle("is-error", Boolean(isError));
+    }
+
+    var profileForm = VX.$("profileForm"), profileName = VX.$("profileName"),
+        profileSurnames = VX.$("profileSurnames"), profilePhone = VX.$("profilePhone"),
+        profileSave = VX.$("profileSave"), profileStatus = VX.$("profileStatus");
+
+    if (profileForm) {
+        profileForm.addEventListener("submit", async function (event) {
+            event.preventDefault();
+            if (profileSave && profileSave.disabled) return;
+            var nombre = profileName ? profileName.value.trim() : "";
+            var apellidos = profileSurnames ? profileSurnames.value.trim() : "";
+            var telefono = profilePhone ? profilePhone.value.trim() : "";
+            if (!nombre) {
+                setStatus(profileStatus, "Escribe tu nombre.", true);
+                if (profileName) profileName.focus();
+                return;
+            }
+            setStatus(profileStatus, "");
+            if (profileSave) {
+                profileSave.disabled = true;
+                profileSave.textContent = "Guardando…";
+            }
+            try {
+                session.user = await VXAUTH.updateProfile({
+                    nombre: nombre,
+                    apellidos: apellidos,
+                    telefono: telefono
+                });
+                renderIdentity(session.user);
+                renderAccess(session.user);
+                fillProfile(session.user);
+                if (window.VXPREFS && typeof VXPREFS.setUser === "function") VXPREFS.setUser(session.user);
+                if (window.VX && typeof VX.hydrateAccount === "function") VX.hydrateAccount();
+                setStatus(profileStatus, "Datos personales guardados.");
+            } catch (error) {
+                setStatus(profileStatus, (error && error.message) || "No se pudieron guardar tus datos. Inténtalo de nuevo.", true);
+            } finally {
+                if (profileSave) {
+                    profileSave.disabled = false;
+                    profileSave.textContent = "Guardar datos personales";
+                }
+            }
+        });
+    }
+
+    var passwordForm = VX.$("passwordForm"), newPassword = VX.$("newPassword"),
+        confirmPassword = VX.$("confirmPassword"), passwordSave = VX.$("passwordSave"),
+        passwordStatus = VX.$("passwordStatus");
+
+    if (passwordForm) {
+        passwordForm.addEventListener("submit", async function (event) {
+            event.preventDefault();
+            if (passwordSave && passwordSave.disabled) return;
+            var password = newPassword ? newPassword.value : "";
+            var confirmation = confirmPassword ? confirmPassword.value : "";
+            if (password.length < 8) {
+                setStatus(passwordStatus, "La contraseña debe tener al menos 8 caracteres.", true);
+                if (newPassword) newPassword.focus();
+                return;
+            }
+            if (password !== confirmation) {
+                setStatus(passwordStatus, "Las contraseñas no coinciden.", true);
+                if (confirmPassword) confirmPassword.focus();
+                return;
+            }
+            setStatus(passwordStatus, "");
+            if (passwordSave) {
+                passwordSave.disabled = true;
+                passwordSave.textContent = "Actualizando…";
+            }
+            try {
+                await VXAUTH.updatePassword(password);
+                passwordForm.reset();
+                setStatus(passwordStatus, "Contraseña actualizada correctamente.");
+            } catch (error) {
+                setStatus(passwordStatus, (error && error.message) || "No se pudo cambiar la contraseña. Inténtalo de nuevo.", true);
+            } finally {
+                if (passwordSave) {
+                    passwordSave.disabled = false;
+                    passwordSave.textContent = "Cambiar contraseña";
+                }
+            }
+        });
+    }
+
+    var prefsReset = VX.$("prefsReset"), settingsStatus = VX.$("settingsStatus");
+    if (prefsReset) {
+        prefsReset.addEventListener("click", function () {
+            if (!window.VXPREFS) return;
+            VXPREFS.reset();
+            setStatus(settingsStatus, "Preferencias restablecidas.");
+        });
     }
 
     var deleteOpen = VX.$("deleteDataOpen"), deleteDlg = VX.$("deleteDataDlg"),
@@ -184,7 +406,7 @@ async function initAccount() {
                 list.innerHTML = '<p class="account-empty">Todavía no tienes pedidos vinculados a tu cuenta. Los pedidos realizados sin iniciar sesión pueden consultarse con su código y código de seguimiento.</p>';
                 return;
             }
-            list.innerHTML = '<p class="account-orders-title">Historial de pedidos</p>' + orders.map(renderOrder).join("");
+            list.innerHTML = orders.map(renderOrder).join("");
             hydrateGuarantees(list);
         }).catch(function () {
             list.innerHTML = '<p class="account-empty" role="alert">No se pudieron cargar tus pedidos en este momento. Inténtalo de nuevo más tarde.</p>';

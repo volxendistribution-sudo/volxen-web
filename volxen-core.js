@@ -471,6 +471,7 @@ function menuAccountHtml(user) {
 
 function hydrateAccount() {
     const user = readAccountUser();
+    if (window.VXPREFS && typeof window.VXPREFS.setUser === "function") window.VXPREFS.setUser(user);
     const link = $("accountLink");
 
     if (link) {
@@ -584,8 +585,7 @@ function menuOverlay() {
                 { href: "index.html", icon: "fa-house", text: "Inicio" },
                 { href: "catalogo.html", icon: "fa-store", text: "Catálogo" },
                 { href: "carrito.html", icon: "fa-cart-shopping", text: "Carrito" },
-                { href: "pedidos.html", icon: "fa-box", text: "Mis pedidos" },
-                { href: "pedidos.html#preferences", icon: "fa-sliders", text: "Configuración" }
+                { href: "pedidos.html", icon: "fa-box", text: "Mis pedidos" }
             ]
         },
         {

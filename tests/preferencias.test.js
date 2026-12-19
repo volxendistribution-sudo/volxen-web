@@ -65,8 +65,57 @@ test("el store y el gestor comparten el mismo motor de preferencias", () => {
     assert.match(js, /data-vx-prefs/);
     assert.match(js, /startViewTransition/);
     assert.match(js, /prefers-reduced-motion/);
-    assert.match(js, /Restablecer preferencias/);
-    assert.match(js, /Política de privacidad/);
+    assert.match(js, /setUser: setUser/);
+    assert.match(js, /VXAUTH\.updateProfile/);
+});
+
+test("Mi cuenta agrupa perfil, acceso, seguridad y configuración", () => {
+    const html = read("pedidos.html");
+    const core = read("volxen-core.js");
+
+    ["accountProfilePanel", "accountAccessPanel", "accountSecurityPanel", "accountPreferencesPanel", "accountSettingsPanel"].forEach((id) => {
+        assert.match(html, new RegExp('id="' + id + '"'));
+    });
+    assert.match(html, /id="profileForm"/);
+    assert.match(html, /id="passwordForm"/);
+    assert.match(html, /id="prefsReset"/);
+    assert.match(html, /id="deleteDataOpen"/);
+    assert.match(html, /href="terminos\.html"/);
+    assert.match(html, /<div id="guestPreferences" hidden><\/div>/);
+    assert.match(html, /<h1>Consultar un pedido<\/h1>/);
+    assert.doesNotMatch(html, /id="accountPreferencesTitle"/);
+    assert.doesNotMatch(html, /<h1>Mis pedidos<\/h1>/);
+    assert.doesNotMatch(core, /pedidos\.html#preferences/);
+    assert.doesNotMatch(core, /text: "Configuración"/);
+});
+
+test("Preferencias y Configuración no duplican los mismos controles", () => {
+    const html = read("pedidos.html");
+    const js = read("js/pages/prefs.js");
+
+    assert.match(html, /<section id="preferences"[^>]*data-vx-prefs/);
+    assert.match(html, /id="prefsReset"[^>]*>Restablecer preferencias/);
+    assert.match(html, /Política de privacidad/);
+    assert.doesNotMatch(html, /<h4>Restablecer preferencias<\/h4>/);
+    assert.match(js, /var staffExtras = gestor/);
+    assert.match(js, /data-prefs-reset/);
+    assert.match(js, /href="privacidad\.html"/);
+    assert.doesNotMatch(js, /Próximamente/);
+});
+
+test("las preferencias se guardan por usuario autenticado", () => {
+    const js = read("js/pages/prefs.js");
+    const auth = read("auth.js");
+
+    assert.match(js, /function scopedKey/);
+    assert.match(js, /function setUser/);
+    assert.match(js, /function scheduleRemote/);
+    assert.match(js, /function updateThemeToggle/);
+    assert.match(js, /base \+ ":" \+ userScope/);
+    assert.match(js, /updateProfile\(\{ preferencias: prefs \}\)/);
+    assert.match(auth, /preferences: profile\.preferencias/);
+    assert.match(auth, /async function updateProfile/);
+    assert.match(read("js/pages/gestor-theme.js"), /VXPREFS\.toggleTheme/);
 });
 
 test("el tema oscuro no pisa el tema propio del gestor", () => {
