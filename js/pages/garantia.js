@@ -117,7 +117,9 @@
                 "Content-Type": "application/json",
                 "Accept": "application/json",
                 "apikey": config.SUPABASE_KEY,
-                "Authorization": "Bearer " + config.SUPABASE_KEY
+                "Authorization": "Bearer " + config.SUPABASE_KEY,
+                "Accept-Profile": "public",
+                "Content-Profile": "public"
             },
             body: JSON.stringify({ p_token: token })
         });

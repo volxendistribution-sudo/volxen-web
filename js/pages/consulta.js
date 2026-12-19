@@ -57,7 +57,7 @@ export async function initConsulta() {
     }
 
     async function rpc(fn, payload, token) {
-        var headers = { apikey: C.SUPABASE_KEY, "Content-Type": "application/json" };
+        var headers = { apikey: C.SUPABASE_KEY, "Content-Type": "application/json", "Accept-Profile": "public", "Content-Profile": "public" };
         if (token) headers.Authorization = "Bearer " + token;
         var r = await fetch(C.SUPABASE_URL + "/rest/v1/rpc/" + fn, {
             method: "POST",

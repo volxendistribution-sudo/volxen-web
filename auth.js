@@ -139,7 +139,9 @@
                 headers: {
                     apikey: API_KEY,
                     Authorization: "Bearer " + session.access_token,
-                    "Content-Type": "application/json"
+                    "Content-Type": "application/json",
+                    "Accept-Profile": "public",
+                    "Content-Profile": "public"
                 },
                 body: "{}"
             });
@@ -519,7 +521,7 @@
     async function rest(path, options) {
         const opts = options || {};
         let session = await getSession();
-        const headers = Object.assign({ apikey: API_KEY }, opts.headers || {});
+        const headers = Object.assign({ apikey: API_KEY, "Accept-Profile": "public", "Content-Profile": "public" }, opts.headers || {});
         if (opts.body !== undefined) headers["Content-Type"] = "application/json";
         if (session) headers.Authorization = "Bearer " + session.access_token;
 

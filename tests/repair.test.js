@@ -89,7 +89,7 @@ test("el inicio expone window.initIndex", () => {
     assert.equal(win.initIndex, win.initHome);
 });
 
-test("imgUrl usa el endpoint de render y se exporta en VX", () => {
+test("imgUrl conserva la URL pública original de Storage y se exporta en VX", () => {
     const { win } = loadCore();
 
     assert.equal(typeof win.VX.imgUrl, "function");
@@ -98,14 +98,8 @@ test("imgUrl usa el endpoint de render y se exporta en VX", () => {
         "https://abc.supabase.co/storage/v1/object/public/productos/foto.webp",
         { w: 400, h: 300, format: "webp", quality: 85 }
     );
-    const url = new URL(result);
 
-    assert.equal(url.pathname, "/storage/v1/render/image/public/productos/foto.webp");
-    assert.equal(url.searchParams.get("width"), "400");
-    assert.equal(url.searchParams.get("height"), "300");
-    assert.equal(url.searchParams.get("format"), "webp");
-    assert.equal(url.searchParams.get("quality"), "85");
-    assert.equal(url.searchParams.get("resize"), "contain");
+    assert.equal(result, "https://abc.supabase.co/storage/v1/object/public/productos/foto.webp");
     assert.equal(win.VX.imgUrl("https://example.com/foto.jpg", { w: 100 }), "https://example.com/foto.jpg");
 });
 

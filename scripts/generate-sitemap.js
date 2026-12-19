@@ -29,6 +29,7 @@ async function fetchFromSupabase(endpoint) {
         headers: {
             'apikey': SUPABASE_KEY,
             'Authorization': `Bearer ${SUPABASE_KEY}`,
+            'Accept-Profile': 'public'
         }
     });
     if (!response.ok) {

@@ -1,9 +1,12 @@
 /* VOLXEN - nucleo compartido (config, estado, carrito, cabecera/pie, overlays) */
 if (document.documentElement) document.documentElement.classList.add("js");
-const C = window.VOLXEN_CONFIG, H = { apikey: C.SUPABASE_KEY }, $ = i => document.getElementById(i);
+const API_PROFILE = "public";
+const C = window.VOLXEN_CONFIG, H = { apikey: C.SUPABASE_KEY, "Accept-Profile": API_PROFILE, "Content-Profile": API_PROFILE }, $ = i => document.getElementById(i);
 
 async function q(path, options) {
-    const res = await fetch(C.SUPABASE_URL + "/rest/v1/" + path, Object.assign({ headers: H }, options || {}));
+    const opts = options || {};
+    const headers = Object.assign({}, H, opts.headers || {});
+    const res = await fetch(C.SUPABASE_URL + "/rest/v1/" + path, Object.assign({}, opts, { headers }));
     if (!res.ok) {
         const err = await res.json().catch(() => ({ message: res.statusText }));
         console.error("[VOLXEN] Supabase error:", res.status, path, err);
@@ -131,27 +134,7 @@ window.addEventListener("storage", e => {
 });
 const ft = p => (p.imagenes && p.imagenes.length) ? p.imagenes : (p.imagen_principal ? [p.imagen_principal] : []);
 
-// Transform Supabase image URLs for optimal delivery (WebP/AVIF, resizing)
-const imgUrl = (url, opts = {}) => {
-    if (!url) return "";
-    const { w, h, format = "webp", quality = 80 } = opts;
-    try {
-        const u = new URL(url);
-        // Only transform Supabase Storage URLs
-        if (u.hostname.includes("supabase.co") && u.pathname.includes("/storage/v1/object/public/")) {
-            u.pathname = u.pathname.replace("/storage/v1/object/public/", "/storage/v1/render/image/public/");
-            const params = new URLSearchParams();
-            if (w) params.set("width", w);
-            if (h) params.set("height", h);
-            params.set("format", format);
-            params.set("quality", quality);
-            params.set("resize", "contain");
-            u.search = params.toString();
-            return u.toString();
-        }
-    } catch (e) {}
-    return url;
-};
+const imgUrl = url => url || "";
 const pr = p => Number(O[p.id] || p.precio_usd) || 0;
 const ag = p => p.disponibilidad === "agotado";
 const cn = id => (Cs.find(c => c.id === id) || {}).nombre || "Volxen";
@@ -731,7 +714,7 @@ const img = n => { const p = P.find(x => x.nombre === n); return p ? ft(p)[0] ||
 const fd = d => d.toLocaleDateString("es", { day: "numeric", month: "long", year: "numeric" });
 const fh = d => d ? d.toLocaleString("es", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
 const D = {};
-const ask = (c, t) => fetch(C.SUPABASE_URL + "/rest/v1/rpc/consultar_pedido_tracking", { method: "POST", headers: { apikey: C.SUPABASE_KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_codigo: c, p_tracking_token: t }) }).then(async r => { const j = await r.json(); if (!r.ok) throw new Error((j && j.message) || "No se pudo consultar el pedido."); if (!j || !findValue(j, "codigo")) throw new Error("No encontramos un pedido con esos códigos."); return j });
+const ask = (c, t) => fetch(C.SUPABASE_URL + "/rest/v1/rpc/consultar_pedido_tracking", { method: "POST", headers: { apikey: C.SUPABASE_KEY, "Content-Type": "application/json", "Accept-Profile": API_PROFILE, "Content-Profile": API_PROFILE }, body: JSON.stringify({ p_codigo: c, p_tracking_token: t }) }).then(async r => { const j = await r.json(); if (!r.ok) throw new Error((j && j.message) || "No se pudo consultar el pedido."); if (!j || !findValue(j, "codigo")) throw new Error("No encontramos un pedido con esos códigos."); return j });
 const inf = j => ({ c: findValue(j, "codigo"), e: findValue(j, "estado"), n: findValue(j, "nombre_cliente"), t: findValue(j, "total_usd"), it: fa(j, "producto_nombre") || [], hs: fa(j, "estado") || [] });
 
 const TRACK_STATES = [
