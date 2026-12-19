@@ -129,3 +129,15 @@ test("la política de privacidad está enlazada desde el pie y el checkout", () 
     assert.match(checkout, /href="privacidad\.html"/);
     assert.match(privacy, /Política de Privacidad|aviso de privacidad/i);
 });
+
+test("las páginas legales están publicadas sin marcadores de borrador", () => {
+    const pages = ["privacidad.html", "terminos.html", "devoluciones.html", "cookies.html"];
+    const sitemap = read("sitemap.xml");
+
+    pages.forEach((page) => {
+        const html = read(page);
+        assert.doesNotMatch(html, /\[PENDIENTE|borrador/i, page);
+        assert.doesNotMatch(html, /<meta name="robots" content="noindex/i, page);
+        assert.match(sitemap, new RegExp(page.replace(".", "\\.")), page);
+    });
+});

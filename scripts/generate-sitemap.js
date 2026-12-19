@@ -19,7 +19,11 @@ const STATIC_PAGES = [
     { url: '/carrito.html', changefreq: 'monthly', priority: 0.5 },
     { url: '/checkout.html', changefreq: 'monthly', priority: 0.5 },
     { url: '/pedidos.html', changefreq: 'monthly', priority: 0.5 },
+    { url: '/operadoras.html', changefreq: 'monthly', priority: 0.5 },
+    { url: '/consulta.html', changefreq: 'monthly', priority: 0.5 },
     { url: '/privacidad.html', changefreq: 'yearly', priority: 0.3 },
+    { url: '/terminos.html', changefreq: 'yearly', priority: 0.3 },
+    { url: '/devoluciones.html', changefreq: 'yearly', priority: 0.3 },
     { url: '/cookies.html', changefreq: 'yearly', priority: 0.3 },
 ];
 
@@ -110,6 +114,8 @@ Sitemap: ${BASE_URL}/sitemap.xml
 
 # Disallow private/admin areas
 Disallow: /admin.html
+Disallow: /gestor.html
+Disallow: /garantia.html
 Disallow: /scripts/
 Disallow: /.agents/
 Disallow: /.opencode/
