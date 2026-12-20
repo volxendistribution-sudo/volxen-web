@@ -1930,7 +1930,7 @@
         stroke-width: 1.25;
     }
 
-    /* ===== Mis pedidos ===== */
+    /* ===== Consulta de pedidos ===== */
     .od {
         display: flex;
         flex-direction: column;

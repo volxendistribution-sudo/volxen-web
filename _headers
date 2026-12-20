@@ -15,6 +15,12 @@
 /pedidos.html
   X-Robots-Tag: noindex
 
+/carrito.html
+  X-Robots-Tag: noindex
+
+/checkout.html
+  X-Robots-Tag: noindex
+
 /login.html
   X-Robots-Tag: noindex
 

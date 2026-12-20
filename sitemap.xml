@@ -25,30 +25,6 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://volxen.com/producto.html" />
   </url>
   <url>
-    <loc>https://volxen.com/carrito.html</loc>
-    <lastmod>2026-12-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-    <xhtml:link rel="alternate" hreflang="es-CU" href="https://volxen.com/carrito.html" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://volxen.com/carrito.html" />
-  </url>
-  <url>
-    <loc>https://volxen.com/checkout.html</loc>
-    <lastmod>2026-12-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-    <xhtml:link rel="alternate" hreflang="es-CU" href="https://volxen.com/checkout.html" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://volxen.com/checkout.html" />
-  </url>
-  <url>
-    <loc>https://volxen.com/pedidos.html</loc>
-    <lastmod>2026-12-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-    <xhtml:link rel="alternate" hreflang="es-CU" href="https://volxen.com/pedidos.html" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://volxen.com/pedidos.html" />
-  </url>
-  <url>
     <loc>https://volxen.com/operadoras.html</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>monthly</changefreq>

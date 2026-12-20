@@ -106,7 +106,7 @@ test("las páginas de cuenta se incluyen en el build", () => {
     assert.match(build, /cuenta\.css/);
 });
 
-test("pedidos carga la sesión y muestra el historial de la cuenta", () => {
+test("pedidos carga la sesión de la cuenta", () => {
     const html = read("pedidos.html");
     const js = read("js/pages/pedidos.js");
 
@@ -114,7 +114,7 @@ test("pedidos carga la sesión y muestra el historial de la cuenta", () => {
     assert.match(html, /id="accountGuest"/);
     assert.match(html, /id="accountPanel"/);
     assert.match(js, /VXAUTH\.getSession\(\)/);
-    assert.match(js, /VXAUTH\.rest\("\/rpc\/mis_pedidos"/);
+    assert.match(js, /VXAUTH\.rest\("\/rpc\/mi_solicitud_eliminacion"/);
     assert.match(js, /VXAUTH\.signOut\(\)/);
 });
 

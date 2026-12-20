@@ -350,7 +350,7 @@ test("Fase 3: catálogo con ofertas, categorías y productos filtrables", () => 
     assert.doesNotMatch(js, /searchMobileInput/);
 });
 
-test("Fase 3: Mis pedidos es una página independiente con formulario y resultado", () => {
+test("Fase 3: la consulta de pedidos es independiente con formulario y resultado", () => {
     const html = read("pedidos.html");
     const js = read("js/pages/pedidos.js");
 

@@ -10,7 +10,7 @@ export async function initPedidos() {
 
     var params = new URLSearchParams(location.search);
     var session = await initAccount();
-    var wantsTracking = Boolean(params.get("codigo") || params.get("seguimiento"));
+    var wantsTracking = Boolean(params.get("codigo") || params.get("seguimiento") || params.get("consulta") === "1");
 
     if (session) {
         if (card) card.hidden = !wantsTracking;
@@ -65,7 +65,7 @@ export async function initPedidos() {
 
 async function initAccount() {
     var panel = VX.$("accountPanel"), guest = VX.$("accountGuest"),
-        emailEl = VX.$("accountEmail"), list = VX.$("accountOrders"),
+        emailEl = VX.$("accountEmail"),
         logout = VX.$("accountLogout"), noticeEl = VX.$("accountNotice"),
         prefsSection = VX.$("preferences"), prefsPanel = VX.$("accountPreferencesPanel"),
         guestPrefs = VX.$("guestPreferences");
@@ -137,7 +137,6 @@ async function initAccount() {
         if (!buttons.length || !sections.length) return;
 
         var hashes = {
-            orders: "",
             profile: "#datos-personales",
             access: "#acceso",
             security: "#seguridad",
@@ -152,14 +151,14 @@ async function initAccount() {
             if (hash === "#datos-personales" || hash === "#perfil") return "profile";
             if (hash === "#acceso") return "access";
             if (hash === "#seguridad") return "security";
-            return "orders";
+            return "profile";
         }
 
         function activate(name, updateHash) {
             var found = buttons.some(function (button) {
                 return button.getAttribute("data-account-tab") === name;
             });
-            if (!found) name = "orders";
+            if (!found) name = "profile";
 
             buttons.forEach(function (button) {
                 var active = button.getAttribute("data-account-tab") === name;
@@ -398,107 +397,8 @@ async function initAccount() {
         deleteConfirm.addEventListener("click", function () { requestDeletion(); });
     }
 
-    function loadOrders() {
-        if (!list) return Promise.resolve();
-        list.innerHTML = '<p class="account-empty">Cargando tus pedidos…</p>';
-        return VXAUTH.rest("/rpc/mis_pedidos", { method: "POST", body: {} }).then(function (orders) {
-            if (!Array.isArray(orders) || !orders.length) {
-                list.innerHTML = '<p class="account-empty">Todavía no tienes pedidos vinculados a tu cuenta. Los pedidos realizados sin iniciar sesión pueden consultarse con su código y código de seguimiento.</p>';
-                return;
-            }
-            list.innerHTML = orders.map(renderOrder).join("");
-            hydrateGuarantees(list);
-        }).catch(function () {
-            list.innerHTML = '<p class="account-empty" role="alert">No se pudieron cargar tus pedidos en este momento. Inténtalo de nuevo más tarde.</p>';
-        });
-    }
-
-    async function cancelOrder(button) {
-        var id = button.getAttribute("data-cancel-order");
-        var code = button.getAttribute("data-order-code") || "";
-        if (!id) return;
-        if (!await askCancelOrder(code)) return;
-
-        button.disabled = true;
-        button.textContent = "Cancelando…";
-        setNotice("");
-
-        try {
-            await VXAUTH.rest("/rpc/cancelar_pedido", { method: "POST", body: { p_pedido_id: id } });
-            await loadOrders();
-            setNotice("El pedido " + code + " fue cancelado correctamente.");
-        } catch (error) {
-            button.disabled = false;
-            button.textContent = "Cancelar pedido";
-            setNotice((error && error.message) || "No se pudo cancelar el pedido. Inténtalo de nuevo.", true);
-        }
-    }
-
-    if (list) {
-        list.addEventListener("click", function (event) {
-            var button = event.target.closest("[data-cancel-order]");
-            if (button) cancelOrder(button);
-        });
-    }
-
-    window.addEventListener("vx:order-complete", function () {
-        loadOrders();
-    });
-
-    await loadOrders();
     await loadDeletionState();
     return session;
-}
-
-function askCancelOrder(code) {
-    var dialog = document.getElementById("cancelDlg");
-    var message = document.getElementById("cancelMessage");
-    var codeElement = document.getElementById("cancelCode");
-    var keep = document.getElementById("cancelKeep");
-    var confirmButton = document.getElementById("cancelConfirm");
-
-    if (!dialog || typeof dialog.showModal !== "function" || !keep || !confirmButton) {
-        return Promise.resolve(window.confirm("¿Cancelar el pedido " + code + "? Esta acción no se puede deshacer."));
-    }
-
-    if (message) message.textContent = "Vas a cancelar este pedido. Esta acción no se puede deshacer y el equipo de VOLXEN verá que lo cancelaste.";
-    if (codeElement) codeElement.textContent = code || "";
-    confirmButton.disabled = false;
-
-    return new Promise(function (resolve) {
-        var settled = false;
-
-        function cleanup(value) {
-            if (settled) return;
-            settled = true;
-            keep.removeEventListener("click", onKeep);
-            confirmButton.removeEventListener("click", onConfirm);
-            dialog.removeEventListener("cancel", onCancel);
-            dialog.removeEventListener("close", onClose);
-            if (dialog.open) dialog.close();
-            resolve(value);
-        }
-
-        function onKeep() { cleanup(false); }
-        function onConfirm() { cleanup(true); }
-        function onCancel(event) { event.preventDefault(); cleanup(false); }
-        function onClose() { cleanup(false); }
-
-        keep.addEventListener("click", onKeep);
-        confirmButton.addEventListener("click", onConfirm);
-        dialog.addEventListener("cancel", onCancel);
-        dialog.addEventListener("close", onClose);
-        dialog.showModal();
-    });
-}
-
-function stateClass(estado) {
-    var value = String(estado || "").toLowerCase();
-    if (/cancel|rechaz/.test(value)) return "is-cancelled";
-    if (/entreg|complet/.test(value)) return "is-delivered";
-    if (/camino|ruta|envi|transp|despach/.test(value)) return "is-shipping";
-    if (/prepar|proces|aprob|list/.test(value)) return "is-preparing";
-    return "is-pending";
 }
 
 function formatShortDate(value) {
@@ -507,153 +407,5 @@ function formatShortDate(value) {
     return date.toLocaleDateString("es", { day: "numeric", month: "short", year: "numeric" });
 }
 
-function formatDateTime(value) {
-    var date = value ? new Date(value) : null;
-    if (!date || isNaN(date.getTime())) return "";
-    return date.toLocaleString("es", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit"
-    });
-}
-
-var TRACKING_STATES = [
-    "Pedido recibido",
-    "Confirmando pedido",
-    "Preparando pedido",
-    "En camino",
-    "Entregado"
-];
-
-function renderTimeline(order) {
-    var history = Array.isArray(order.historial) ? order.historial : [];
-    var byState = {};
-    history.slice().sort(function (a, b) {
-        return String(a.created_at).localeCompare(String(b.created_at));
-    }).forEach(function (item) {
-        if (item && item.estado) byState[VX.estadoLargo(item.estado)] = item;
-    });
-
-    var current = VX.estadoLargo(order.estado);
-    var isCancelled = /cancel|rechaz/i.test(String(order.estado || ""));
-    var states = TRACKING_STATES.slice();
-
-    if (isCancelled) {
-        states = history.map(function (item) { return VX.estadoLargo(item.estado); }).filter(function (state, index, all) {
-            return state && all.indexOf(state) === index;
-        });
-        if (states.indexOf("Cancelado") === -1) states.push("Cancelado");
-    } else if (!states.includes(current)) {
-        states.push(current);
-    }
-
-    var currentIndex = states.indexOf(current);
-    var steps = states.map(function (state, index) {
-        var entry = byState[state];
-        var reached = Boolean(entry) || state === current;
-        var done = reached && (currentIndex === -1 || index <= currentIndex);
-        var isCurrent = state === current;
-        var date = entry && entry.created_at ? formatDateTime(entry.created_at) : "";
-        var comment = entry && entry.comentario ? String(entry.comentario).trim() : "";
-
-        return '<li class="account-timeline-step ' +
-            (done ? "is-done " : "is-pending ") +
-            (isCurrent ? "is-current" : "") + '"' +
-            (isCurrent ? ' aria-current="step"' : "") + '>' +
-            '<span class="account-timeline-dot" aria-hidden="true"></span>' +
-            '<div class="account-timeline-copy">' +
-                '<p class="account-timeline-state">' + esc(VX.estadoLargo(state)) + '</p>' +
-                '<p class="account-timeline-date">' + esc(date || (isCurrent ? "En curso" : "Pendiente")) + '</p>' +
-                (comment ? '<p class="account-timeline-comment">' + esc(comment) + '</p>' : '') +
-            '</div>' +
-        '</li>';
-    }).join("");
-
-    return '<ol class="account-timeline">' + steps + '</ol>';
-}
-
-function hydrateGuarantees(list) {
-    if (!list || !window.VXGarantia || typeof window.VXGarantia.renderInline !== "function") return;
-    list.querySelectorAll("[data-guarantee-order]").forEach(function (host) {
-        var id = host.getAttribute("data-guarantee-order");
-        if (!id) return;
-
-        VXAUTH.rest("/rpc/mi_garantia", { method: "POST", body: { p_pedido_id: id } }).then(function (data) {
-            if (!data || data.activo !== true || !data.token) {
-                host.innerHTML = '<p class="account-order-empty">No incluye garantía documentada.</p>';
-                return;
-            }
-            window.VXGarantia.renderInline(host, data.token, {
-                code: host.getAttribute("data-guarantee-code") || "Pedido VOLXEN",
-                managerName: data.comercial || host.getAttribute("data-guarantee-manager") || "VOLXEN",
-                showLink: false
-            });
-        }).catch(function () {
-            host.remove();
-        });
-    });
-}
-
-function renderOrder(order) {
-    var items = Array.isArray(order.items) ? order.items : [];
-    var units = items.reduce(function (total, item) {
-        return total + (Number(item.cantidad) || 0);
-    }, 0);
-    var fecha = formatShortDate(order.created_at);
-    var total = Number(order.total_usd) || 0;
-    var estado = VX.estadoLargo(order.estado);
-    var cancelable = order.puede_cancelar === true && !/cancel|rechaz|entreg/.test(String(order.estado || "").toLowerCase());
-    var whatsapp = whatsappFor(order);
-    var delivered = /entreg|complet/.test(String(order.estado || "").toLowerCase());
-
-    var itemsHtml = items.map(function (item) {
-        var quantity = Number(item.cantidad) || 0;
-        return '<li><span>' + esc(item.producto_nombre || "Producto") + '</span><span>×' + quantity + '</span><span>' +
-            VX.fm(Number(item.subtotal) || 0) + '</span></li>';
-    }).join("");
-
-    return '<details class="account-order-card">' +
-        '<summary class="account-order-summary">' +
-            '<span class="account-order-main">' +
-                '<span class="account-order-code">' + esc(order.codigo) + '</span>' +
-                '<span class="account-order-meta">' +
-                    (fecha ? esc(fecha) + ' · ' : '') +
-                    (units ? units + (units === 1 ? ' unidad' : ' unidades') : 'Sin productos') +
-                '</span>' +
-                '<span class="account-order-state ' + stateClass(order.estado) + '">' + esc(estado) + '</span>' +
-            '</span>' +
-            '<span class="account-order-total">' + VX.fm(total) + '</span>' +
-            '<span class="account-order-chevron" aria-hidden="true"><i class="fa-solid fa-chevron-down"></i></span>' +
-        '</summary>' +
-        '<div class="account-order-body">' +
-            (order.cancelado_por_cliente ? '<p class="account-order-cancel-note">Cancelaste este pedido.</p>' : '') +
-            '<p class="account-order-label">Productos</p>' +
-            (itemsHtml ? '<ul class="account-order-items">' + itemsHtml + '</ul>' : '<p class="account-order-empty">Sin productos registrados.</p>') +
-            '<p class="account-order-label">Seguimiento</p>' +
-            renderTimeline(order) +
-            (delivered
-                ? '<div class="account-guarantee" data-guarantee-order="' + esc(order.id) + '" data-guarantee-code="' + esc(order.codigo) + '" data-guarantee-manager="' + esc(order.gestor_nombre || "VOLXEN") + '"></div>'
-                : '') +
-            '<div class="account-order-actions">' +
-                (whatsapp ? '<a class="account-order-wa" href="' + whatsapp + '" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Consultar por WhatsApp</a>' : '') +
-                (cancelable ? '<button type="button" class="account-order-cancel" data-cancel-order="' + esc(order.id) + '" data-order-code="' + esc(order.codigo) + '">Cancelar pedido</button>' : '') +
-            '</div>' +
-        '</div>' +
-    '</details>';
-}
-
-function whatsappFor(order) {
-    var number = String(((window.VOLXEN_CONFIG || {}).WHATSAPP) || "").replace(/\D/g, "");
-    if (!number) return "";
-    return "https://wa.me/" + number + "?text=" + encodeURIComponent("Hola, necesito ayuda con mi pedido " + (order.codigo || "") + ".");
-}
-
-function esc(value) {
-    return String(value == null ? "" : value).replace(/[&<>"]/g, function (character) {
-        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[character];
-    });
-}
 
 window.initPedidos = initPedidos;

@@ -451,7 +451,7 @@ function menuAccountHtml(user) {
     if (!user) {
         return '<div class="menu-account menu-account-guest">' +
             '<p class="menu-account-kicker">Tu cuenta</p>' +
-            '<p class="menu-account-title">Entra para ver tus pedidos y consultas.</p>' +
+            '<p class="menu-account-title">Entra para gestionar tu cuenta y consultas.</p>' +
             '<div class="menu-account-actions">' +
             '<a href="login.html" class="menu-account-primary">Iniciar sesión</a>' +
             '<a href="login.html?modo=registro" class="menu-account-secondary">Crear cuenta</a>' +
@@ -575,8 +575,9 @@ function menuOverlay() {
     const isCurrent = link => {
         const parts = link.href.split("?");
         if (current.file !== parts[0]) return false;
-        if (parts[0] !== "consulta.html") return true;
-        return current.tipo === (new URLSearchParams(parts[1] || "").get("tipo") || "consulta");
+        if (parts[0] === "consulta.html") return current.tipo === (new URLSearchParams(parts[1] || "").get("tipo") || "consulta");
+        if (parts[0] === "pedidos.html") return new URLSearchParams(window.location.search || "").get("consulta") === "1";
+        return true;
     };
     const groups = [
         {
@@ -584,13 +585,13 @@ function menuOverlay() {
             links: [
                 { href: "index.html", icon: "fa-house", text: "Inicio" },
                 { href: "catalogo.html", icon: "fa-store", text: "Catálogo" },
-                { href: "carrito.html", icon: "fa-cart-shopping", text: "Carrito" },
-                { href: "pedidos.html", icon: "fa-box", text: "Mis pedidos" }
+                { href: "carrito.html", icon: "fa-cart-shopping", text: "Carrito" }
             ]
         },
         {
             label: "Ayuda",
             links: [
+                { href: "pedidos.html?consulta=1", icon: "fa-magnifying-glass", text: "Consultar un pedido" },
                 { href: "consulta.html", icon: "fa-circle-question", text: "Consulta general" },
                 { href: "consulta.html?tipo=incidencia", icon: "fa-triangle-exclamation", text: "Reportar incidencia" },
                 { href: "consulta.html?tipo=queja", icon: "fa-comment-dots", text: "Queja u opinión" },
@@ -662,7 +663,7 @@ function shell() {
         '<p class="text-xs text-mu leading-relaxed">VOLXEN es una comercializadora de tecnología y energía en Cuba, con sede en La Habana. Transparencia y confianza en cada venta.</p>' +
         '<div class="flex space-x-3 pt-2"><a href="https://www.facebook.com/share/1M1HdetBFY/" target="_blank" rel="noopener noreferrer" aria-label="Facebook de VOLXEN" title="Facebook de VOLXEN" class="w-9 h-9 rounded-lg bg-s2 hover:bg-g hover:text-fg text-fg flex items-center justify-center transition"><i class="fa-brands fa-facebook-f"></i></a></div></div>' +
         '<div><h4 class="text-s2 font-semibold text-sm mb-4 uppercase tracking-wider">Departamentos</h4><ul id="fdp" class="space-y-2 text-xs"></ul></div>' +
-        '<div><h4 class="text-s2 font-semibold text-sm mb-4 uppercase tracking-wider">Atención al Cliente</h4><ul class="space-y-2 text-xs"><li><a href="operadoras.html" class="hover:text-g transition inline-flex items-center gap-2">' + opIcon(24) + '<span>Hablar con una operadora</span></a></li><li><a href="consulta.html" class="hover:text-g transition">Consulta general e incidencias</a></li></ul></div>' +
+        '<div><h4 class="text-s2 font-semibold text-sm mb-4 uppercase tracking-wider">Atención al Cliente</h4><ul class="space-y-2 text-xs"><li><a href="pedidos.html?consulta=1" class="hover:text-g transition">Consultar un pedido</a></li><li><a href="operadoras.html" class="hover:text-g transition inline-flex items-center gap-2">' + opIcon(24) + '<span>Hablar con una operadora</span></a></li><li><a href="consulta.html" class="hover:text-g transition">Consulta general e incidencias</a></li></ul></div>' +
         '<div><h4 class="text-s2 font-semibold text-sm mb-4 uppercase tracking-wider">Información</h4><ul class="space-y-2 text-xs"><li><a href="index.html#comoTrabajamos" class="hover:text-g transition">Cómo trabajamos</a></li><li><a href="privacidad.html" class="hover:text-g transition">Privacidad</a></li><li><a href="terminos.html" class="hover:text-g transition">Términos y condiciones</a></li><li><a href="devoluciones.html" class="hover:text-g transition">Garantía y devoluciones</a></li><li><a href="cookies.html" class="hover:text-g transition">Cookies y almacenamiento</a></li></ul></div>' +
         '</div><div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-bd pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-mu"><p>&copy; <span id="yr">2026</span> Volxen Comercializadora Cuba. Todos los derechos reservados.</p></div></footer>';
 
@@ -911,6 +912,31 @@ function wireGlobal() {
     bd();
 }
 
+function setPageMeta(meta) {
+    if (!meta) return;
+    var setContent = function (selector, value) {
+        if (!value) return;
+        var el = document.querySelector(selector);
+        if (el) el.setAttribute("content", value);
+    };
+    if (meta.title) {
+        document.title = meta.title;
+        setContent('meta[property="og:title"]', meta.title);
+        setContent('meta[name="twitter:title"]', meta.title);
+    }
+    if (meta.description) {
+        var description = String(meta.description).replace(/\s+/g, " ").trim().slice(0, 160);
+        setContent('meta[name="description"]', description);
+        setContent('meta[property="og:description"]', description);
+        setContent('meta[name="twitter:description"]', description);
+    }
+    if (meta.url) {
+        var canonical = document.querySelector('link[rel="canonical"]');
+        if (canonical) canonical.setAttribute("href", meta.url);
+        setContent('meta[property="og:url"]', meta.url);
+    }
+}
+
 function doSearch() {
     const v = (($("searchInput") || {}).value || "").trim();
     if (window.vxOnSearch) { window.vxOnSearch(v); return; }
@@ -932,4 +958,4 @@ async function start(pageInit) {
     obs();
 }
 
-window.VX = { $, q, esc, wa, fm, ft, imgUrl, pr, ag, cn, price, toast, bd, sv, syncCart, obs, pcard, show, hide, go, add, setQty, cart, cartItems, cartTotal, load, renderNav, setCat, trackDet, consultarPedido, estadoLargo, operadoras, opIcon, hydrateOpIcons, hydrateAccount, avatarHtml, start, loadOperadoras, renderOperadoras, gcAdd, gcSetQty, gcSetPrice, gcRemove, gcClear, gcCount, gcItems, gcBadge: gb, getOps: () => OPS, getP: () => P, getCs: () => Cs, getO: () => O, getK: () => K, getG: () => G, rec: { record: recRecord, recent: recRecent, forProduct: recForProduct }, categoryImage, PAGE };
+window.VX = { $, q, esc, wa, fm, ft, imgUrl, pr, ag, cn, price, toast, bd, sv, syncCart, obs, pcard, show, hide, go, add, setQty, cart, cartItems, cartTotal, load, renderNav, setCat, trackDet, consultarPedido, estadoLargo, operadoras, opIcon, hydrateOpIcons, hydrateAccount, avatarHtml, start, loadOperadoras, renderOperadoras, gcAdd, gcSetQty, gcSetPrice, gcRemove, gcClear, gcCount, gcItems, gcBadge: gb, setPageMeta, getOps: () => OPS, getP: () => P, getCs: () => Cs, getO: () => O, getK: () => K, getG: () => G, rec: { record: recRecord, recent: recRecent, forProduct: recForProduct }, categoryImage, PAGE };

@@ -85,8 +85,11 @@ test("Mi cuenta agrupa perfil, acceso, seguridad y configuración", () => {
     assert.match(html, /<h1>Consultar un pedido<\/h1>/);
     assert.doesNotMatch(html, /id="accountPreferencesTitle"/);
     assert.doesNotMatch(html, /<h1>Mis pedidos<\/h1>/);
+    assert.doesNotMatch(html, /id="accountOrdersPanel"/);
+    assert.doesNotMatch(html, /data-account-tab="orders"/);
     assert.doesNotMatch(core, /pedidos\.html#preferences/);
     assert.doesNotMatch(core, /text: "Configuración"/);
+    assert.doesNotMatch(core, /text: "Mis pedidos"/);
 });
 
 test("Preferencias y Configuración no duplican los mismos controles", () => {

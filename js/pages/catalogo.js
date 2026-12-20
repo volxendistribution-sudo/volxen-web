@@ -16,6 +16,20 @@ export async function initCatalogo() {
     if (q1) q1.value = qv;
     VX.setCat(c0);
 
+    var defaultMeta = {
+        title: document.title,
+        description: (document.querySelector('meta[name="description"]') || {}).content || ""
+    };
+
+    function syncMeta() {
+        var categoryName = c0 ? VX.cn(c0) : "";
+        VX.setPageMeta({
+            title: categoryName ? "Catálogo de " + categoryName + " - VOLXEN" : defaultMeta.title,
+            description: categoryName ? "Productos de " + categoryName + " disponibles en VOLXEN. Precio fijo, garantía por escrito y entrega coordinada en La Habana." : defaultMeta.description,
+            url: "https://volxen.com/catalogo.html" + (c0 ? "?cat=" + encodeURIComponent(c0) : "")
+        });
+    }
+
     function url() {
         var p = new URLSearchParams();
         if (qv) p.set("q", qv);
@@ -23,7 +37,10 @@ export async function initCatalogo() {
         if (so && so.value !== "featured") p.set("sort", so.value);
         var s = p.toString();
         history.replaceState(null, "", location.pathname + (s ? "?" + s : ""));
+        syncMeta();
     }
+
+    syncMeta();
 
     function renderOfertas() {
         if (!offers || !offersSection) return;

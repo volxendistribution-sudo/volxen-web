@@ -3,16 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Gestiona tu cuenta VOLXEN: datos personales, acceso, seguridad, preferencias, privacidad y consulta de tus pedidos.">
+    <meta name="description" content="Gestiona tu cuenta VOLXEN: datos personales, acceso, seguridad, preferencias, privacidad y eliminación de datos.">
     <meta name="theme-color" content="#2E4A3F">
+    <title>Mi cuenta - VOLXEN</title>
+    <meta name="robots" content="noindex, follow">
     <meta property="og:title" content="Mi cuenta - VOLXEN">
-    <meta property="og:description" content="Gestiona tu cuenta VOLXEN: datos personales, acceso, seguridad, preferencias y pedidos.">
+    <meta property="og:description" content="Gestiona tu cuenta VOLXEN: datos personales, acceso, seguridad y preferencias.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://volxen.com/pedidos.html">
     <meta property="og:image" content="https://volxen.com/logo.svg">
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="Mi cuenta - VOLXEN">
-    <meta name="twitter:description" content="Gestiona tu cuenta y consulta tus pedidos en VOLXEN.">
+    <meta name="twitter:description" content="Gestiona tu cuenta VOLXEN de forma segura.">
     <link rel="canonical" href="https://volxen.com/pedidos.html">
 
     <!-- Font Preloads -->
@@ -41,7 +43,7 @@
     <main id="main" class="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <section id="accountGuest" class="form-card account-panel" aria-labelledby="guestTitle" hidden>
             <h2 id="guestTitle">Tu cuenta</h2>
-            <p class="form-intro">Inicia sesión para ver los pedidos vinculados a tu cuenta. También puedes consultar cualquier pedido con su código y código de seguimiento.</p>
+            <p class="form-intro">Inicia sesión para gestionar los datos, la seguridad y las preferencias de tu cuenta.</p>
             <div class="form-actions">
                 <a href="login.html?next=pedidos.html" class="btn-secondary">Iniciar sesión</a>
                 <a href="login.html?modo=registro&amp;next=pedidos.html" class="btn-primary">Crear cuenta</a>
@@ -68,8 +70,7 @@
             <p id="accountNotice" class="account-notice" role="status" aria-live="polite" hidden></p>
 
             <nav class="account-nav" role="tablist" aria-orientation="horizontal" aria-label="Secciones de Mi cuenta">
-                <button type="button" class="account-nav-item is-active" role="tab" id="accountTabOrders" aria-selected="true" aria-controls="accountOrdersPanel" data-account-tab="orders">Mis pedidos</button>
-                <button type="button" class="account-nav-item" role="tab" id="accountTabProfile" aria-selected="false" aria-controls="accountProfilePanel" data-account-tab="profile">Datos personales</button>
+                <button type="button" class="account-nav-item is-active" role="tab" id="accountTabProfile" aria-selected="true" aria-controls="accountProfilePanel" data-account-tab="profile">Datos personales</button>
                 <button type="button" class="account-nav-item" role="tab" id="accountTabAccess" aria-selected="false" aria-controls="accountAccessPanel" data-account-tab="access">Información de acceso</button>
                 <button type="button" class="account-nav-item" role="tab" id="accountTabSecurity" aria-selected="false" aria-controls="accountSecurityPanel" data-account-tab="security">Seguridad</button>
                 <button type="button" class="account-nav-item" role="tab" id="accountTabPreferences" aria-selected="false" aria-controls="accountPreferencesPanel" data-account-tab="preferences">Preferencias</button>
@@ -77,13 +78,7 @@
             </nav>
 
             <div class="account-sections">
-                <section id="accountOrdersPanel" class="account-section" role="tabpanel" aria-labelledby="accountTabOrders" data-account-panel="orders">
-                    <h3 class="account-section-title" id="accountOrdersTitle">Mis pedidos</h3>
-                    <p class="account-section-intro">Consulta el estado, el historial y los detalles de tus compras.</p>
-                    <div id="accountOrders" class="account-orders" aria-live="polite"></div>
-                </section>
-
-                <section id="accountProfilePanel" class="account-section" role="tabpanel" aria-labelledby="accountTabProfile" data-account-panel="profile" hidden>
+                <section id="accountProfilePanel" class="account-section" role="tabpanel" aria-labelledby="accountTabProfile" data-account-panel="profile">
                     <h3 class="account-section-title" id="accountProfileTitle">Datos personales</h3>
                     <p class="account-section-intro">Estos datos se guardan en tu cuenta y se usan para agilizar tus compras y la atención de tus pedidos.</p>
                     <form id="profileForm" class="account-form" novalidate>
@@ -211,17 +206,6 @@
         </section>
     </main>
 
-    <dialog id="cancelDlg" class="cancel-dialog" aria-labelledby="cancelTitle" aria-describedby="cancelMessage">
-        <div class="cancel-dialog-icon" aria-hidden="true"><i class="fa-solid fa-triangle-exclamation"></i></div>
-        <h2 id="cancelTitle">Cancelar pedido</h2>
-        <p id="cancelMessage"></p>
-        <span id="cancelCode" class="cancel-dialog-code"></span>
-        <div class="cancel-dialog-actions">
-            <button type="button" id="cancelKeep" class="cancel-dialog-keep">Conservar pedido</button>
-            <button type="button" id="cancelConfirm" class="cancel-dialog-confirm">Sí, cancelar</button>
-        </div>
-    </dialog>
-
     <dialog id="deleteDataDlg" class="cancel-dialog" aria-labelledby="deleteDataTitle" aria-describedby="deleteDataMessage">
         <div class="cancel-dialog-icon" aria-hidden="true"><i class="fa-solid fa-user-shield"></i></div>
         <h2 id="deleteDataTitle">Solicitar eliminación de datos</h2>
@@ -235,8 +219,6 @@
     <script src="config.js"></script>
     <script src="auth.js"></script>
     <script src="volxen-core.js"></script>
-    <script src="js/vendor/qrcode-generator.js"></script>
-    <script src="js/pages/garantia-qr.js"></script>
     <script src="js/pages/gestor-tienda.js"></script>
     <script type="module" src="dist/main.min.js"></script>
 </body>

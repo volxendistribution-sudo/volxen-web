@@ -64,23 +64,17 @@ test("el QR se genera con el enlace de garantía y el generador vendorizado", ()
     assert.equal(typeof code.isDark(0, 0), "boolean");
 });
 
-test("el cliente ve la línea de tiempo y su certificado en Mis pedidos", () => {
+test("el cliente ve la línea de tiempo al consultar su pedido", () => {
     const js = read("js/pages/pedidos.js");
     const core = read("volxen-core.js");
     const html = read("pedidos.html");
 
-    assert.match(js, /function renderTimeline/);
-    assert.match(js, /TRACKING_STATES/);
-    assert.match(js, /is-current/);
-    assert.match(js, /formatDateTime/);
-    assert.match(js, /mi_garantia/);
-    assert.match(js, /data\.comercial/);
-    assert.match(js, /data-guarantee-order/);
+    assert.match(js, /VX\.consultarPedido/);
     assert.match(core, /function trackTimeline/);
+    assert.match(core, /TRACK_STATES/);
     assert.match(core, /account-timeline-step/);
     assert.match(core, /aria-current="step"/);
-    assert.match(html, /js\/vendor\/qrcode-generator\.js/);
-    assert.match(html, /js\/pages\/garantia-qr\.js/);
+    assert.match(html, /id="trackForm"/);
     assert.match(read("supabase/migrations/20261101000000_mi_garantia_comercial.sql"), /'comercial', v_comercial/);
 });
 

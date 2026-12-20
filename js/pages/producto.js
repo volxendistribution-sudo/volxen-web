@@ -41,6 +41,13 @@ export async function initProducto() {
     }
 
     var ims = VX.ft(p), mq = 1;
+    var pageUrl = "https://volxen.com/producto.html?id=" + encodeURIComponent(p.id);
+    var pageDescription = p.descripcion || ("Compre " + p.nombre + " en VOLXEN con precio fijo, garantía por escrito y entrega coordinada en La Habana.");
+    VX.setPageMeta({
+        title: p.nombre + " - VOLXEN",
+        description: pageDescription,
+        url: pageUrl
+    });
     var f = (p.caracteristicas || []).map(function (x) { return "<li>" + VX.esc(x) + "</li>"; }).join("");
     var agotado = VX.ag(p);
     var waHref = VX.wa('Buenas, deseo consultar la disponibilidad y la entrega de la pieza "' + p.nombre + '".');
@@ -220,7 +227,7 @@ export async function initProducto() {
             "sku": product.id,
             "offers": {
                 "@type": "Offer",
-                "url": window.location.href,
+                "url": pageUrl,
                 "priceCurrency": "USD",
                 "price": price.toFixed(2),
                 "availability": inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",

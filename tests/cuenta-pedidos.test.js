@@ -20,27 +20,20 @@ test("la migración expone la cancelación solo a clientes autenticados", () => 
     assert.match(sql, /'puede_cancelar', p\.estado not in \('Entregado', 'Cancelado'\)/);
 });
 
-test("el panel de pedidos permite cancelar y muestra el detalle", () => {
+test("Mi cuenta ya no muestra Mis pedidos ni permite cancelar pedidos", () => {
     const js = read("js/pages/pedidos.js");
-
-    assert.match(js, /function renderOrder/);
-    assert.match(js, /order\.items/);
-    assert.match(js, /order\.historial/);
-    assert.match(js, /puede_cancelar/);
-    assert.match(js, /cancelar_pedido/);
-    assert.match(js, /askCancelOrder/);
-    assert.match(js, /vx:order-complete/);
-
     const html = read("pedidos.html");
-    assert.match(html, /<dialog id="cancelDlg"/);
-    assert.match(html, /id="cancelConfirm"/);
+
+    assert.doesNotMatch(html, /accountTabOrders|accountOrdersPanel|accountOrdersTitle|cancelDlg/);
+    assert.doesNotMatch(js, /\/rpc\/mis_pedidos|\/rpc\/cancelar_pedido|function renderOrder|function askCancelOrder|vx:order-complete/);
+    assert.match(html, /id="accountProfilePanel"[^>]*data-account-panel="profile"/);
 });
 
-test("pedido.js es sintácticamente válido y ofrece ver los pedidos", () => {
+test("pedido.js es sintácticamente válido y ofrece consultar el pedido", () => {
     const js = read("pedido.js");
 
     assert.doesNotThrow(() => new Function(js));
-    assert.match(js, /Ver mis pedidos/);
+    assert.match(js, /Consultar mi pedido/);
     assert.match(js, /tracking=g\(j,"tracking_token"\)/);
 });
 
