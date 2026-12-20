@@ -207,98 +207,163 @@ border-radius:16px;background:rgba(46,74,63,.09);color:var(--pf)
 #qrDlgBody .vx-guarantee-actions button:hover{background:rgba(30,29,27,.04)}
 #qrDlgBody .vx-guarantee-actions .vx-guarantee-primary{color:#FFF;background:var(--pf);border-color:var(--pf)}
 </style>
+<link rel="stylesheet" href="admin.css">
 </head>
 
-<body>
-
-<header>
-VOLXEN · PANEL
-</header>
-
-<main>
+<body class="adm-body">
 
 <!-- LOGIN -->
 
-<div id="lg">
-
-<h3>Iniciar sesión</h3>
-
-<input
-id="em"
-type="email"
-aria-label="Correo"
-placeholder="Correo"
-autocomplete="username"
->
-
-<input
-id="pw"
-type="password"
-aria-label="Contraseña"
-placeholder="Contraseña"
-autocomplete="current-password"
->
-
-<button onclick="login()">
-ENTRAR
-</button>
-
-<p id="loginmsg"></p>
-
+<section id="lg" class="adm-login" aria-labelledby="admLoginTitle">
+<div class="adm-login-inner">
+<aside class="adm-login-art">
+<div class="adm-brand">
+<span class="adm-brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 5.5 12 20l7-14.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<span class="adm-brand-copy"><strong>VOLXEN</strong><small>Panel administrativo</small></span>
 </div>
+<div class="adm-login-art-copy">
+<p class="adm-eyebrow">Control privado</p>
+<h2>Tu operación, en un solo lugar.</h2>
+<p>Productos, pedidos, comisiones y consultas bajo una misma vista.</p>
+</div>
+<p class="adm-login-art-foot">VOLXEN · Acceso exclusivo</p>
+</aside>
+<main class="adm-login-main">
+<section class="adm-login-card">
+<p class="adm-eyebrow">Panel administrativo</p>
+<h1 id="admLoginTitle">Bienvenido de nuevo</h1>
+<p class="adm-login-copy">Ingresa con tu cuenta de administrador para continuar.</p>
+<label class="adm-field" for="em">
+<span>Correo electrónico</span>
+<input id="em" type="email" placeholder="correo@ejemplo.com" autocomplete="username">
+</label>
+<label class="adm-field" for="pw">
+<span>Contraseña</span>
+<input id="pw" type="password" placeholder="Tu contraseña" autocomplete="current-password">
+</label>
+<button type="button" class="adm-login-submit" onclick="login()">ENTRAR</button>
+<p id="loginmsg" role="alert"></p>
+</section>
+<p class="adm-login-foot">Acceso reservado para el equipo de VOLXEN.</p>
+</main>
+</div>
+</section>
 
 
 <!-- PANEL ADMIN -->
 
 <div id="ad" style="display:none">
+<div class="adm-shell">
 
+<aside class="adm-sidebar" id="admSidebar" aria-label="Menú del panel">
+<div class="adm-sidebar-head">
+<div class="adm-brand">
+<span class="adm-brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 5.5 12 20l7-14.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<span class="adm-brand-copy"><strong>VOLXEN</strong><small>Panel administrativo</small></span>
+</div>
+<button type="button" class="adm-sidebar-close" id="admSidebarClose" aria-label="Cerrar menú">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+</button>
+</div>
+
+<nav class="adm-nav" aria-label="Secciones del panel">
+<p class="adm-nav-label">Secciones</p>
 <div class="t">
 
-<button onclick="tab('p')">
-Productos
+<button type="button" onclick="tab('p')" data-adm-tab="p">
+<span class="adm-nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8.5 12 3 3 8.5v7L12 21l9-5.5z"/><path d="m3 8.5 9 5.5 9-5.5"/><path d="M12 14v7"/></svg></span>
+<span class="adm-nav-text">Productos</span>
 </button>
 
-<button onclick="tab('c')">
-Categorías
+<button type="button" onclick="tab('c')" data-adm-tab="c">
+<span class="adm-nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
+<span class="adm-nav-text">Categorías</span>
 </button>
 
-<button onclick="tab('o')">
-Ofertas
+<button type="button" onclick="tab('o')" data-adm-tab="o">
+<span class="adm-nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1"/></svg></span>
+<span class="adm-nav-text">Ofertas</span>
 </button>
 
-<button onclick="tab('w')">
-Operadoras
+<button type="button" onclick="tab('w')" data-adm-tab="w">
+<span class="adm-nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="8" width="14" height="10" rx="2"/><path d="M16 11h4l2 3v4h-6"/><circle cx="6.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/></svg></span>
+<span class="adm-nav-text">Operadoras</span>
 </button>
 
-<button onclick="tab('g')">
-Promotores
+<button type="button" onclick="tab('g')" data-adm-tab="g">
+<span class="adm-nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>
+<span class="adm-nav-text">Promotores</span>
 </button>
 
-<button onclick="tab('m')">
-Comisiones
+<button type="button" onclick="tab('m')" data-adm-tab="m">
+<span class="adm-nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/><path d="M7 15h4"/></svg></span>
+<span class="adm-nav-text">Comisiones</span>
 </button>
 
-<button onclick="tab('d')">
-Pedidos
+<button type="button" onclick="tab('d')" data-adm-tab="d">
+<span class="adm-nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-3-2-4 2-4-2-3 2V4a1 1 0 0 1 1-1Z"/><path d="M8 8h8"/><path d="M8 12h8"/><path d="M8 16h5"/></svg></span>
+<span class="adm-nav-text">Pedidos</span>
 </button>
 
-<button onclick="tab('e')">
-Eliminaciones
-</button>
-
-<button class="back" onclick="cerrarSesion()">
-Salir
+<button type="button" onclick="tab('e')" data-adm-tab="e">
+<span class="adm-nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="m19 6-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></span>
+<span class="adm-nav-text">Eliminaciones</span>
 </button>
 
 </div>
+</nav>
 
-<p id="ms"></p>
+<div class="adm-sidebar-foot">
+<button type="button" class="adm-sidebar-logout" onclick="cerrarSesion()">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg>
+<span>Cerrar sesión</span>
+</button>
+</div>
+</aside>
 
+<div class="adm-sidebar-scrim" id="admSidebarScrim" hidden></div>
+
+<div class="adm-main">
+<header class="adm-topbar">
+<div class="adm-topbar-left">
+<button type="button" class="adm-menu-btn" id="admMenuBtn" aria-controls="admSidebar" aria-expanded="false" aria-label="Abrir menú">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+</button>
+<div class="adm-greeting">
+<p class="adm-date" id="admDate">Panel administrativo</p>
+<h1>Hola, administrador</h1>
+</div>
+</div>
+<div class="adm-topbar-actions">
+<label class="adm-search" for="admSearchInput">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+<input id="admSearchInput" type="search" placeholder="Buscar en la sección" aria-label="Buscar en la sección actual" autocomplete="off" spellcheck="false">
+</label>
+<button type="button" class="adm-icon-btn adm-bell" id="admBell" aria-label="Consultas">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+<span class="adm-bell-count" id="admBellCount" hidden>0</span>
+</button>
+<button type="button" class="adm-avatar" id="admAvatar" aria-label="Sesión de administrador" aria-haspopup="true" aria-expanded="false">
+<span class="adm-avatar-circle" id="admAvatarInitial" aria-hidden="true">A</span>
+<span class="adm-avatar-meta"><strong id="admUserName">Administrador</strong><small id="admUserEmail">Sesión activa</small></span>
+<svg class="adm-avatar-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+</button>
+<div class="adm-account-menu" id="admAccountMenu" hidden>
+<p class="adm-account-label">Cuenta</p>
+<button type="button" onclick="cerrarSesion()">Cerrar sesión</button>
+</div>
+</div>
+</header>
+
+<main class="adm-content">
+<p id="ms" role="status" aria-live="polite"></p>
 <div id="v"></div>
-
+<p class="adm-no-results" id="admSearchEmpty" hidden>No se encontraron resultados en esta sección.</p>
+</main>
 </div>
 
-</main>
+</div>
+</div>
 
 
 <dialog id="dlg" aria-labelledby="dlgt" aria-describedby="dlgm">
@@ -3644,5 +3709,6 @@ throw e;
 initAdmin();
 
 </script>
+<script src="js/pages/admin-ui.js"></script>
 </body>
 </html>
