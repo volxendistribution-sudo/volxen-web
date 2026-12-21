@@ -475,16 +475,21 @@ border-radius:16px;background:rgba(46,74,63,.09);color:var(--pf)
 <div>
 <p class="adm-eyebrow">Cloudflare Web Analytics</p>
 <h3 id="admWebstatsTitle">Estadísticas web</h3>
-<p>Visitas, páginas vistas y rendimiento de la tienda pública y del área de gestores. Las métricas se consultan en Cloudflare para no exponer credenciales en el navegador.</p>
+<p>Datos en vivo de la tienda pública y del área de gestores. La consulta se hace desde un proxy seguro del Worker para no exponer credenciales en el navegador.</p>
+</div>
+<div class="adm-webstats-actions">
+<div class="adm-webstats-period" role="group" aria-label="Periodo de las estadísticas">
+<button type="button" data-webstats-days="7" aria-pressed="true">7 días</button>
+<button type="button" data-webstats-days="30" aria-pressed="false">30 días</button>
 </div>
 <a class="adm-webstats-link" href="https://dash.cloudflare.com/" target="_blank" rel="noopener noreferrer">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 10 14"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></svg>
-<span>Abrir estadísticas</span>
+<span>Abrir Cloudflare</span>
 </a>
 </div>
-<div class="adm-webstats-status" aria-label="Seguimiento activo">
-<span>Tienda pública</span>
-<span>Área de gestores</span>
+</div>
+<div class="adm-webstats-body" id="admWebstatsBody" aria-live="polite">
+<div class="adm-loading-box">Cargando estadísticas…</div>
 </div>
 </section>
 </div>
@@ -533,6 +538,7 @@ border-radius:16px;background:rgba(46,74,63,.09);color:var(--pf)
 <script src="auth.js"></script>
 <script src="js/vendor/qrcode-generator.js"></script>
 <script src="js/pages/garantia-qr.js"></script>
+<script src="js/pages/admin-webstats.js"></script>
 
 <script>
 
@@ -918,6 +924,20 @@ msg("El panel abrió, pero no se pudieron cargar todos los datos.");
 }
 
 tab("p");
+
+if(window.ADMWEBSTATS && typeof window.ADMWEBSTATS.load === "function"){
+
+try{
+
+await window.ADMWEBSTATS.load(T);
+
+}catch(e){
+
+console.error(e);
+
+}
+
+}
 
 }
 

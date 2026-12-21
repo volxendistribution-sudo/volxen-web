@@ -1,11 +1,19 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "volxen-tienda",
+  "main": "worker/index.mjs",
   "compatibility_date": "2026-10-12",
   "observability": {
     "enabled": true
   },
   "assets": {
-    "directory": "./dist"
+    "directory": "./dist",
+    "binding": "ASSETS"
+  },
+  "vars": {
+    "CF_ACCOUNT_ID": "dd1de4d36b2568ad2062d37c2774bcff",
+    "RUM_SITE_TAGS": "e55ca3b8880d4817819461d8e136372b,706c6b7a73bb4370883acb05db5c3d69",
+    "SUPABASE_URL": "https://zyszkujnpbievjapsuyy.supabase.co",
+    "SUPABASE_KEY": "sb_publishable_DZXsStzrMhh0wen8Cvh_Nw_K1ckciJa"
   }
 }
