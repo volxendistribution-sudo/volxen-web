@@ -1160,6 +1160,10 @@ html[data-theme="dark"] .adm-body button {
     height: 17px;
 }
 
+.adm-products-pdf {
+    justify-self: start;
+}
+
 .adm-select {
     position: relative;
     display: inline-flex;

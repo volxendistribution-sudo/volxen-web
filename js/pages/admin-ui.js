@@ -326,8 +326,43 @@
         try {
             if (name === "K") return typeof K !== "undefined" && Array.isArray(K) ? K : [];
             if (name === "P") return typeof P !== "undefined" && Array.isArray(P) ? P : [];
+            if (name === "O") return typeof O !== "undefined" && Array.isArray(O) ? O : [];
         } catch (e) {}
         return [];
+    }
+
+    function adminNotify(text, isError) {
+        if (typeof msg === "function") {
+            msg(text, !isError);
+        } else if (window.VX && typeof window.VX.toast === "function") {
+            window.VX.toast(text, isError ? "error" : "info");
+        }
+    }
+
+    function ensureProductsPdfButton() {
+        if (!view || view.querySelector("#admProductsPdf")) return;
+        var head = view.querySelector(".adm-view-head");
+        var button = makeNode("button", "adm-export adm-products-pdf");
+        button.id = "admProductsPdf";
+        button.type = "button";
+        button.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/></svg><span>Descargar inventario PDF</span>';
+        button.addEventListener("click", function () {
+            var pdf = window.VXCATALOGO_PDF;
+            if (!pdf || typeof pdf.downloadAdmin !== "function") {
+                adminNotify("No se pudo cargar el generador de PDF. Recarga la página e inténtalo de nuevo.", true);
+                return;
+            }
+            pdf.downloadAdmin(button, {
+                products: adminArray("P"),
+                categories: adminArray("K"),
+                offers: adminArray("O"),
+                managerName: "VOLXEN COMERCIALIZADORA"
+            }, {
+                notify: adminNotify
+            });
+        });
+        if (head && head.parentNode === view) view.insertBefore(button, head.nextSibling);
+        else view.insertBefore(button, view.firstChild);
     }
 
     function requestData(path) {
@@ -885,9 +920,10 @@
     function setupProductEditor() {
         if (view.querySelector(".adm-editor")) return;
         addViewHeader("Productos", "Catálogo, precios, comisiones y disponibilidad.");
+        ensureProductsPdfButton();
 
         var nodes = directElements(view).filter(function (node) {
-            return !isElement(node, ".adm-view-head, .r, .adm-card-list");
+            return !isElement(node, ".adm-view-head, .adm-products-pdf, .r, .adm-card-list");
         });
         if (!nodes.length) return;
 
@@ -1163,10 +1199,8 @@
         return /[;"\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
     }
 
-    function exportCsv() {
-        if (!dashLoaded || typeof Blob !== "function" || typeof URL === "undefined" || typeof URL.createObjectURL !== "function") return;
-        var days = periodDays();
-        var model = buildModel(days);
+    function exportCsvFallback(model, days) {
+        if (typeof Blob !== "function" || typeof URL === "undefined" || typeof URL.createObjectURL !== "function") return;
         var rows = [["Fecha", "Ventas periodo actual (USD)", "Ventas periodo anterior (USD)"]];
         model.buckets.forEach(function (bucket) {
             rows.push([
@@ -1187,6 +1221,178 @@
         link.click();
         link.remove();
         setTimeout(function () { URL.revokeObjectURL(url); }, 500);
+    }
+
+    function generatedDateLabel() {
+        try {
+            return new Intl.DateTimeFormat("es-ES", {
+                day: "2-digit",
+                month: "long",
+                year: "numeric"
+            }).format(new Date());
+        } catch (e) {
+            return new Date().toLocaleDateString();
+        }
+    }
+
+    function variationText(current, previous) {
+        var currentValue = Number(current) || 0;
+        var previousValue = Number(previous) || 0;
+        if (!currentValue && !previousValue) return "Sin actividad";
+        if (!previousValue) return currentValue ? "Nuevo" : "0,0 %";
+        var change = ((currentValue - previousValue) / previousValue) * 100;
+        return (change > 0 ? "+" : "") + change.toFixed(1).replace(".", ",") + " %";
+    }
+
+    function categorySlices() {
+        var categories = Array.isArray(dashCategories) ? dashCategories : [];
+        var products = Array.isArray(dashProducts) ? dashProducts : [];
+        var names = {};
+        categories.forEach(function (category) {
+            if (category && category.id != null) names[String(category.id)] = category.nombre || "Categoría";
+        });
+        var counts = {};
+        var order = [];
+        products.forEach(function (product) {
+            if (!product) return;
+            var key = product.categoria_id != null ? String(product.categoria_id) : "__none";
+            var label = key === "__none" ? "Sin categoría" : (names[key] || "Sin categoría");
+            if (!counts[label]) {
+                counts[label] = 0;
+                order.push(label);
+            }
+            counts[label] += 1;
+        });
+        return order.map(function (name) {
+            return { name: name, count: counts[name] };
+        }).filter(function (slice) {
+            return slice.count > 0;
+        }).sort(function (a, b) {
+            return b.count - a.count || String(a.name).localeCompare(String(b.name), "es");
+        });
+    }
+
+    function buildSummarySheet(model) {
+        var rows = [];
+        var merges = [];
+        var days = model.days;
+
+        function addMergedRow(text, style, height) {
+            var rowNumber = rows.length + 1;
+            var cells = [{ v: text, s: style }];
+            for (var i = 1; i < 4; i += 1) cells.push({ s: style });
+            rows.push({ height: height || 20, cells: cells });
+            merges.push("A" + rowNumber + ":D" + rowNumber);
+        }
+
+        addMergedRow("VOLXEN · Resumen de operaciones", "title", 36);
+        addMergedRow(
+            "Periodo: últimos " + days + " días · Generado el " + generatedDateLabel() +
+                " · Variación de ventas: " + variationText(model.sales.current, model.sales.previous),
+            "subtitle",
+            22
+        );
+        rows.push({ height: 8, cells: [] });
+
+        rows.push({
+            height: 18,
+            cells: [
+                { v: "Ventas actuales", s: "kpiLabel" },
+                { v: "Ventas periodo anterior", s: "kpiLabel" },
+                { v: "Pedidos", s: "kpiLabel" },
+                { v: "Consultas nuevas", s: "kpiLabel" }
+            ]
+        });
+        rows.push({
+            height: 28,
+            cells: [
+                { v: model.sales.current, s: "kpiMoney" },
+                { v: model.sales.previous, s: "kpiMoney" },
+                { v: model.orders.current, s: "kpiInt" },
+                { v: model.queries.current, s: "kpiInt" }
+            ]
+        });
+        rows.push({ height: 12, cells: [] });
+
+        addMergedRow("Ventas por día", "section", 24);
+        var dailyHeaderRow = rows.length + 1;
+        rows.push({
+            height: 22,
+            cells: [
+                { v: "Fecha", s: "tableHeader" },
+                { v: "Ventas actual (USD)", s: "tableHeader" },
+                { v: "Ventas anteriores (USD)", s: "tableHeader" },
+                { v: "Diferencia (USD)", s: "tableHeader" }
+            ]
+        });
+        model.buckets.forEach(function (bucket) {
+            var current = Number(bucket.current) || 0;
+            var previous = Number(bucket.previous) || 0;
+            rows.push({
+                height: 20,
+                cells: [
+                    { v: formatIsoDay(bucket.date), s: "center" },
+                    { v: current, s: "money" },
+                    { v: previous, s: "money" },
+                    { v: current - previous, s: "diff" }
+                ]
+            });
+        });
+        var dailyLastRow = rows.length;
+
+        var categories = categorySlices();
+        if (categories.length) {
+            rows.push({ height: 14, cells: [] });
+            addMergedRow("Productos por categoría", "section", 24);
+            var categoryHeaderRow = rows.length + 1;
+            rows.push({
+                height: 22,
+                cells: [
+                    { v: "Categoría", s: "tableHeader" },
+                    { s: "tableHeader" },
+                    { v: "Productos", s: "tableHeader" },
+                    { s: "tableHeader" }
+                ]
+            });
+            merges.push("A" + categoryHeaderRow + ":B" + categoryHeaderRow);
+            merges.push("C" + categoryHeaderRow + ":D" + categoryHeaderRow);
+            categories.forEach(function (slice) {
+                var rowNumber = rows.length + 1;
+                rows.push({
+                    height: 20,
+                    cells: [
+                        { v: slice.name, s: "text" },
+                        { s: "text" },
+                        { v: slice.count, s: "center" },
+                        { s: "center" }
+                    ]
+                });
+                merges.push("A" + rowNumber + ":B" + rowNumber);
+                merges.push("C" + rowNumber + ":D" + rowNumber);
+            });
+        }
+
+        rows.push({ height: 14, cells: [] });
+        addMergedRow("Documento generado automáticamente por el panel administrativo de VOLXEN.", "footer", 20);
+
+        return {
+            name: "Resumen",
+            cols: [18, 22, 24, 20],
+            rows: rows,
+            merges: merges,
+            autoFilter: "A" + dailyHeaderRow + ":D" + dailyLastRow
+        };
+    }
+
+    function exportData() {
+        if (!dashLoaded) return;
+        var days = periodDays();
+        var model = buildModel(days);
+        if (window.VXXLSX && typeof window.VXXLSX.download === "function") {
+            window.VXXLSX.download("volxen-resumen-" + days + "-dias.xlsx", buildSummarySheet(model));
+            return;
+        }
+        exportCsvFallback(model, days);
     }
 
     setDate();
@@ -1397,7 +1603,7 @@
         });
     }
 
-    if (exportBtn) exportBtn.addEventListener("click", exportCsv);
+    if (exportBtn) exportBtn.addEventListener("click", exportData);
 
     if (dashRetry) {
         dashRetry.addEventListener("click", function () {
