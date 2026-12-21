@@ -1,3 +1,30 @@
+:root {
+    --adm-on-dark: #FFFDF9;
+    --adm-pf-text: var(--pf);
+    --adm-ox-text: var(--ox);
+    --adm-on-gold: var(--fg);
+}
+
+html[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #12110F;
+    --sf: #1B1815;
+    --s2: #211E1A;
+    --fg: #F4EFE5;
+    --mu: #A8A095;
+    --bd: rgba(244, 239, 229, .14);
+    --g: #C9A467;
+    --gi: #E1BC82;
+    --pf: #3E6B59;
+    --ox: #A64B30;
+    --ox-hover: #C25C3C;
+    --adm-on-dark: #F4EFE5;
+    --adm-pf-text: #8FC4AC;
+    --adm-ox-text: #E28C72;
+    --adm-on-gold: #171410;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, .28);
+}
+
 .adm-body {
     --adm-sidebar-w: 262px;
     min-height: 100vh;
@@ -8,6 +35,10 @@
         radial-gradient(circle at 6% 0%, color-mix(in srgb, var(--g) 16%, transparent), transparent 30rem),
         radial-gradient(circle at 96% 100%, color-mix(in srgb, var(--pf) 10%, transparent), transparent 34rem);
     background-attachment: fixed;
+}
+
+html[data-theme="dark"] .adm-body button {
+    color: var(--adm-on-dark);
 }
 
 .adm-body [hidden] {
@@ -39,7 +70,7 @@
     display: inline-flex;
     align-items: center;
     gap: 12px;
-    color: var(--s2);
+    color: var(--adm-on-dark);
     text-decoration: none;
 }
 
@@ -74,7 +105,7 @@
 }
 
 .adm-brand-copy small {
-    color: color-mix(in srgb, var(--s2) 66%, transparent);
+    color: color-mix(in srgb, var(--adm-on-dark) 66%, transparent);
     font: 500 12px/1.25 var(--s);
     letter-spacing: 0;
 }
@@ -109,7 +140,7 @@
     border-radius: 32px;
     overflow: hidden;
     background: var(--pf);
-    color: var(--s2);
+    color: var(--adm-on-dark);
     isolation: isolate;
 }
 
@@ -136,7 +167,7 @@
     height: 300px;
     left: -140px;
     bottom: -130px;
-    background: color-mix(in srgb, var(--s2) 7%, transparent);
+    background: color-mix(in srgb, var(--adm-on-dark) 7%, transparent);
 }
 
 .adm-login-art-copy {
@@ -153,19 +184,19 @@
     margin: 14px 0 16px;
     font: 700 clamp(30px, 3.4vw, 46px)/1.08 var(--d);
     letter-spacing: -.035em;
-    color: var(--s2);
+    color: var(--adm-on-dark);
 }
 
 .adm-login-art-copy p {
     margin: 0;
     max-width: 36ch;
-    color: color-mix(in srgb, var(--s2) 72%, transparent);
+    color: color-mix(in srgb, var(--adm-on-dark) 72%, transparent);
     font-size: 15px;
 }
 
 .adm-login-art-foot {
     margin: 0;
-    color: color-mix(in srgb, var(--s2) 58%, transparent);
+    color: color-mix(in srgb, var(--adm-on-dark) 58%, transparent);
     font-size: 12px;
     font-weight: 600;
     letter-spacing: .12em;
@@ -252,7 +283,7 @@
     border: 1px solid var(--pf);
     border-radius: 999px;
     background: var(--pf);
-    color: var(--s2);
+    color: var(--adm-on-dark);
     font: 600 14px/1.2 var(--s);
     letter-spacing: .04em;
     transition: background .2s ease, color .2s ease, transform .2s ease;
@@ -270,7 +301,7 @@
 
 #lg #loginmsg {
     margin: 14px 0 0;
-    color: var(--ox);
+    color: var(--adm-ox-text);
     font: 600 13px/1.45 var(--s);
 }
 
@@ -306,7 +337,7 @@
     border-radius: 30px;
     overflow: hidden;
     background: var(--pf);
-    color: var(--s2);
+    color: var(--adm-on-dark);
     isolation: isolate;
 }
 
@@ -340,17 +371,17 @@
     min-height: 44px;
     margin: 0;
     padding: 0;
-    border: 1px solid color-mix(in srgb, var(--s2) 16%, transparent);
+    border: 1px solid color-mix(in srgb, var(--adm-on-dark) 16%, transparent);
     border-radius: 50%;
     background: transparent;
-    color: var(--s2);
+    color: var(--adm-on-dark);
     flex: 0 0 44px;
 }
 
 .adm-sidebar-close:hover {
-    background: color-mix(in srgb, var(--s2) 10%, transparent);
+    background: color-mix(in srgb, var(--adm-on-dark) 10%, transparent);
     border-color: transparent;
-    color: var(--s2);
+    color: var(--adm-on-dark);
 }
 
 .adm-sidebar-close svg {
@@ -362,13 +393,13 @@
     min-height: 0;
     overflow-y: auto;
     scrollbar-width: thin;
-    scrollbar-color: color-mix(in srgb, var(--s2) 24%, transparent) transparent;
+    scrollbar-color: color-mix(in srgb, var(--adm-on-dark) 24%, transparent) transparent;
 }
 
 .adm-nav-label {
     margin: 0 0 10px;
     padding: 0 12px;
-    color: color-mix(in srgb, var(--s2) 52%, transparent);
+    color: color-mix(in srgb, var(--adm-on-dark) 52%, transparent);
     font: 600 12px/1.3 var(--s);
     letter-spacing: .12em;
     text-transform: uppercase;
@@ -397,7 +428,7 @@
     border: 0;
     border-radius: 14px;
     background: transparent;
-    color: color-mix(in srgb, var(--s2) 76%, transparent);
+    color: color-mix(in srgb, var(--adm-on-dark) 76%, transparent);
     font: 600 13.5px/1.25 var(--s);
     letter-spacing: 0;
     text-align: left;
@@ -405,8 +436,8 @@
 }
 
 .adm-sidebar .t button:hover {
-    background: color-mix(in srgb, var(--s2) 10%, transparent);
-    color: var(--s2);
+    background: color-mix(in srgb, var(--adm-on-dark) 10%, transparent);
+    color: var(--adm-on-dark);
 }
 
 .adm-sidebar .t button:active {
@@ -470,10 +501,10 @@
     min-height: 46px;
     margin: 0;
     padding: 11px 13px;
-    border: 1px solid color-mix(in srgb, var(--s2) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--adm-on-dark) 14%, transparent);
     border-radius: 14px;
-    background: color-mix(in srgb, var(--s2) 6%, transparent);
-    color: color-mix(in srgb, var(--s2) 78%, transparent);
+    background: color-mix(in srgb, var(--adm-on-dark) 6%, transparent);
+    color: color-mix(in srgb, var(--adm-on-dark) 78%, transparent);
     font: 600 13px/1.25 var(--s);
     letter-spacing: 0;
     text-align: left;
@@ -483,7 +514,7 @@
 .adm-sidebar-logout:hover {
     background: color-mix(in srgb, var(--ox) 34%, transparent);
     border-color: transparent;
-    color: var(--s2);
+    color: var(--adm-on-dark);
 }
 
 .adm-sidebar-logout svg {
@@ -678,7 +709,7 @@
     border: 2px solid var(--bg);
     border-radius: 999px;
     background: var(--ox);
-    color: var(--s2);
+    color: var(--adm-on-dark);
     font: 700 12px/1 var(--s);
 }
 
@@ -713,7 +744,7 @@
     flex: 0 0 38px;
     border-radius: 50%;
     background: var(--pf);
-    color: var(--s2);
+    color: var(--adm-on-dark);
     font: 700 14px/1 var(--d);
 }
 
@@ -809,7 +840,7 @@
     border: 1px solid color-mix(in srgb, var(--ox) 24%, transparent);
     border-radius: 14px;
     background: color-mix(in srgb, var(--ox) 8%, var(--s2));
-    color: var(--ox);
+    color: var(--adm-ox-text);
     font: 600 13px/1.45 var(--s);
 }
 
@@ -820,7 +851,7 @@
 #ms[style*="--pf"] {
     border-color: color-mix(in srgb, var(--pf) 22%, transparent);
     background: color-mix(in srgb, var(--pf) 9%, var(--s2));
-    color: var(--pf);
+    color: var(--adm-pf-text);
 }
 
 .adm-content #v:empty::before {
@@ -1179,7 +1210,7 @@
     border: 1px solid color-mix(in srgb, var(--ox) 24%, transparent);
     border-radius: 16px;
     background: color-mix(in srgb, var(--ox) 8%, var(--s2));
-    color: var(--ox);
+    color: var(--adm-ox-text);
     font: 600 13px/1.45 var(--s);
 }
 
@@ -1191,14 +1222,14 @@
     border: 1px solid currentColor;
     border-radius: 999px;
     background: transparent;
-    color: var(--ox);
+    color: var(--adm-ox-text);
     font: 600 12px/1 var(--s);
 }
 
 .adm-dash-error button:hover {
     background: var(--ox);
-    border-color: var(--ox);
-    color: var(--s2);
+    border-color: var(--adm-ox-text);
+    color: var(--adm-on-dark);
 }
 
 .adm-kpis {
@@ -1226,7 +1257,7 @@
 .adm-kpi-featured {
     border-color: transparent;
     background: var(--pf);
-    color: var(--s2);
+    color: var(--adm-on-dark);
     box-shadow: 0 14px 34px color-mix(in srgb, var(--pf) 26%, transparent);
 }
 
@@ -1257,7 +1288,7 @@
 }
 
 .adm-kpi-featured .adm-kpi-label {
-    color: color-mix(in srgb, var(--s2) 72%, transparent);
+    color: color-mix(in srgb, var(--adm-on-dark) 72%, transparent);
 }
 
 .adm-kpi-icon {
@@ -1269,7 +1300,7 @@
     flex: 0 0 38px;
     border-radius: 50%;
     background: var(--sf);
-    color: var(--pf);
+    color: var(--adm-pf-text);
 }
 
 .adm-kpi-icon svg {
@@ -1293,7 +1324,7 @@
 }
 
 .adm-kpi-featured .adm-kpi-value {
-    color: var(--s2);
+    color: var(--adm-on-dark);
 }
 
 .adm-kpi-meta {
@@ -1310,7 +1341,7 @@
 }
 
 .adm-kpi-featured .adm-kpi-meta {
-    color: color-mix(in srgb, var(--s2) 64%, transparent);
+    color: color-mix(in srgb, var(--adm-on-dark) 64%, transparent);
 }
 
 .adm-trend {
@@ -1320,13 +1351,13 @@
     padding: 4px 8px;
     border-radius: 999px;
     background: color-mix(in srgb, var(--pf) 10%, var(--s2));
-    color: var(--pf);
+    color: var(--adm-pf-text);
     font: 700 12px/1.2 var(--s);
 }
 
 .adm-trend.is-down {
     background: color-mix(in srgb, var(--ox) 11%, var(--s2));
-    color: var(--ox);
+    color: var(--adm-ox-text);
 }
 
 .adm-trend.is-flat {
@@ -1335,8 +1366,8 @@
 }
 
 .adm-kpi-featured .adm-trend {
-    background: color-mix(in srgb, var(--s2) 14%, transparent);
-    color: var(--s2);
+    background: color-mix(in srgb, var(--adm-on-dark) 14%, transparent);
+    color: var(--adm-on-dark);
 }
 
 .adm-kpi-featured .adm-trend.is-up {
@@ -1345,7 +1376,7 @@
 
 .adm-kpi-featured .adm-trend.is-down {
     background: color-mix(in srgb, var(--ox) 38%, transparent);
-    color: var(--s2);
+    color: var(--adm-on-dark);
 }
 
 .adm-dash-grid {
@@ -1843,7 +1874,7 @@
     flex: 0 0 20px;
     margin: 0 !important;
     padding: 0;
-    accent-color: var(--pf);
+    accent-color: var(--adm-pf-text);
 }
 
 #v .adm-editor .adm-check-field {
@@ -2274,7 +2305,7 @@
     min-height: 0;
     margin: 0 !important;
     padding: 0;
-    accent-color: var(--pf);
+    accent-color: var(--adm-pf-text);
 }
 
 #v.adm-view .admin-form .check label {
@@ -2322,7 +2353,7 @@
 
 #v .adm-state-tag.is-on {
     background: color-mix(in srgb, var(--pf) 12%, transparent);
-    color: var(--pf);
+    color: var(--adm-pf-text);
 }
 
 #v .adm-state-tag.is-gold {
@@ -2332,7 +2363,7 @@
 
 #v .adm-state-tag.is-off {
     background: color-mix(in srgb, var(--ox) 12%, transparent);
-    color: var(--ox);
+    color: var(--adm-ox-text);
 }
 
 @media (max-width: 760px) {
@@ -2548,7 +2579,7 @@
 #qrDlg .qr-dlg-close:hover {
     border-color: color-mix(in srgb, var(--ox) 28%, var(--bd));
     background: color-mix(in srgb, var(--ox) 8%, var(--bg));
-    color: var(--ox);
+    color: var(--adm-ox-text);
 }
 
 #qrDlgBody {
@@ -2597,7 +2628,7 @@
 
 #qrDlgBody .vx-guarantee-badge {
     padding: 5px 10px;
-    color: var(--pf);
+    color: var(--adm-pf-text);
     background: color-mix(in srgb, var(--pf) 11%, transparent);
     font: 700 12px/1.3 var(--s);
     white-space: nowrap;
@@ -2679,7 +2710,7 @@
 }
 
 #qrDlgBody .vx-guarantee-actions .vx-guarantee-primary {
-    border-color: var(--pf);
+    border-color: var(--adm-pf-text);
     background: var(--pf);
     color: #fff;
 }
@@ -2747,7 +2778,7 @@
 }
 
 #v .adm-card-list > .r.adm-state-card.is-error > strong {
-    color: var(--ox);
+    color: var(--adm-ox-text);
 }
 
 #v .adm-card-list > .r.adm-state-card.is-loading::before {
@@ -2775,7 +2806,7 @@
 #v > p.adm-inline-state.is-error {
     border-color: color-mix(in srgb, var(--ox) 28%, transparent);
     background: color-mix(in srgb, var(--ox) 7%, var(--s2));
-    color: var(--ox);
+    color: var(--adm-ox-text);
 }
 
 @keyframes adm-state-spin {
@@ -2882,7 +2913,7 @@
 }
 
 .adm-nav-label {
-    color: color-mix(in srgb, var(--s2) 70%, transparent);
+    color: color-mix(in srgb, var(--adm-on-dark) 70%, transparent);
 }
 
 #v .adm-editor input[type="file"]::file-selector-button {
@@ -2982,4 +3013,239 @@
     .adm-body .cm-tools {
         padding: 8px;
     }
+}
+
+/* ---------- Tema claro/oscuro y enlaces legales ---------- */
+
+.adm-theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    min-height: 48px;
+    margin: 0;
+    padding: 0;
+    flex: 0 0 48px;
+    border: 1px solid transparent;
+    border-radius: 50%;
+    background: var(--s2);
+    color: var(--fg);
+    box-shadow: 0 8px 22px color-mix(in srgb, var(--fg) 5%, transparent);
+    cursor: pointer;
+    transition: background .2s ease, border-color .2s ease, color .2s ease, transform .2s ease;
+}
+
+.adm-theme-toggle:hover {
+    background: var(--g);
+    border-color: transparent;
+    color: var(--adm-on-gold);
+}
+
+.adm-theme-toggle:active {
+    transform: translateY(1px);
+}
+
+.adm-theme-toggle svg {
+    width: 20px;
+    height: 20px;
+    display: block;
+}
+
+.adm-theme-toggle .adm-theme-icon-sun {
+    display: none;
+}
+
+.adm-theme-toggle .adm-theme-icon-moon {
+    display: block;
+}
+
+.adm-theme-toggle[aria-checked="true"] .adm-theme-icon-sun {
+    display: block;
+}
+
+.adm-theme-toggle[aria-checked="true"] .adm-theme-icon-moon {
+    display: none;
+}
+
+.adm-login-tools {
+    display: flex;
+    justify-content: flex-end;
+    width: min(100%, 430px);
+    margin: 0 0 12px;
+}
+
+.adm-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 18px;
+    padding: 18px 6px 8px;
+    color: var(--mu);
+    font: 500 12px/1.5 var(--s);
+}
+
+.adm-footer p {
+    margin: 0;
+}
+
+.adm-legal-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.adm-legal-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--mu);
+    font: 500 12px/1.4 var(--s);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--mu) 50%, transparent);
+    text-underline-offset: 3px;
+    transition: color .2s ease, text-decoration-color .2s ease;
+}
+
+.adm-legal-links a:hover {
+    color: var(--fg);
+    text-decoration-color: currentColor;
+}
+
+.adm-login-legal {
+    justify-content: center;
+    margin-top: 14px;
+}
+
+@media (max-width: 760px) {
+    .adm-topbar-actions {
+        grid-template-columns: minmax(0, 1fr) auto auto auto;
+    }
+
+    .adm-footer {
+        padding: 16px 2px 4px;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+@media (max-width: 420px) {
+    .adm-theme-toggle {
+        width: 44px;
+        height: 44px;
+        min-height: 44px;
+        flex-basis: 44px;
+    }
+}
+
+
+/* ---------- Estadísticas web ---------- */
+
+.adm-webstats-card {
+    grid-column: 1 / -1;
+    gap: 14px;
+}
+
+.adm-webstats-card .adm-card-head {
+    align-items: center;
+    margin-bottom: 0;
+}
+
+.adm-webstats-card .adm-card-head > div {
+    flex: 1 1 260px;
+    min-width: 0;
+}
+
+.adm-webstats-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 18px;
+    flex: 0 0 auto;
+    border: 1px solid var(--pf);
+    border-radius: 999px;
+    background: var(--pf);
+    color: var(--adm-on-dark);
+    font: 600 12px/1 var(--s);
+    letter-spacing: .03em;
+    text-decoration: none;
+    touch-action: manipulation;
+    transition: background .2s ease, border-color .2s ease, color .2s ease, transform .2s ease;
+}
+
+.adm-webstats-link svg {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 16px;
+}
+
+.adm-webstats-link:hover {
+    border-color: var(--g);
+    background: var(--g);
+    color: var(--adm-on-gold);
+}
+
+.adm-webstats-link:active {
+    transform: translateY(1px);
+}
+
+.adm-webstats-status {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.adm-webstats-status span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    padding: 4px 10px;
+    border: 1px solid color-mix(in srgb, var(--pf) 18%, transparent);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--pf) 9%, transparent);
+    color: var(--adm-pf-text);
+    font: 600 12px/1.2 var(--s);
+}
+
+html[data-theme="dark"] .adm-brand-mark,
+html[data-theme="dark"] .adm-sidebar .t button.is-active,
+html[data-theme="dark"] .adm-sidebar .t button.is-active:hover,
+html[data-theme="dark"] .adm-menu-btn:hover,
+html[data-theme="dark"] .adm-icon-btn:hover,
+html[data-theme="dark"] .adm-theme-toggle:hover,
+html[data-theme="dark"] .adm-webstats-link:hover,
+html[data-theme="dark"] #lg .adm-login-submit:hover,
+html[data-theme="dark"] .adm-export:hover,
+html[data-theme="dark"] #v .adm-editor .adm-editor-actions .adm-btn-primary:hover,
+html[data-theme="dark"] #qrDlgBody .vx-guarantee-actions .vx-guarantee-primary:hover,
+html[data-theme="dark"] #v .adm-card-list > .r button:not(.x):not(.back):hover {
+    color: var(--adm-on-gold);
+}
+
+html[data-theme="dark"] .dlg-ico {
+    background: color-mix(in srgb, var(--pf) 28%, transparent);
+    color: var(--adm-pf-text);
+}
+
+html[data-theme="dark"] .op-badge.on {
+    background: color-mix(in srgb, var(--pf) 28%, transparent);
+    color: var(--adm-pf-text);
+}
+
+html[data-theme="dark"] .op-badge.off,
+html[data-theme="dark"] .op-badge.danger {
+    background: rgba(226, 140, 114, .14);
+    color: var(--adm-ox-text);
+}
+
+html[data-theme="dark"] .op-badge.gold {
+    background: rgba(201, 164, 103, .18);
+    color: var(--gi);
 }
