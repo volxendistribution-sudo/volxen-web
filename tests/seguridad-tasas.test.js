@@ -145,6 +145,26 @@ test("el pago de comisión guarda y comparte el número de cuenta", () => {
     assert.match(pdf, /NÚMERO DE CUENTA/);
 });
 
+test("las comisiones se pueden pagar en lote desde la sección existente", () => {
+    const sql = read("supabase/migrations/20261222190000_comisiones_pago_lote.sql");
+    const admin = read("admin.html");
+
+    assert.match(sql, /create or replace function public\.admin_marcar_comisiones_pagadas/i);
+    assert.match(sql, /p_pedido_ids uuid\[\]/i);
+    assert.match(sql, /v_actualizados <> v_cantidad/i);
+    assert.match(sql, /revoke all on function public\.admin_marcar_comisiones_pagadas\(uuid\[\], text, text, numeric, text, text, numeric, text\) from public, anon/i);
+    assert.match(sql, /grant execute on function public\.admin_marcar_comisiones_pagadas\(uuid\[\], text, text, numeric, text, text, numeric, text\) to authenticated/i);
+
+    assert.match(admin, /id="cmSummary"/);
+    assert.match(admin, /id="cmBulk"/);
+    assert.match(admin, /function seleccionarTodasComisiones/);
+    assert.match(admin, /function toggleComisionSeleccion/);
+    assert.match(admin, /function abrirPagoComisionesSeleccionadas/);
+    assert.match(admin, /rpc\/admin_marcar_comisiones_pagadas/);
+    assert.match(admin, /data-cm-select/);
+    assert.match(admin, /comision_pagada_por/);
+});
+
 test("el panel admin no muestra nombres personales y el cliente no descarga el PDF", () => {
     const admin = read("admin.html");
     const adminUi = read("js/pages/admin-ui.js");

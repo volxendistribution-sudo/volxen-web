@@ -187,6 +187,16 @@ border-radius:16px;background:rgba(46,74,63,.09);color:var(--pf)
 .op-badge.danger{background:rgba(166,75,48,.1);color:var(--ox)}
 .cm-tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
 .cm-tools input,.cm-tools select{flex:1;min-width:160px;margin:0}
+.cm-tools button{margin:0;min-height:var(--control-h)}
+.cm-summary{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.cm-summary span{padding:5px 10px;border:1px solid var(--bd);border-radius:var(--radius-pill);background:var(--s2);color:var(--mu);font:600 12px/1.5 var(--s)}
+.cm-summary strong{color:var(--fg)}
+.cm-bulk{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:10px 0;padding:10px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--s2)}
+.cm-bulk[hidden]{display:none}
+.cm-bulk>span:last-child{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cm-bulk button{margin:0;min-height:36px}
+.cm-check{display:inline-flex;align-items:center;gap:6px;margin-top:8px;color:var(--mu);font:600 12px/1.4 var(--s);cursor:pointer}
+.cm-check input{width:auto;min-height:0;margin:0;accent-color:var(--pf)}
 .cm-meta{display:block;color:var(--mu);font-size:12px;line-height:1.7;margin-top:4px}
 .op-meta{display:block;color:var(--mu);font-size:12px;line-height:1.6;margin-top:4px}
 #qrDlg{border:0;border-radius:20px;padding:20px;width:min(440px,92vw);background:var(--s2);color:var(--fg);box-shadow:0 20px 40px -12px rgba(18,16,12,.35)}
@@ -613,6 +623,8 @@ let D = [];
 let U = [];
 let UL = false;
 let CM = [];
+let CM_SELECTED = new Set();
+let CM_PAY_BATCH = [];
 
 let TASAS = {};
 
@@ -1347,6 +1359,11 @@ const usuario = U.find(u => u.user_id === promotorId);
 return usuario ? usuario.email : "Promotor sin identificar";
 }
 
+function usuarioEmail(userId){
+const usuario = U.find(u => u.user_id === userId);
+return usuario ? usuario.email : "Administración";
+}
+
 function adminMoney(value){
 if(value === null || value === undefined || value === "") return "—";
 const amount = Number(value);
@@ -1371,9 +1388,80 @@ meta.push("Monto pagado: " + monto.toFixed(2) + (o.comision_pago_moneda ? " " + 
 }
 if(o.comision_pago_tasa != null && o.comision_pago_tasa !== "") meta.push("Valoración: 1 USD = " + Number(o.comision_pago_tasa).toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 6 }) + (o.comision_pago_moneda ? " " + o.comision_pago_moneda : ""));
 if(o.comision_pago_cuenta) meta.push("Cuenta: " + o.comision_pago_cuenta);
+if(o.comision_pagada_por) meta.push("Registrado por: " + usuarioEmail(o.comision_pagada_por));
 if(o.comision_pago_referencia) meta.push("Referencia: " + o.comision_pago_referencia);
 if(o.comision_pago_nota) meta.push("Nota: " + o.comision_pago_nota);
 return meta;
+}
+
+function comisionesResumen(){
+let pendiente = 0;
+let disponible = 0;
+let pagada = 0;
+let disponiblesCount = 0;
+(CM || []).forEach(function(o){
+const estado = o.comision_estado || "pendiente";
+const monto = Number(o.comision_monto_usd || 0);
+if(!Number.isFinite(monto)) return;
+if(estado === "pendiente") pendiente += monto;
+else if(estado === "disponible"){
+disponible += monto;
+disponiblesCount += 1;
+}else if(estado === "pagada") pagada += monto;
+});
+return { pendiente: pendiente, disponible: disponible, pagada: pagada, disponiblesCount: disponiblesCount };
+}
+
+function comisionesDisponiblesSeleccionadas(){
+return Array.from(CM_SELECTED)
+.map(function(id){ return buscarPedidoComision(id); })
+.filter(function(o){ return o && (o.comision_estado || "pendiente") === "disponible"; });
+}
+
+function actualizarBarraComisiones(){
+const bar = $("cmBulk");
+if(!bar) return;
+const orders = comisionesDisponiblesSeleccionadas();
+if(!orders.length){
+bar.hidden = true;
+bar.innerHTML = "";
+return;
+}
+const total = orders.reduce(function(sum, o){ return sum + Number(o.comision_monto_usd || 0); }, 0);
+bar.hidden = false;
+bar.innerHTML =
+'<span><strong>'+orders.length+'</strong> seleccionada'+(orders.length === 1 ? '' : 's')+' · Total comisión: <strong>'+adminMoney(total)+'</strong></span>'+
+'<span><button type="button" onclick="abrirPagoComisionesSeleccionadas()">PAGAR SELECCIONADAS</button>'+
+'<button type="button" class="back" onclick="limpiarSeleccionComisiones()">LIMPIAR</button></span>';
+}
+
+function toggleComisionSeleccion(input){
+if(!input) return;
+const id = String(input.value || "");
+if(input.checked) CM_SELECTED.add(id);
+else CM_SELECTED.delete(id);
+actualizarBarraComisiones();
+}
+
+function seleccionarTodasComisiones(){
+const boxes = Array.from(document.querySelectorAll("#cml [data-cm-select]"));
+if(!boxes.length){
+msg("No hay comisiones disponibles para seleccionar.");
+return;
+}
+const allSelected = boxes.every(function(box){ return box.checked; });
+boxes.forEach(function(box){
+const id = String(box.value || "");
+if(allSelected) CM_SELECTED.delete(id);
+else CM_SELECTED.add(id);
+box.checked = !allSelected;
+});
+actualizarBarraComisiones();
+}
+
+function limpiarSeleccionComisiones(){
+CM_SELECTED.clear();
+renderComisiones();
 }
 
 async function comisiones(){
@@ -1392,15 +1480,29 @@ CM = await api(
 
 if(!Array.isArray(CM)) CM = [];
 
+const disponiblesIds = new Set(CM.filter(function(o){
+return (o.comision_estado || "pendiente") === "disponible";
+}).map(function(o){ return String(o.id); }));
+Array.from(CM_SELECTED).forEach(function(id){
+if(!disponiblesIds.has(String(id))) CM_SELECTED.delete(id);
+});
+
 try{
 await cargarUsuarios();
 }catch(e){
 UL = false;
 }
 
+const resumen = comisionesResumen();
+
 $("v").innerHTML =
 '<h3>Comisiones</h3>'+
 '<p>Registro de comisiones atribuidas. Solo administración puede marcar un pago como realizado.</p>'+
+'<div class="cm-summary" id="cmSummary">'+
+'<span><strong>Pendiente:</strong> '+adminMoney(resumen.pendiente)+'</span>'+
+'<span><strong>Disponible:</strong> '+adminMoney(resumen.disponible)+' ('+resumen.disponiblesCount+')</span>'+
+'<span><strong>Pagado:</strong> '+adminMoney(resumen.pagada)+'</span>'+
+'</div>'+
 '<div class="cm-tools">'+
 '<input id="cms" placeholder="Buscar por pedido, cliente o promotor" oninput="renderComisiones()">'+
 '<select id="cmf" onchange="renderComisiones()">'+
@@ -1410,7 +1512,9 @@ $("v").innerHTML =
 '<option value="pagada">Pagada</option>'+
 '<option value="cancelada">Cancelada</option>'+
 '</select>'+
+'<button type="button" class="back" onclick="seleccionarTodasComisiones()">Seleccionar disponibles</button>'+
 '</div>'+
+'<div id="cmBulk" class="cm-bulk" hidden></div>'+
 '<div id="cml"></div>';
 
 renderComisiones();
@@ -1456,6 +1560,7 @@ if(!visibles.length){
 lista.innerHTML =
 '<div class="r">No hay comisiones con ese filtro.</div>';
 
+actualizarBarraComisiones();
 return;
 
 }
@@ -1491,7 +1596,8 @@ return '<div class="r">'+
 (motivo ? '<span class="cm-meta">Motivo: '+esc(motivo)+'</span>' : '')+
 (fechas.length ? '<span class="cm-meta">'+fechas.map(esc).join(' · ')+'</span>' : '')+
 (disponible
-? '<br><button onclick="marcarComisionDesdeLista(\''+o.id+'\')">MARCAR COMISIÓN PAGADA</button>'
+? '<label class="cm-check"><input type="checkbox" value="'+esc(o.id)+'" data-cm-select="'+esc(o.id)+'"'+(CM_SELECTED.has(String(o.id)) ? ' checked' : '')+' onchange="toggleComisionSeleccion(this)"> Seleccionar para pago</label>'+
+  '<br><button onclick="marcarComisionDesdeLista(\''+o.id+'\')">MARCAR COMISIÓN PAGADA</button>'
 : '')+
 (pagada
 ? '<br><button type="button" data-pdf-comision="'+esc(o.id)+'">DESCARGAR COMPROBANTE PDF</button>'+
@@ -1500,6 +1606,8 @@ return '<div class="r">'+
 '</div>';
 
 }).join("");
+
+actualizarBarraComisiones();
 
 }
 
@@ -1534,21 +1642,29 @@ const value = Number(TASAS[String(moneda || "").toUpperCase()]);
 return Number.isFinite(value) && value > 0 ? value : 0;
 }
 
+function comisionesPagoActuales(){
+const ids = (CM_PAY_BATCH && CM_PAY_BATCH.length)
+? CM_PAY_BATCH
+: ($("cmPayId") && $("cmPayId").value ? [String($("cmPayId").value)] : []);
+return ids.map(function(id){ return buscarPedidoComision(id); }).filter(Boolean);
+}
+
 function actualizarMontoComision(){
-const id = $("cmPayId") ? $("cmPayId").value : "";
-const o = buscarPedidoComision(id);
-if(!o) return;
+const orders = comisionesPagoActuales();
+if(!orders.length) return;
 const moneda = String($("cmPayCurrency") ? $("cmPayCurrency").value : "").trim().toUpperCase();
 const rateLabel = $("cmPayRateCurrency");
 if(rateLabel) rateLabel.textContent = moneda || "moneda";
 const rateRaw = $("cmPayRate") ? String($("cmPayRate").value || "").trim() : "";
 const manualRate = Number(rateRaw);
 const tasa = Number.isFinite(manualRate) && manualRate > 0 ? manualRate : tasaActual(moneda);
-const comision = Number(o.comision_monto_usd);
+const comision = orders.reduce(function(sum, o){ return sum + Number(o.comision_monto_usd || 0); }, 0);
 const info = $("cmPayInfo");
 if(info){
-info.textContent = "Pedido " + (o.codigo || "") + " · Promotor: " +
-promotorEmail(o.promotor_id) + " · Comisión: " + adminMoney(o.comision_monto_usd) + " USD" +
+const detalle = orders.length === 1
+? "Pedido " + (orders[0].codigo || "") + " · Promotor: " + promotorEmail(orders[0].promotor_id) + " · Comisión: " + adminMoney(orders[0].comision_monto_usd) + " USD"
+: orders.length + " comisiones seleccionadas · Total comisión: " + adminMoney(comision) + " USD";
+info.textContent = detalle +
 (tasa > 0 ? " · Valoración: 1 USD = " + tasa.toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 6 }) + (moneda ? " " + moneda : "") : " · Indica la valoración en el mercado cambiario");
 }
 if(tasa > 0 && Number.isFinite(comision) && $("cmPayAmount")){
@@ -1574,20 +1690,14 @@ cuenta.setAttribute("aria-required", esTransferencia ? "true" : "false");
 cuenta.placeholder = esTransferencia ? "Cuenta origen o destino de la transferencia" : "Opcional para pago en efectivo";
 }
 
-async function abrirPagoComision(id){
-const o = buscarPedidoComision(id);
+async function abrirPagoComisionDialog(orders){
 const dlg = $("cmPayDlg");
-if(!o){
-msg("No se encontró el pedido de la comisión.");
+if(!orders || !orders.length){
+msg("No hay comisiones disponibles para pago.");
 return;
 }
-if((o.comision_estado || "pendiente") !== "disponible"){
-msg("La comisión no está disponible para pago.");
-return;
-}
-$("cmPayId").value = String(id);
-$("cmPayInfo").textContent = "Pedido " + (o.codigo || "") + " · Promotor: " +
-promotorEmail(o.promotor_id) + " · Comisión: " + adminMoney(o.comision_monto_usd) + " USD";
+CM_PAY_BATCH = orders.map(function(o){ return String(o.id); });
+$("cmPayId").value = orders.length === 1 ? String(orders[0].id) : "";
 $("cmPayCurrency").value = "CUP";
 $("cmPayMethod").value = "Transferencia";
 $("cmPayAccount").value = "";
@@ -1608,8 +1718,31 @@ const currency = $("cmPayCurrency");
 if(currency) currency.focus();
 }
 
+async function abrirPagoComision(id){
+const o = buscarPedidoComision(id);
+if(!o){
+msg("No se encontró el pedido de la comisión.");
+return;
+}
+if((o.comision_estado || "pendiente") !== "disponible"){
+msg("La comisión no está disponible para pago.");
+return;
+}
+await abrirPagoComisionDialog([o]);
+}
+
+async function abrirPagoComisionesSeleccionadas(){
+const orders = comisionesDisponiblesSeleccionadas();
+if(!orders.length){
+msg("Selecciona al menos una comisión disponible.");
+return;
+}
+await abrirPagoComisionDialog(orders);
+}
+
 function cerrarPagoComision(){
 const dlg = $("cmPayDlg");
+CM_PAY_BATCH = [];
 if(!dlg) return;
 if(typeof dlg.close === "function" && dlg.open){
 dlg.close();
@@ -1620,6 +1753,10 @@ dlg.removeAttribute("open");
 
 async function guardarPagoComision(){
 const id = $("cmPayId").value;
+const ids = (CM_PAY_BATCH && CM_PAY_BATCH.length)
+? CM_PAY_BATCH.slice()
+: (id ? [String(id)] : []);
+const esLote = ids.length > 1;
 const moneda = $("cmPayCurrency").value.trim().toUpperCase();
 const metodo = $("cmPayMethod").value.trim();
 const cuenta = $("cmPayAccount").value.trim();
@@ -1632,7 +1769,7 @@ const error = $("cmPayError");
 const submit = $("cmPaySubmit");
 
 if(error) error.textContent = "";
-if(!id){
+if(!ids.length){
 if(error) error.textContent = "No se encontró el pedido.";
 return;
 }
@@ -1687,11 +1824,7 @@ submit.disabled = true;
 submit.textContent = "Registrando...";
 }
 try{
-await api(
-"rpc/admin_marcar_comision_pagada",
-"POST",
-{
-p_pedido_id: id,
+const pago = {
 p_moneda: moneda,
 p_metodo: metodo,
 p_monto: monto,
@@ -1699,16 +1832,29 @@ p_referencia: referencia || null,
 p_nota: nota || null,
 p_tasa: tasa,
 p_cuenta: cuenta || null
-}
+};
+if(esLote){
+await api(
+"rpc/admin_marcar_comisiones_pagadas",
+"POST",
+Object.assign({ p_pedido_ids: ids }, pago)
 );
+}else{
+await api(
+"rpc/admin_marcar_comision_pagada",
+"POST",
+Object.assign({ p_pedido_id: ids[0] }, pago)
+);
+}
+CM_SELECTED.clear();
 cerrarPagoComision();
 if($("cml")){
 await comisiones();
 }else{
 await pedidos();
-await verPedido(id);
+if(!esLote) await verPedido(ids[0]);
 }
-msg("Comisión marcada como pagada.", true);
+msg(esLote ? ids.length + " comisiones marcadas como pagadas." : "Comisión marcada como pagada.", true);
 }catch(e){
 if(error) error.textContent = e.message || "No se pudo marcar la comisión como pagada.";
 msg(e.message || "No se pudo marcar la comisión como pagada.");
