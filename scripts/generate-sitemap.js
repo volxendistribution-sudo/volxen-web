@@ -57,7 +57,7 @@ async function generateDynamicUrls() {
         console.log(`✅ ${categorias.length} categorías cargadas`);
 
         // Fetch productos (usar created_at, ordenar por fecha desc)
-        const productos = await fetchFromSupabase('productos?select=id,nombre,created_at&order=created_at.desc');
+        const productos = await fetchFromSupabase('productos_publicos?select=id,nombre,created_at&order=created_at.desc');
         for (const prod of productos) {
             urls.push({
                 url: `/producto.html?id=${encodeURIComponent(prod.id)}`,

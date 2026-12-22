@@ -546,6 +546,8 @@
         var filename = "comprobante-" + safeFilename(order && (order.codigo || order.id)) + "-" + stamp() + ".pdf";
         var y = drawHeader(doc, logo, "Comprobante de pedido");
 
+        var statusLabel = clean(order && order.estado || "Pedido recibido");
+        var units = items.reduce(function (sum, item) { return sum + item.quantity; }, 0);
         setFont(doc, "bold");
         doc.setFontSize(22);
         setText(doc, COLORS.ink);
@@ -553,8 +555,14 @@
         setFont(doc, "normal");
         doc.setFontSize(8);
         setText(doc, COLORS.muted);
-        pageText(doc, dateLabel(order && order.created_at) + " · " + (order && order.estado || "Pedido recibido"), M, y + 11);
-        y += 19;
+        pageText(doc, dateLabel(order && order.created_at) + " · " + statusLabel, M, y + 11);
+        y += 18;
+
+        y = drawStats(doc, M, y, [
+            { label: "ESTADO DEL PEDIDO", value: statusLabel },
+            { label: "ARTÍCULOS", value: String(items.length) + " · " + String(units) + " uds" }
+        ]);
+        y += 7;
 
         setFill(doc, COLORS.surface);
         doc.roundedRect(M, y, 118, 11, 2, 2, "F");
@@ -630,6 +638,24 @@
             y += rowHeight;
         });
 
+        var subtotalItems = items.reduce(function (sum, item) { return sum + item.subtotal; }, 0);
+        if (y + 46 > PAGE_H - 17) {
+            doc.addPage();
+            y = drawHeader(doc, null, "Comprobante de pedido");
+        }
+        setFont(doc, "bold");
+        doc.setFontSize(8);
+        setText(doc, COLORS.ink);
+        pageText(doc, "RESUMEN DEL PEDIDO", M, y + 4);
+        y += 8;
+        setDraw(doc, COLORS.line);
+        doc.setLineWidth(0.15);
+        doc.line(M, y - 2, PAGE_W - M, y - 2);
+        y = receiptRow(doc, "Productos", String(items.length) + " artículo(s) · " + String(units) + " unidad(es)", y);
+        y = receiptRow(doc, "Subtotal", money(subtotalItems), y);
+        y = receiptRow(doc, "Entrega", "Por coordinar con el asesor", y);
+        y += 2;
+
         if (y + 26 > PAGE_H - 17) {
             doc.addPage();
             y = drawHeader(doc, null, "Comprobante de pedido");
@@ -644,7 +670,9 @@
         doc.setFontSize(15);
         setText(doc, COLORS.gold);
         pageText(doc, money(total), PAGE_W - M - 4, y + 17, { align: "right" });
-        y += 30;
+        y += 24;
+        y = paragraph(doc, "El pago y la entrega se coordinan con el asesor. Conserva este comprobante y el código del pedido para cualquier consulta.", M, y, PAGE_W - M * 2, 7, 3.8, COLORS.muted);
+        y += 8;
 
         var guaranteeToken = String(opts.guaranteeToken || "");
         var guaranteeExpiresAt = String(opts.guaranteeExpiresAt || "").trim();
@@ -1379,6 +1407,27 @@ async function buildCatalog(payload) {
         return y + Math.max(7, lines.length * 4.8 + 3);
     }
 
+    function receiptRow(doc, label, value, y) {
+        setFont(doc, "normal");
+        doc.setFontSize(7.5);
+        setText(doc, COLORS.muted);
+        pageText(doc, label, M, y);
+        setFont(doc, "bold");
+        doc.setFontSize(9);
+        setText(doc, COLORS.ink);
+        doc.text(clean(value || "—"), PAGE_W - M, y, { align: "right" });
+        return y + 6;
+    }
+
+    function rateLabel(value) {
+        var rate = Number(value);
+        if (!Number.isFinite(rate) || rate <= 0) return "—";
+        return "1 USD = " + rate.toLocaleString("en-US", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 6
+        });
+    }
+
     async function downloadCommissionReceipt(order, options) {
         var opts = options || {};
         var data = order || {};
@@ -1387,44 +1436,69 @@ async function buildCatalog(payload) {
         var logo = await loadImageData(logoUrl(), 180, 180, 0.9);
         var filename = "comision-" + safeFilename(data.codigo || data.id || "pedido") + "-" + stamp() + ".pdf";
         var y = drawHeader(doc, logo, "Comprobante de pago de comisión");
+        var paidAmount = data.comision_pago_monto != null && data.comision_pago_monto !== ""
+            ? paymentAmountLabel(data.comision_pago_monto, data.comision_pago_moneda)
+            : (clean(data.comision_pago_moneda || "") || "—");
 
         setFont(doc, "bold");
         doc.setFontSize(22);
         setText(doc, COLORS.ink);
         pageText(doc, "Comisión pagada", M, y + 4);
-        y += 10;
+        setFill(doc, COLORS.green);
+        doc.roundedRect(PAGE_W - M - 34, y - 3, 34, 9, 2.5, 2.5, "F");
+        setFont(doc, "bold");
+        doc.setFontSize(7);
+        setText(doc, COLORS.white);
+        pageText(doc, "PAGADO", PAGE_W - M - 17, y + 2.5, { align: "center" });
+        y += 14;
+
         setFill(doc, COLORS.surface);
-        doc.roundedRect(M, y, 118, 11, 2, 2, "F");
+        doc.roundedRect(M, y, 126, 11, 2, 2, "F");
         setFont(doc, "bold");
         doc.setFontSize(8);
         setText(doc, COLORS.ink);
-        pageText(doc, "Pedido " + (data.codigo || "Sin código"), M + 3, y + 7);
-        y += 20;
+        pageText(doc, "Pedido " + (data.codigo || "Sin código") + " · " + dateTimeLabel(data.comision_pagada_at), M + 3, y + 7);
+        y += 19;
 
-        var paidAmount = data.comision_pago_monto != null && data.comision_pago_monto !== ""
-            ? paymentAmountLabel(data.comision_pago_monto, data.comision_pago_moneda)
-            : (clean(data.comision_pago_moneda || "") || "—");
-        y = drawStats(doc, M, y, [
+        var stats = [
             { label: "COMISIÓN GANADA", value: money(data.comision_monto_usd) },
             { label: "PAGO REALIZADO", value: paidAmount }
-        ]);
+        ];
+        if (Number(data.comision_pago_tasa) > 0 && clean(data.comision_pago_moneda || "").toUpperCase() !== "USD") {
+            stats.push({ label: "TASA APLICADA", value: "1 USD = " + Number(data.comision_pago_tasa).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 6 }) });
+        }
+        y = drawStats(doc, M, y, stats);
         y += 9;
 
         var promoter = data.promotor_email || opts.promoterName || data.promotor_nombre || "Promotor";
+        setFont(doc, "bold");
+        doc.setFontSize(8);
+        setText(doc, COLORS.ink);
+        pageText(doc, "DATOS DEL PAGO", M, y);
+        y += 5;
+        setDraw(doc, COLORS.line);
+        doc.setLineWidth(0.15);
+        doc.line(M, y - 2, PAGE_W - M, y - 2);
         y = commissionDetailRow(doc, "PROMOTOR", promoter, y);
         y = commissionDetailRow(doc, "PEDIDO", data.codigo || "—", y);
+        y = commissionDetailRow(doc, "ESTADO DEL PEDIDO", data.estado || "—", y);
         y = commissionDetailRow(doc, "CLIENTE", data.nombre_cliente || "—", y);
         y = commissionDetailRow(doc, "FECHA DE PAGO", dateTimeLabel(data.comision_pagada_at), y);
         y = commissionDetailRow(doc, "MONEDA", data.comision_pago_moneda || "—", y);
         y = commissionDetailRow(doc, "MÉTODO DE PAGO", data.comision_pago_metodo || "—", y);
         y = commissionDetailRow(doc, "MONTO PAGADO", data.comision_pago_monto != null && data.comision_pago_monto !== "" ? paymentAmountLabel(data.comision_pago_monto, data.comision_pago_moneda) : "—", y);
+        if (Number(data.comision_pago_tasa) > 0) {
+            y = commissionDetailRow(doc, "TASA DE CAMBIO", rateLabel(data.comision_pago_tasa) + " " + clean(data.comision_pago_moneda || ""), y);
+        }
         y = commissionDetailRow(doc, "REFERENCIA", data.comision_pago_referencia || "—", y);
         y = commissionDetailRow(doc, "NOTA", data.comision_pago_nota || "—", y);
         y = commissionDetailRow(doc, "TOTAL DEL PEDIDO", money(data.total_usd), y);
         y = commissionDetailRow(doc, "REGISTRADO POR", opts.issuedBy || "Administración VOLXEN", y);
 
-        y += 6;
-        paragraph(doc, "Este comprobante confirma el pago de la comisión correspondiente al pedido indicado. Conserve este documento como constancia.", M, y, PAGE_W - M * 2, 8.5, 4.5, COLORS.muted);
+        y += 5;
+        setFill(doc, COLORS.paper);
+        doc.roundedRect(M, y, PAGE_W - M * 2, 16, 2.5, 2.5, "F");
+        paragraph(doc, "Este comprobante confirma el pago de la comisión correspondiente al pedido indicado. Conserve este documento como constancia.", M + 4, y + 7, PAGE_W - M * 2 - 8, 7.5, 4, COLORS.muted);
         drawFooter(doc, opts.issuedBy || "Administración VOLXEN", "Emitido por");
         doc.save(filename);
         return filename;

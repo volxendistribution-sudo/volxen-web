@@ -371,12 +371,12 @@
         else view.insertBefore(button, view.firstChild);
     }
 
-    function requestData(path) {
+    function requestData(path, method, body) {
         if (typeof window.api !== "function") {
             return Promise.resolve({ data: null, error: new Error("API no disponible") });
         }
         try {
-            return Promise.resolve(window.api(path)).then(function (data) {
+            return Promise.resolve(window.api(path, method, body)).then(function (data) {
                 return { data: data, error: null };
             }, function (error) {
                 return { data: null, error: error || new Error("Error de conexión") };
@@ -736,7 +736,7 @@
         var categories = adminArray("K");
         var products = adminArray("P");
         var categoriesReq = categories.length ? Promise.resolve({ data: categories, error: null }) : requestData("categorias?order=orden");
-        var productsReq = products.length ? Promise.resolve({ data: products, error: null }) : requestData("productos?order=created_at.desc");
+        var productsReq = products.length ? Promise.resolve({ data: products, error: null }) : requestData("rpc/vx_productos_gestion", "POST", {});
 
         Promise.all([ordersReq, queriesReq, categoriesReq, productsReq]).then(function (results) {
             var errors = [];

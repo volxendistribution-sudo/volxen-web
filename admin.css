@@ -3679,3 +3679,217 @@ html[data-theme="dark"] .op-badge.gold {
     background: rgba(201, 164, 103, .18);
     color: var(--gi);
 }
+
+#v .adm-config-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+    gap: 16px;
+    align-items: start;
+}
+
+#v .adm-config-card {
+    display: grid;
+    gap: 14px;
+    padding: 22px;
+    border: 1px solid color-mix(in srgb, var(--fg) 7%, transparent);
+    border-radius: 24px;
+    background: var(--s2);
+    box-shadow: 0 10px 28px color-mix(in srgb, var(--fg) 5%, transparent);
+}
+
+#v .adm-config-card h3 {
+    margin: 0;
+    color: var(--fg);
+    font: 700 18px/1.2 var(--d);
+}
+
+#v .adm-config-card > p {
+    margin: 0;
+    color: var(--mu);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+#v .adm-rate-list {
+    display: grid;
+    gap: 10px;
+}
+
+#v .adm-rate-row {
+    display: grid;
+    grid-template-columns: 74px minmax(0, 1fr) auto;
+    gap: 10px;
+    align-items: end;
+}
+
+#v .adm-rate-row label {
+    display: grid;
+    gap: 5px;
+    margin: 0;
+    color: var(--mu);
+    font: 700 11px/1.3 var(--s);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+#v .adm-rate-row input {
+    min-height: 44px;
+    margin: 0;
+    padding: 10px 12px;
+    color: var(--fg);
+    font: 500 14px/1.3 var(--s);
+    background: var(--bg);
+    border: 1px solid var(--bd);
+    border-radius: 12px;
+}
+
+#v .adm-rate-row button {
+    width: auto;
+    min-height: 44px;
+    margin: 0;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font: 600 12px/1 var(--s);
+}
+
+#v .adm-rate-meta {
+    margin: 0;
+    color: var(--mu);
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+#v .vx-second {
+    display: grid;
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+
+#v .vx-second-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+#v .vx-second-title {
+    margin: 0;
+    color: var(--fg);
+    font: 700 17px/1.2 var(--d);
+}
+
+#v .vx-second-copy,
+#v .vx-second-meta {
+    margin: 4px 0 0;
+    color: var(--mu);
+    font-size: 12.5px;
+    line-height: 1.5;
+}
+
+#v .vx-second-badge {
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    min-height: 26px;
+    padding: 4px 10px;
+    color: var(--mu);
+    font: 700 10px/1 var(--s);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    background: var(--bg);
+    border: 1px solid var(--bd);
+    border-radius: 999px;
+}
+
+#v .vx-second-badge.is-on {
+    color: var(--adm-pf-text);
+    background: color-mix(in srgb, var(--pf) 10%, var(--s2));
+    border-color: color-mix(in srgb, var(--pf) 20%, var(--bd));
+}
+
+#v .vx-second-form,
+#v .vx-second-grid {
+    display: grid;
+    gap: 10px;
+}
+
+#v .vx-second-field {
+    display: grid;
+    gap: 5px;
+    color: var(--mu);
+    font: 700 11px/1.3 var(--s);
+    letter-spacing: .05em;
+    text-transform: uppercase;
+}
+
+#v .vx-second-field input {
+    min-height: 44px;
+    margin: 0;
+    padding: 10px 12px;
+    color: var(--fg);
+    font: 500 14px/1.3 var(--s);
+    letter-spacing: 0;
+    text-transform: none;
+    background: var(--bg);
+    border: 1px solid var(--bd);
+    border-radius: 12px;
+}
+
+#v .vx-second-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+#v .vx-second-primary,
+#v .vx-second-ghost {
+    width: auto;
+    min-height: 42px;
+    margin: 0;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font: 600 12px/1 var(--s);
+}
+
+#v .vx-second-primary {
+    color: var(--s2);
+    background: var(--pf);
+    border: 1px solid var(--pf);
+}
+
+#v .vx-second-ghost {
+    color: var(--adm-ox-text);
+    background: transparent;
+    border: 1px solid color-mix(in srgb, var(--ox) 28%, var(--bd));
+}
+
+#v .vx-second-msg,
+#v .vx-second-loading {
+    margin: 0;
+    color: var(--adm-pf-text);
+    font-size: 12.5px;
+    line-height: 1.45;
+}
+
+#v .vx-second-msg.is-error {
+    color: var(--adm-ox-text);
+}
+
+@media (max-width: 980px) {
+    #v .adm-config-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 560px) {
+    #v .adm-rate-row {
+        grid-template-columns: 1fr;
+    }
+
+    #v .adm-rate-row button {
+        width: 100%;
+    }
+}

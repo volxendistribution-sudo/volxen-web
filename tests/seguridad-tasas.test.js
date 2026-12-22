@@ -1,0 +1,137 @@
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const ROOT = path.resolve(__dirname, "..");
+const read = (file) => fs.readFileSync(path.join(ROOT, file), "utf8");
+
+test("la migración crea tasas, segunda contraseña y pago con tasa", () => {
+    const sql = read("supabase/migrations/20261222130000_seguridad_tasas_recibos.sql");
+
+    assert.match(sql, /add column if not exists comision_pago_tasa numeric/i);
+    assert.match(sql, /create table if not exists public\.tasas_cambio/i);
+    assert.match(sql, /moneda text primary key check \(moneda ~ '\^\[A-Z\]\{3\}\$'\)/i);
+    assert.match(sql, /tasa numeric\(18,6\) not null check \(tasa > 0\)/i);
+    assert.match(sql, /enable row level security/i);
+    assert.match(sql, /revoke all on public\.tasas_cambio from anon, authenticated/i);
+    assert.match(sql, /grant select on public\.tasas_cambio to authenticated/i);
+    assert.match(sql, /\('USD', 1\)/);
+    assert.match(sql, /\('CUP', 400\)/);
+    assert.match(sql, /\('MLC', 1\)/);
+    assert.match(sql, /\('EUR', 0\.92\)/);
+
+    assert.match(sql, /create table if not exists public\.seguridad_usuario/i);
+    assert.match(sql, /segunda_clave_hash text not null/i);
+    assert.match(sql, /revoke all on public\.seguridad_usuario from anon, authenticated/i);
+    assert.match(sql, /create extension if not exists pgcrypto with schema extensions/i);
+    assert.match(sql, /extensions\.crypt\(p_clave, extensions\.gen_salt\('bf', 12\)\)/i);
+    assert.match(sql, /create or replace function public\.vx_segunda_clave_estado/i);
+    assert.match(sql, /create or replace function public\.vx_guardar_segunda_clave/i);
+    assert.match(sql, /create or replace function public\.vx_eliminar_segunda_clave/i);
+    assert.match(sql, /create or replace function public\.vx_verificar_segunda_clave/i);
+    assert.match(sql, /revoke all on function public\.vx_verificar_segunda_clave\(text\) from public, anon/i);
+    assert.match(sql, /grant execute on function public\.vx_verificar_segunda_clave\(text\) to authenticated/i);
+
+    assert.match(sql, /create or replace function public\.admin_guardar_tasa_cambio/i);
+    assert.match(sql, /create or replace function public\.admin_marcar_comision_pagada\([\s\S]*?p_tasa numeric default null[\s\S]*?\)/i);
+    assert.match(sql, /comision_pago_tasa = p_tasa/i);
+    assert.match(sql, /v_monto := round\(coalesce\(v_comision, 0\) \* p_tasa, 2\)/i);
+    assert.match(sql, /drop function if exists public\.admin_marcar_comision_pagada\(uuid, text, text, numeric, text, text\)/i);
+});
+
+test("la verificación de segunda contraseña persiste intentos y bloqueo", () => {
+    const sql = read("supabase/migrations/20261222130000_seguridad_tasas_recibos.sql");
+    const auth = read("auth.js");
+
+    assert.match(sql, /'ok', false,[\s\S]*?'bloqueada', true/);
+    assert.match(sql, /v_intentos := v_row\.intentos_fallidos \+ 1/);
+    assert.match(sql, /v_intentos >= 5/);
+    assert.doesNotMatch(sql, /raise exception 'Segunda contraseña incorrecta'/i);
+    assert.match(auth, /result && result\.ok !== true|result\.ok !== true/);
+    assert.match(auth, /second_password_locked/);
+    assert.match(auth, /vx_verificar_segunda_clave/);
+});
+
+test("el login guarda la sesión pendiente y pide la segunda contraseña", () => {
+    const auth = read("auth.js");
+    const login = read("login.html");
+    const page = read("js/pages/auth-page.js");
+    const module = read("js/pages/second-password.js");
+
+    assert.match(auth, /vx_segunda_pendiente/);
+    assert.match(auth, /async function signIn\(email, password, secondPassword\)/);
+    assert.match(auth, /second_password_required/);
+    assert.match(auth, /async function confirmSecond\(password\)/);
+    assert.match(auth, /clearPendingSecond/);
+    assert.match(login, /id="loginSecondField"/);
+    assert.match(login, /id="loginSecond"/);
+    assert.match(page, /confirmSecond/);
+    assert.match(page, /second_password_required|hasPendingSecond/);
+    assert.match(module, /window\.VXSECOND/);
+    assert.match(module, /vx_guardar_segunda_clave/);
+    assert.match(module, /vx_eliminar_segunda_clave/);
+    assert.doesNotThrow(() => new Function(module));
+});
+
+test("admin y paneles montan configuración de segunda contraseña y tasas", () => {
+    const admin = read("admin.html");
+    const adminJs = admin.slice(admin.lastIndexOf("<script>") + 8, admin.indexOf("</script>", admin.lastIndexOf("<script>")));
+    const adminCss = read("admin.css");
+    const cuentaCss = read("cuenta.css");
+    const gestor = read("gestor.html");
+    const pedidos = read("pedidos.html");
+
+    assert.doesNotThrow(() => new Function(adminJs));
+    assert.match(admin, /id="pw2Field"/);
+    assert.match(admin, /id="pw2"/);
+    assert.match(admin, /js\/pages\/second-password\.js/);
+    assert.match(admin, /tab\('cfg'\)/);
+    assert.match(admin, /n === "cfg"/);
+    assert.match(admin, /function cargarTasas/);
+    assert.match(admin, /function tasaActual/);
+    assert.match(admin, /function actualizarMontoComision/);
+    assert.match(admin, /function guardarTasa/);
+    assert.match(admin, /admin_guardar_tasa_cambio/);
+    assert.match(admin, /p_tasa: tasa > 0 \? tasa : null/);
+    assert.match(admin, /data-vx-second-config/);
+    assert.match(adminCss, /adm-config-grid|adm-rate-row|second-password/);
+    assert.match(cuentaCss, /vx-second/);
+    assert.match(gestor, /data-vx-second/);
+    assert.match(gestor, /js\/pages\/second-password\.js/);
+    assert.match(pedidos, /data-vx-second/);
+    assert.match(pedidos, /js\/pages\/second-password\.js/);
+});
+
+test("las columnas internas de productos quedan fuera del catálogo público", () => {
+    const sql = read("supabase/migrations/20261222140000_proteger_productos.sql");
+    const core = read("volxen-core.js");
+    const admin = read("admin.html");
+    const adminUi = read("js/pages/admin-ui.js");
+    const producto = read("js/pages/producto.js");
+    const sitemap = read("scripts/generate-sitemap.js");
+    const gestor = read("js/pages/gestor.js");
+
+    assert.match(sql, /revoke select on public\.productos from anon, authenticated/i);
+    assert.match(sql, /create view public\.productos_publicos with \(security_barrier = true\)/i);
+    assert.match(sql, /column_name not in \('precio_volxen', 'comision_fija_usd', 'margen_max_porcentaje'\)/i);
+    assert.match(sql, /revoke all on public\.productos_publicos from public, anon, authenticated/i);
+    assert.match(sql, /grant select on public\.productos_publicos to anon, authenticated/i);
+    assert.match(sql, /create or replace function public\.vx_productos_gestion/i);
+    assert.match(sql, /security definer/i);
+    assert.match(sql, /public\.vx_is_admin\(\) or public\.vx_is_gestor\(\)/i);
+    assert.match(sql, /revoke all on function public\.vx_productos_gestion\(boolean\) from public, anon/i);
+    assert.match(sql, /grant execute on function public\.vx_productos_gestion\(boolean\) to authenticated/i);
+
+    assert.match(core, /productos_publicos\?disponibilidad=eq\.disponible/);
+    assert.doesNotMatch(core, /q\("productos\?disponibilidad/);
+    assert.match(core, /async function loadGestion/);
+    assert.match(core, /\/rpc\/vx_productos_gestion/);
+    assert.match(gestor, /loadGestion/);
+    assert.match(admin, /rpc\/vx_productos_gestion/);
+    assert.match(admin, /Prefer:prefer \|\| "return=representation"/);
+    assert.match(admin, /"return=minimal"/);
+    assert.match(adminUi, /requestData\("rpc\/vx_productos_gestion", "POST", \{\}\)/);
+    assert.match(producto, /productos_publicos\?id=eq\./);
+    assert.match(sitemap, /productos_publicos\?select=id,nombre,created_at/);
+});

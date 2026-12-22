@@ -80,7 +80,7 @@ test("la cuenta no duplica el enlace independiente de Configuración", () => {
     assert.doesNotMatch(core, /text: "Configuración"/);
     assert.doesNotMatch(core, /pedidos\.html#preferences/);
     assert.match(html, /id="accountSettingsPanel"/);
-    assert.match(gestor, /Preferencias del panel/);
+    assert.match(gestor, /Configuración del panel/);
 });
 
 test("admin avisa cuando el cliente canceló el pedido", () => {

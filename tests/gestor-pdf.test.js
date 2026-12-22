@@ -264,6 +264,9 @@ test("el comprobante PDF es directo y no filtra datos privados", async () => {
     assert.match(text, /Comercial VOLXEN: Ana/);
     assert.match(text, /Total que paga el cliente/);
     assert.match(text, /\$120\.00/);
+    assert.match(text, /RESUMEN DEL PEDIDO/);
+    assert.match(text, /ESTADO DEL PEDIDO/);
+    assert.match(text, /Entrega/);
     assert.doesNotMatch(text, /Calle 1/);
     assert.doesNotMatch(text, /5555/);
     assert.doesNotMatch(text, /comisión|ganancia/i);
@@ -287,6 +290,8 @@ test("el comprobante de comisión pagada incluye moneda, método y referencia", 
         comision_pago_moneda: "CUP",
         comision_pago_metodo: "Transfermóvil",
         comision_pago_monto: 5400,
+        comision_pago_tasa: 270,
+        estado: "Entregado",
         comision_pago_referencia: "REF-42",
         comision_pago_nota: "Pago parcial",
         comision_pagada_at: "2026-12-20T14:30:00Z"
@@ -304,6 +309,11 @@ test("el comprobante de comisión pagada incluye moneda, método y referencia", 
     assert.match(text, /Comisión pagada/i);
     assert.match(text, /COMISIÓN GANADA/);
     assert.match(text, /PAGO REALIZADO/);
+    assert.match(text, /TASA APLICADA/);
+    assert.match(text, /1 USD = 270\.00/);
+    assert.match(text, /PAGADO/);
+    assert.match(text, /DATOS DEL PAGO/);
+    assert.match(text, /ESTADO DEL PEDIDO/);
     assert.match(text, /5,400\.00 CUP/);
     assert.match(text, /Transfermóvil/);
     assert.match(text, /REF-42/);

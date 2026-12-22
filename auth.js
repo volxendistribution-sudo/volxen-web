@@ -8,6 +8,7 @@
     const API_KEY = cfg.SUPABASE_KEY || "";
     const SESSION_KEY = "vx_sesion";
     const PKCE_KEY = "vx_pkce";
+    const PENDING_SECOND_KEY = "vx_segunda_pendiente";
     const clock = () => Math.floor(Date.now() / 1000);
 
     function readStorage(key) {
@@ -52,6 +53,42 @@
 
     function clearSession() {
         removeStorage(SESSION_KEY);
+    }
+
+    function readPendingSecond() {
+        let raw = null;
+        try {
+            raw = window.sessionStorage.getItem(PENDING_SECOND_KEY);
+        } catch (e) {
+            return null;
+        }
+        if (!raw) return null;
+        try {
+            const pending = JSON.parse(raw);
+            if (!pending || !pending.access_token) return null;
+            if (Date.now() - Number(pending.created || 0) > 10 * 60 * 1000) {
+                clearPendingSecond();
+                return null;
+            }
+            return pending;
+        } catch (e) {
+            clearPendingSecond();
+            return null;
+        }
+    }
+
+    function savePendingSecond(session) {
+        try {
+            window.sessionStorage.setItem(PENDING_SECOND_KEY, JSON.stringify(Object.assign({}, session, {
+                created: Date.now()
+            })));
+        } catch (e) {}
+    }
+
+    function clearPendingSecond() {
+        try {
+            window.sessionStorage.removeItem(PENDING_SECOND_KEY);
+        } catch (e) {}
     }
 
     function normalizeUser(user) {
@@ -313,12 +350,82 @@
         return session ? session.access_token : null;
     }
 
-    async function signIn(email, password) {
+    async function rpcWithToken(name, body, token) {
+        const response = await fetch(REST_URL + "/rpc/" + name, {
+            method: "POST",
+            headers: {
+                apikey: API_KEY,
+                Authorization: "Bearer " + token,
+                "Content-Type": "application/json",
+                "Accept-Profile": "public",
+                "Content-Profile": "public"
+            },
+            body: JSON.stringify(body || {})
+        });
+        const text = await response.text();
+        let data = null;
+        if (text) {
+            try {
+                data = JSON.parse(text);
+            } catch (e) {
+                data = { message: text };
+            }
+        }
+        if (!response.ok) {
+            throw new Error((data && (data.message || data.error_description || data.error)) || "No se pudo completar la solicitud.");
+        }
+        return data;
+    }
+
+    async function secondRequired(session) {
+        if (!session || !session.access_token) return false;
+        try {
+            const data = await rpcWithToken("vx_segunda_clave_estado", {}, session.access_token);
+            return Boolean(data && data.activa);
+        } catch (e) {
+            return false;
+        }
+    }
+
+    async function verifySecond(session, password) {
+        const result = await rpcWithToken("vx_verificar_segunda_clave", {
+            p_clave: String(password || "")
+        }, session.access_token);
+        if (!result || result.ok !== true) {
+            const error = new Error((result && result.message) || "Segunda contraseña incorrecta.");
+            error.code = result && result.bloqueada ? "second_password_locked" : "second_password_invalid";
+            throw error;
+        }
+    }
+
+    async function signIn(email, password, secondPassword) {
         const data = await authRequest("/token?grant_type=password", {
             method: "POST",
             body: { email: email, password: password }
         });
-        return hydrateRole(saveSession(normalizeSession(data)));
+        const session = normalizeSession(data);
+        if (await secondRequired(session)) {
+            if (!secondPassword) {
+                savePendingSecond(session);
+                const error = new Error("Esta cuenta tiene una segunda contraseña. Escríbela para entrar.");
+                error.code = "second_password_required";
+                error.status = 428;
+                throw error;
+            }
+            await verifySecond(session, secondPassword);
+        }
+        clearPendingSecond();
+        return hydrateRole(saveSession(session));
+    }
+
+    async function confirmSecond(password) {
+        const pending = readPendingSecond();
+        if (!pending) {
+            throw new Error("La verificación expiró. Vuelve a iniciar sesión.");
+        }
+        await verifySecond(pending, password);
+        clearPendingSecond();
+        return hydrateRole(saveSession(pending));
     }
 
     async function signUp(email, password, redirectTo) {
@@ -401,6 +508,7 @@
     async function signOut() {
         const session = readSession();
         clearSession();
+        clearPendingSecond();
         if (!session || !session.access_token) return;
         try {
             await authRequest("/logout", { method: "POST", token: session.access_token });
@@ -518,7 +626,14 @@
                     method: "POST",
                     body: { auth_code: code, code_verifier: pending.verifier }
                 });
-                await hydrateRole(saveSession(normalizeSession(data)));
+                const session = normalizeSession(data);
+                if (await secondRequired(session)) {
+                    savePendingSecond(session);
+                    clearSession();
+                    cleanUrl();
+                    return { type: "oauth", session: null, secondRequired: true };
+                }
+                await hydrateRole(saveSession(session));
             } finally {
                 removeStorage(PKCE_KEY);
                 cleanUrl();
@@ -537,6 +652,12 @@
             try {
                 const user = await authRequest("/user", { token: token });
                 session.user = normalizeUser(user);
+                if (await secondRequired(session)) {
+                    savePendingSecond(session);
+                    clearSession();
+                    cleanUrl();
+                    return { type: "oauth", session: null, secondRequired: true };
+                }
                 await hydrateRole(saveSession(session));
             } catch (error) {
                 clearSession();
@@ -627,6 +748,10 @@
 
     window.VXAUTH = {
         signIn: signIn,
+        confirmSecond: confirmSecond,
+        hasPendingSecond: function () {
+            return Boolean(readPendingSecond());
+        },
         signUp: signUp,
         signInWithOAuth: signInWithOAuth,
         recover: recover,

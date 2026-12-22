@@ -250,6 +250,10 @@ border-radius:16px;background:rgba(46,74,63,.09);color:var(--pf)
 <span>Contraseña</span>
 <input id="pw" type="password" placeholder="Tu contraseña" autocomplete="current-password">
 </label>
+<label class="adm-field" id="pw2Field" for="pw2" hidden>
+<span>Segunda contraseña</span>
+<input id="pw2" type="password" placeholder="Tu segunda contraseña" autocomplete="off" minlength="8" maxlength="72">
+</label>
 <button type="button" class="adm-login-submit" onclick="login()">ENTRAR</button>
 <p id="loginmsg" role="alert"></p>
 </section>
@@ -328,6 +332,11 @@ border-radius:16px;background:rgba(46,74,63,.09);color:var(--pf)
 <button type="button" onclick="tab('e')" data-adm-tab="e">
 <span class="adm-nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="m19 6-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></span>
 <span class="adm-nav-text">Eliminaciones</span>
+</button>
+
+<button type="button" onclick="tab('cfg')" data-adm-tab="cfg">
+<span class="adm-nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.12 2.12-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.03 1.56V21h-3v-.78a1.7 1.7 0 0 0-1.03-1.56 1.7 1.7 0 0 0-1.88.34l-.06.06-2.12-2.12.06-.06A1.7 1.7 0 0 0 6.6 15a1.7 1.7 0 0 0-1.56-1.03H4.26v-3h.78A1.7 1.7 0 0 0 6.6 9.94a1.7 1.7 0 0 0-.34-1.88l-.06-.06L8.32 5.88l.06.06a1.7 1.7 0 0 0 1.88.34A1.7 1.7 0 0 0 11.29 4.7V3.92h3v.78a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.88-.34l.06-.06 2.12 2.12-.06.06a1.7 1.7 0 0 0-.34 1.88 1.7 1.7 0 0 0 1.56 1.03h.78v3h-.78A1.7 1.7 0 0 0 19.4 15Z"/></svg></span>
+<span class="adm-nav-text">Configuración</span>
 </button>
 
 </div>
@@ -584,6 +593,7 @@ border-radius:16px;background:rgba(46,74,63,.09);color:var(--pf)
 <script src="js/pages/admin-webstats.js"></script>
 <script src="js/pages/xlsx-lite.js"></script>
 <script src="js/pages/catalogo-pdf.js"></script>
+<script src="js/pages/second-password.js"></script>
 
 <script>
 
@@ -605,6 +615,8 @@ let D = [];
 let U = [];
 let UL = false;
 let CM = [];
+
+let TASAS = {};
 
 let E = null;
 let IM = [];
@@ -767,6 +779,8 @@ const v = $("v");
 if(ad) ad.style.display = "none";
 if(lg) lg.style.display = "block";
 if(pw) pw.value = "";
+if($("pw2")) $("pw2").value = "";
+if($("pw2Field")) $("pw2Field").hidden = true;
 if(v) v.innerHTML = "";
 
 loginMsg(texto || "");
@@ -823,7 +837,7 @@ Math.random().toString(36).slice(2,6);
    API SUPABASE
 ========================= */
 
-async function api(p,m,b){
+async function api(p,m,b,prefer){
 
 const r = await fetch(
 B + "/rest/v1/" + p,
@@ -836,7 +850,7 @@ Authorization:"Bearer " + T,
 "Content-Type":"application/json",
 "Accept-Profile":"public",
 "Content-Profile":"public",
-Prefer:"return=representation"
+Prefer:prefer || "return=representation"
 },
 
 body:b !== undefined
@@ -995,10 +1009,22 @@ const email = $("em").value.trim();
 
 const password = $("pw").value;
 
+const secondPassword = $("pw2") ? $("pw2").value : "";
+
 
 if(!email || !password){
 
 loginMsg("Escribe el correo y la contraseña.");
+
+return;
+
+}
+
+if($("pw2Field") && !$("pw2Field").hidden && !secondPassword){
+
+loginMsg("Escribe tu segunda contraseña.");
+
+$("pw2").focus();
 
 return;
 
@@ -1016,7 +1042,7 @@ return;
 
 try{
 
-const session = await VXAUTH.signIn(email, password);
+const session = await VXAUTH.signIn(email, password, secondPassword);
 
 if(!session || !session.access_token){
 
@@ -1047,6 +1073,18 @@ await abrirPanel(session);
 }catch(e){
 
 console.error(e);
+
+if(e && e.code === "second_password_required"){
+
+if($("pw2Field")) $("pw2Field").hidden = false;
+
+loginMsg(e.message);
+
+if($("pw2")) $("pw2").focus();
+
+return;
+
+}
 
 loginMsg(
 e && e.message ?
@@ -1125,7 +1163,9 @@ K = await api(
 );
 
 P = await api(
-"productos?order=created_at.desc"
+"rpc/vx_productos_gestion",
+"POST",
+{}
 );
 
 O = await api(
@@ -1331,6 +1371,7 @@ if(Number.isFinite(monto)){
 meta.push("Monto pagado: " + monto.toFixed(2) + (o.comision_pago_moneda ? " " + o.comision_pago_moneda : ""));
 }
 }
+if(o.comision_pago_tasa != null && o.comision_pago_tasa !== "") meta.push("Tasa: 1 USD = " + Number(o.comision_pago_tasa).toFixed(2));
 if(o.comision_pago_referencia) meta.push("Referencia: " + o.comision_pago_referencia);
 if(o.comision_pago_nota) meta.push("Nota: " + o.comision_pago_nota);
 return meta;
@@ -1469,7 +1510,50 @@ return (CM || []).find(x => x && String(x.id) === String(id)) ||
 (OD && String(OD.id) === String(id) ? OD : null);
 }
 
-function abrirPagoComision(id){
+async function cargarTasas(){
+try{
+const rows = await api("tasas_cambio?order=moneda");
+TASAS = {};
+(Array.isArray(rows) ? rows : []).forEach(function(row){
+const moneda = String(row && row.moneda || "").toUpperCase();
+const tasa = Number(row && row.tasa);
+if(moneda && Number.isFinite(tasa) && tasa > 0) TASAS[moneda] = tasa;
+});
+}catch(e){
+TASAS = {};
+}
+return TASAS;
+}
+
+async function asegurarTasas(){
+if(Object.keys(TASAS).length) return TASAS;
+return cargarTasas();
+}
+
+function tasaActual(moneda){
+const value = Number(TASAS[String(moneda || "").toUpperCase()]);
+return Number.isFinite(value) && value > 0 ? value : 0;
+}
+
+function actualizarMontoComision(){
+const id = $("cmPayId") ? $("cmPayId").value : "";
+const o = buscarPedidoComision(id);
+if(!o) return;
+const moneda = String($("cmPayCurrency") ? $("cmPayCurrency").value : "").toUpperCase();
+const tasa = tasaActual(moneda);
+const comision = Number(o.comision_monto_usd);
+const info = $("cmPayInfo");
+if(info){
+info.textContent = "Pedido " + (o.codigo || "") + " · Promotor: " +
+promotorEmail(o.promotor_id) + " · Comisión: " + adminMoney(o.comision_monto_usd) + " USD" +
+(tasa > 0 && moneda !== "USD" ? " · Tasa: 1 USD = " + tasa.toFixed(2) + " " + moneda : "");
+}
+if(tasa > 0 && Number.isFinite(comision) && $("cmPayAmount")){
+$("cmPayAmount").value = (comision * tasa).toFixed(2);
+}
+}
+
+async function abrirPagoComision(id){
 const o = buscarPedidoComision(id);
 const dlg = $("cmPayDlg");
 if(!o){
@@ -1483,12 +1567,14 @@ return;
 $("cmPayId").value = String(id);
 $("cmPayInfo").textContent = "Pedido " + (o.codigo || "") + " · Promotor: " +
 promotorEmail(o.promotor_id) + " · Comisión: " + adminMoney(o.comision_monto_usd) + " USD";
-$("cmPayCurrency").value = "USD";
-$("cmPayMethod").value = "";
+$("cmPayCurrency").value = "CUP";
+$("cmPayMethod").value = "Transferencia bancaria";
 $("cmPayAmount").value = "";
 $("cmPayRef").value = "";
 $("cmPayNote").value = "";
 $("cmPayError").textContent = "";
+await asegurarTasas();
+actualizarMontoComision();
 if(dlg && typeof dlg.showModal === "function" && !dlg.open){
 dlg.showModal();
 }else if(dlg){
@@ -1513,6 +1599,7 @@ const id = $("cmPayId").value;
 const moneda = $("cmPayCurrency").value.trim().toUpperCase();
 const metodo = $("cmPayMethod").value.trim();
 const amountRaw = $("cmPayAmount").value.trim();
+const tasa = tasaActual(moneda);
 const referencia = $("cmPayRef").value.trim();
 const nota = $("cmPayNote").value.trim();
 const error = $("cmPayError");
@@ -1568,7 +1655,8 @@ p_moneda: moneda,
 p_metodo: metodo,
 p_monto: monto,
 p_referencia: referencia || null,
-p_nota: nota || null
+p_nota: nota || null,
+p_tasa: tasa > 0 ? tasa : null
 }
 );
 cerrarPagoComision();
@@ -1623,6 +1711,65 @@ msg("No se pudo generar el comprobante de comisión. Inténtalo de nuevo.");
 }
 }
 
+
+async function configuracion(){
+$("v").innerHTML =
+'<h3>Configuración</h3>'+
+'<p>Tasas de cambio para pagos de comisiones y seguridad de tu cuenta.</p>'+
+'<div class="adm-config-grid">'+
+'<section class="adm-config-card">'+
+'<h3>Tasas de cambio</h3>'+
+'<p>Se usan para calcular el monto del pago cuando cambias la moneda. Actualiza la tasa antes de registrar pagos en CUP, MLC o EUR.</p>'+
+'<div id="cfgRates" class="adm-rate-list"><p class="adm-rate-meta">Cargando tasas…</p></div>'+
+'<p id="cfgMsg" class="adm-rate-meta" role="status" aria-live="polite"></p>'+
+'</section>'+
+'<section class="adm-config-card">'+
+'<h3>Seguridad de mi cuenta</h3>'+
+'<p>La segunda contraseña se pide después de tu contraseña principal al iniciar sesión.</p>'+
+'<div data-vx-second data-vx-second-config></div>'+
+'</section>'+
+'</div>';
+await cargarTasas();
+renderTasasConfig();
+if(window.VXSECOND && typeof VXSECOND.mount === "function"){
+VXSECOND.mount($("v").querySelector("[data-vx-second-config]"));
+}
+}
+
+function renderTasasConfig(){
+const box = $("cfgRates");
+if(!box) return;
+const monedas = ["USD","CUP","MLC","EUR"];
+box.innerHTML = monedas.map(function(moneda){
+const tasa = tasaActual(moneda);
+return '<div class="adm-rate-row">'+
+'<label for="tasa-'+moneda+'">'+moneda+'</label>'+
+'<input id="tasa-'+moneda+'" type="number" min="0.000001" step="0.000001" value="'+(tasa > 0 ? tasa : "")+'" placeholder="Tasa en '+moneda+'">'+
+'<button type="button" onclick="guardarTasa(\''+moneda+'\')">Guardar</button>'+
+'</div>';
+}).join("")+
+'<p class="adm-rate-meta">USD se usa como referencia. Si una moneda no tiene tasa, el pago se registra con el monto manual.</p>';
+}
+
+async function guardarTasa(moneda){
+const input = $("tasa-"+moneda);
+const valor = input ? Number(input.value) : NaN;
+const status = $("cfgMsg");
+if(!Number.isFinite(valor) || valor <= 0){
+if(status) status.textContent = "La tasa de " + moneda + " debe ser mayor que cero.";
+return;
+}
+try{
+await api("rpc/admin_guardar_tasa_cambio","POST",{p_moneda:moneda,p_tasa:valor});
+TASAS[moneda] = valor;
+renderTasasConfig();
+if(status) status.textContent = "Tasa de " + moneda + " actualizada.";
+msg("Tasa de " + moneda + " actualizada.", true);
+}catch(e){
+if(status) status.textContent = e.message || "No se pudo guardar la tasa.";
+msg(e.message || "No se pudo guardar la tasa.");
+}
+}
 
 /* =========================
    PESTAÑAS
@@ -1778,6 +1925,11 @@ solicitudesEliminacion();
 
 }
 
+else if(n === "cfg"){
+
+configuracion();
+
+}
 
 else{
 
@@ -3636,7 +3788,9 @@ encodeURIComponent(E),
 
 "PATCH",
 
-b
+b,
+
+"return=minimal"
 
 );
 
@@ -3648,7 +3802,9 @@ slug(n);
 await api(
 "productos",
 "POST",
-b
+b,
+
+"return=minimal"
 );
 
 }
@@ -3704,7 +3860,11 @@ await api(
 "productos?id=eq."+
 encodeURIComponent(id),
 
-"DELETE"
+"DELETE",
+
+undefined,
+
+"return=minimal"
 );
 
 
@@ -4243,6 +4403,11 @@ ev.preventDefault();
 cerrarPagoComision();
 });
 }());
+
+["cmPayCurrency", "cmPayMethod"].forEach(function(id){
+const element = $(id);
+if(element) element.addEventListener("change", actualizarMontoComision);
+});
 
 initAdmin();
 

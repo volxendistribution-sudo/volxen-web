@@ -821,7 +821,7 @@ async function load() {
     try {
         const [c, p, o] = await Promise.all([
             q("categorias?order=orden", { cache: "no-store" }),
-            q("productos?disponibilidad=eq.disponible&order=created_at.desc"),
+            q("productos_publicos?disponibilidad=eq.disponible&order=created_at.desc"),
             q("ofertas?activa=eq.true")
         ]);
         Cs = Array.isArray(c) ? c : [];
@@ -851,6 +851,13 @@ async function load() {
         console.error("[VOLXEN] Load failed:", err);
         Cs = []; P = []; O = {};
     }
+}
+
+async function loadGestion() {
+    await load();
+    if (!window.VXAUTH || typeof window.VXAUTH.rest !== "function") return;
+    const rows = await window.VXAUTH.rest("/rpc/vx_productos_gestion", { method: "POST", body: {} });
+    if (Array.isArray(rows)) P = rows;
 }
 
 function wireGlobal() {
@@ -958,4 +965,4 @@ async function start(pageInit) {
     obs();
 }
 
-window.VX = { $, q, esc, wa, fm, ft, imgUrl, pr, ag, cn, price, toast, bd, sv, syncCart, obs, pcard, show, hide, go, add, setQty, cart, cartItems, cartTotal, load, renderNav, setCat, trackDet, consultarPedido, estadoLargo, operadoras, opIcon, hydrateOpIcons, hydrateAccount, avatarHtml, start, loadOperadoras, renderOperadoras, gcAdd, gcSetQty, gcSetPrice, gcRemove, gcClear, gcCount, gcItems, gcBadge: gb, setPageMeta, getOps: () => OPS, getP: () => P, getCs: () => Cs, getO: () => O, getK: () => K, getG: () => G, rec: { record: recRecord, recent: recRecent, forProduct: recForProduct }, categoryImage, PAGE };
+window.VX = { $, q, esc, wa, fm, ft, imgUrl, pr, ag, cn, price, toast, bd, sv, syncCart, obs, pcard, show, hide, go, add, setQty, cart, cartItems, cartTotal, load, loadGestion, renderNav, setCat, trackDet, consultarPedido, estadoLargo, operadoras, opIcon, hydrateOpIcons, hydrateAccount, avatarHtml, start, loadOperadoras, renderOperadoras, gcAdd, gcSetQty, gcSetPrice, gcRemove, gcClear, gcCount, gcItems, gcBadge: gb, setPageMeta, getOps: () => OPS, getP: () => P, getCs: () => Cs, getO: () => O, getK: () => K, getG: () => G, rec: { record: recRecord, recent: recRecent, forProduct: recForProduct }, categoryImage, PAGE };

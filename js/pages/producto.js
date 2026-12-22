@@ -20,7 +20,7 @@ export async function initProducto() {
     // This handles direct URL access and page refresh
     if (!p) {
         try {
-            var res = await VX.q("productos?id=eq." + encodeURIComponent(id));
+            var res = await VX.q("productos_publicos?id=eq." + encodeURIComponent(id));
             if (Array.isArray(res) && res.length > 0) {
                 p = res[0];
                 // Add to local cache for subsequent operations

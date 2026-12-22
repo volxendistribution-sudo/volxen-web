@@ -2227,7 +2227,7 @@
         state.catalogLoading = true;
         renderCatalogSkeleton();
 
-        state.catalogPromise = api.load().then(function () {
+        state.catalogPromise = (typeof api.loadGestion === "function" ? api.loadGestion() : api.load()).then(function () {
             state.catalogReady = true;
             state.catalogLoading = false;
             renderCatalogCategories();

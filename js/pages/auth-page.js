@@ -12,7 +12,10 @@ const loginForm = $("loginForm");
 const loginButton = $("loginBtn");
 const loginEmail = $("loginEmail");
 const loginPassword = $("loginPassword");
+const loginSecondField = $("loginSecondField");
+const loginSecond = $("loginSecond");
 const loginError = $("loginError");
+const loginSwitchText = $("loginSwitchText");
 
 const registerForm = $("registerForm");
 const registerButton = $("registerBtn");
@@ -35,6 +38,27 @@ const reduceMotion = function () {
 
 let mode = params.get("modo") === "registro" || params.get("registro") === "1" ? "register" : "login";
 let switching = false;
+let secondStep = false;
+
+function showSecondStep(message) {
+    secondStep = true;
+    if (loginView) loginView.hidden = false;
+    if (registerView) registerView.hidden = true;
+    if (successView) successView.hidden = true;
+    if (tabs) tabs.hidden = true;
+    if (loginSecondField) loginSecondField.hidden = false;
+    if (loginButton) loginButton.textContent = "Verificar y entrar";
+    if (loginSwitchText) loginSwitchText.hidden = true;
+    document.querySelectorAll("#loginView .auth-social, #loginView .auth-sep").forEach(function (element) {
+        element.hidden = true;
+    });
+    setError(loginError, message || "Escribe tu segunda contraseña para continuar.");
+    if (loginSecond) {
+        window.setTimeout(function () {
+            loginSecond.focus();
+        }, 80);
+    }
+}
 
 function safeDestination() {
     const raw = VXAUTH.safeNext(params.get("next"));
@@ -253,6 +277,10 @@ async function start() {
             location.replace("recuperar.html?modo=actualizar");
             return;
         }
+        if (result && result.secondRequired) {
+            showSecondStep("Escribe tu segunda contraseña para terminar de entrar.");
+            return;
+        }
         if (result && result.type === "oauth") {
             if (socialConsentRequired(result.session)) {
                 showSocialConsent(result.session);
@@ -282,6 +310,11 @@ async function start() {
             return;
         }
     } catch (e) {}
+
+    if (VXAUTH.hasPendingSecond()) {
+        showSecondStep("Escribe tu segunda contraseña para terminar de entrar.");
+        return;
+    }
 
     if (mode === "register") {
         if (loginView) loginView.hidden = true;
@@ -321,17 +354,40 @@ if (loginForm) {
             markInvalid(loginPassword, false);
         }
 
+        const secondPassword = loginSecond ? loginSecond.value : "";
+        if (secondStep && !secondPassword) {
+            if (loginSecond) {
+                loginSecond.setAttribute("aria-invalid", "true");
+                loginSecond.focus();
+            }
+            setError(loginError, "Escribe tu segunda contraseña.");
+            return;
+        }
+        if (loginSecond) loginSecond.removeAttribute("aria-invalid");
+
         if (invalid) return;
 
-        setBusy(loginButton, true, "Iniciar sesión", "Iniciando sesión…");
+        setBusy(loginButton, true, secondStep ? "Verificar y entrar" : "Iniciar sesión", secondStep ? "Verificando…" : "Iniciando sesión…");
         try {
-            await VXAUTH.signIn(email, password);
+            if (secondStep) {
+                await VXAUTH.confirmSecond(secondPassword);
+            } else {
+                await VXAUTH.signIn(email, password, secondPassword);
+            }
             location.replace(next);
         } catch (error) {
+            if (error && error.code === "second_password_required") {
+                showSecondStep(error.message);
+                setBusy(loginButton, false, "Verificar y entrar", "Verificando…");
+                return;
+            }
             markInvalid(loginEmail, true);
             markInvalid(loginPassword, true);
+            if (secondStep && loginSecond) {
+                loginSecond.setAttribute("aria-invalid", "true");
+            }
             setError(loginError, error.message);
-            setBusy(loginButton, false, "Iniciar sesión", "Iniciando sesión…");
+            setBusy(loginButton, false, secondStep ? "Verificar y entrar" : "Iniciar sesión", secondStep ? "Verificando…" : "Iniciando sesión…");
         }
     });
 }
@@ -400,7 +456,7 @@ if (registerForm) {
     });
 }
 
-[loginEmail, loginPassword, registerEmail, registerPassword, registerConfirm].forEach(function (input) {
+[loginEmail, loginPassword, loginSecond, registerEmail, registerPassword, registerConfirm].forEach(function (input) {
     if (!input) return;
     input.addEventListener("input", function () {
         markInvalid(input, false);
