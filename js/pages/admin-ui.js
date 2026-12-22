@@ -32,6 +32,7 @@
     var dashErrorText = document.getElementById("admDashErrorText");
     var dashRetry = document.getElementById("admDashRetry");
     var salesValue = document.getElementById("admKpiSales");
+    var salesCountValue = document.getElementById("admKpiSalesCount");
     var salesTrend = document.getElementById("admKpiSalesTrend");
     var ordersValue = document.getElementById("admKpiOrders");
     var ordersTrend = document.getElementById("admKpiOrdersTrend");
@@ -309,6 +310,11 @@
         return Math.abs(Number(value) || 0).toFixed(1).replace(".", ",") + " %";
     }
 
+    function formatSalesCount(value) {
+        var amount = Number(value) || 0;
+        return amount === 1 ? "1 venta" : formatNumber(amount) + " ventas";
+    }
+
     function formatShortDay(date) {
         return String(date.getDate()).padStart(2, "0") + "/" + String(date.getMonth() + 1).padStart(2, "0");
     }
@@ -382,6 +388,7 @@
 
     function setDashboardLoading() {
         if (salesValue) salesValue.textContent = "—";
+        if (salesCountValue) salesCountValue.textContent = "—";
         if (ordersValue) ordersValue.textContent = "—";
         if (queriesValue) queriesValue.textContent = "—";
         [salesTrend, ordersTrend, queriesTrend].forEach(function (el) {
@@ -436,6 +443,8 @@
 
         var salesCurrent = 0;
         var salesPrevious = 0;
+        var salesCountCurrent = 0;
+        var salesCountPrevious = 0;
         var ordersCurrent = 0;
         var ordersPrevious = 0;
         var queriesCurrent = 0;
@@ -447,15 +456,18 @@
             if (!date) return;
             var day = dayNumber(startOfDay(date));
             if (day < previousStartNum || day > todayNum) return;
-            var amount = isCanceledOrder(order) ? 0 : (Number(order.total_usd) || 0);
+            var canceled = isCanceledOrder(order);
+            var amount = canceled ? 0 : (Number(order.total_usd) || 0);
             if (day >= currentStartNum) {
                 ordersCurrent += 1;
                 salesCurrent += amount;
+                if (!canceled) salesCountCurrent += 1;
                 var index = day - currentStartNum;
                 if (buckets[index]) buckets[index].current += amount;
             } else {
                 ordersPrevious += 1;
                 salesPrevious += amount;
+                if (!canceled) salesCountPrevious += 1;
                 var previousIndex = day - previousStartNum;
                 if (buckets[previousIndex]) buckets[previousIndex].previous += amount;
             }
@@ -474,7 +486,7 @@
         return {
             days: days,
             buckets: buckets,
-            sales: { current: salesCurrent, previous: salesPrevious },
+            sales: { current: salesCurrent, previous: salesPrevious, count: { current: salesCountCurrent, previous: salesCountPrevious } },
             orders: { current: ordersCurrent, previous: ordersPrevious },
             queries: { current: queriesCurrent, previous: queriesPrevious }
         };
@@ -696,6 +708,7 @@
         dashModel = model;
 
         if (salesValue) salesValue.textContent = formatMoney(model.sales.current);
+        if (salesCountValue) salesCountValue.textContent = formatSalesCount(model.sales.count.current);
         if (ordersValue) ordersValue.textContent = formatNumber(model.orders.current);
         if (queriesValue) queriesValue.textContent = formatNumber(model.queries.current);
         updateTrend(salesTrend, model.sales.current, model.sales.previous);
@@ -1288,6 +1301,7 @@
         addMergedRow("VOLXEN · Resumen de operaciones", "title", 36);
         addMergedRow(
             "Periodo: últimos " + days + " días · Generado el " + generatedDateLabel() +
+                " · Ventas realizadas: " + formatSalesCount(model.sales.count.current) +
                 " · Variación de ventas: " + variationText(model.sales.current, model.sales.previous),
             "subtitle",
             22

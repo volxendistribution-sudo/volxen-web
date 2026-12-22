@@ -418,7 +418,7 @@ border-radius:16px;background:rgba(46,74,63,.09);color:var(--pf)
 <span class="adm-kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"/><path d="M17 6.5H9.5a3 3 0 0 0 0 6H14a3 3 0 0 1 0 6H6"/></svg></span>
 </div>
 <p class="adm-kpi-value" id="admKpiSales">—</p>
-<p class="adm-kpi-meta"><span class="adm-trend is-flat" id="admKpiSalesTrend">Cargando</span><span>vs periodo anterior</span></p>
+<p class="adm-kpi-meta"><span id="admKpiSalesCount">—</span><span>·</span><span class="adm-trend is-flat" id="admKpiSalesTrend">Cargando</span><span>vs periodo anterior</span></p>
 </article>
 <article class="adm-kpi">
 <div class="adm-kpi-top">
@@ -540,6 +540,7 @@ border-radius:16px;background:rgba(46,74,63,.09);color:var(--pf)
 <script src="js/vendor/jspdf.umd.min.js"></script>
 <script src="js/pages/garantia-qr.js"></script>
 <script src="js/pages/gestor-pdf.js"></script>
+<script src="js/pages/gestor-docs.js"></script>
 <script src="js/pages/admin-webstats.js"></script>
 <script src="js/pages/xlsx-lite.js"></script>
 <script src="js/pages/catalogo-pdf.js"></script>
@@ -1630,6 +1631,8 @@ $("v").innerHTML =
 'placeholder="Buscar por código, cliente o teléfono" '+
 'oninput="filtrarPedidos()">'+
 
+'<p id="admSalesSummary" class="cm-meta"></p>'+
+
 '<div id="dl"></div>';
 
 
@@ -1805,6 +1808,116 @@ msg(e.message || "No se pudo procesar la solicitud", false);
    MOSTRAR PEDIDOS
 ========================= */
 
+function adminManagerName(){
+const el = typeof $ === "function" ? $("admUserName") : null;
+const name = el ? String(el.textContent || "").trim() : "";
+return name && name !== "Administrador" ? name : "VOLXEN COMERCIALIZADORA";
+}
+
+function adminCategoryName(id){
+const category = (K || []).find(x => x && String(x.id) === String(id));
+return category && category.nombre ? category.nombre : "Producto";
+}
+
+function adminProductPrice(product){
+const p = product || {};
+const offer = (O || []).find(o => o && String(o.producto_id) === String(p.id) && o.activa);
+const raw = offer ? offer.precio_oferta_usd : p.precio_usd;
+const price = Number(raw);
+return Number.isFinite(price) ? price : 0;
+}
+
+async function compartirFotoProducto(id){
+const docs = window.VXGESTOR_DOCS;
+const product = (P || []).find(x => x && String(x.id) === String(id));
+if(!docs || typeof docs.productImageBlob !== "function"){
+msg("No se pudo cargar el generador de imágenes. Recarga la página e inténtalo de nuevo.");
+return;
+}
+if(!product){
+msg("No se encontró el producto.");
+return;
+}
+
+msg("Generando imagen del producto...");
+try{
+const image = (product.imagenes && product.imagenes.length) ? product.imagenes[0] : (product.imagen_principal || "");
+const result = await docs.productImageBlob({
+name: product.nombre || "",
+category: adminCategoryName(product.categoria_id),
+price: adminProductPrice(product),
+description: product.descripcion || "",
+features: Array.isArray(product.caracteristicas) ? product.caracteristicas : [],
+guarantee: product.garantia || "",
+image: image
+}, adminManagerName());
+if(result.warning){
+msg(result.warning);
+return;
+}
+const filename = "producto-" + slug(product.nombre || "producto") + ".png";
+const shareResult = await docs.shareFile(
+result.blob,
+filename,
+"Producto VOLXEN",
+"Producto " + (product.nombre || "") + " · Precio " + adminMoney(adminProductPrice(product))
+);
+if(shareResult === "unsupported"){
+docs.downloadBlob(result.blob, filename);
+msg("Imagen descargada. Puedes adjuntarla en WhatsApp.", true);
+}else if(shareResult === "error"){
+msg("No se pudo compartir la imagen. Descárgala e inténtalo de nuevo.");
+}else if(shareResult === "shared"){
+msg("Imagen del producto compartida.", true);
+}
+}catch(e){
+console.error(e);
+msg(e && e.message ? e.message : "No se pudo generar la imagen del producto. Inténtalo de nuevo.");
+}
+}
+
+async function tokenGarantiaPedido(id){
+try{
+const rows = await api("pedido_garantias?pedido_id=eq." + encodeURIComponent(id) + "&select=token,activo");
+const row = Array.isArray(rows) ? rows.find(x => x && x.activo === true && x.token) : null;
+return row ? String(row.token) : "";
+}catch(e){
+return "";
+}
+}
+
+async function descargarComprobantePDF(id){
+const pdf = window.VXGESTOR_PDF;
+const order = (D || []).find(x => x && String(x.id) === String(id)) || (OD && String(OD.id) === String(id) ? OD : null);
+if(!pdf || typeof pdf.downloadReceipt !== "function"){
+msg("No se pudo cargar el generador de PDF. Recarga la página e inténtalo de nuevo.");
+return;
+}
+if(!order){
+msg("No se encontró el pedido.");
+return;
+}
+
+msg("Generando comprobante PDF...");
+try{
+let items = [];
+try{
+const rows = await api("pedido_items?pedido_id=eq." + encodeURIComponent(id) + "&order=created_at");
+if(Array.isArray(rows)) items = rows;
+}catch(e){}
+const guaranteeToken = (order.garantia_activa || /^Entregado$/i.test(order.estado || "")) ? await tokenGarantiaPedido(id) : "";
+await pdf.downloadReceipt(
+Object.assign({}, order, { items: items }),
+pedidoGestor(order) || adminManagerName(),
+{ address: true, phone: true, guaranteeToken: guaranteeToken }
+);
+msg("Comprobante PDF descargado.", true);
+}catch(e){
+console.error(e);
+msg("No se pudo generar el comprobante PDF. Inténtalo de nuevo.");
+}
+}
+
 async function generarQRGarantia(id){
 
 const dlg = $("qrDlg");
@@ -1823,17 +1936,9 @@ dlg.showModal();
 
 try{
 
-const rows = await api(
-"pedido_garantias?pedido_id=eq." +
-encodeURIComponent(id) +
-"&select=token,activo"
-);
+const token = await tokenGarantiaPedido(id);
 
-const row = Array.isArray(rows)
-? rows.find(function(x){ return x && x.activo === true && x.token; })
-: null;
-
-if(!row){
+if(!token){
 host.innerHTML = '<p class="cm-meta">El certificado no está activo. El pedido debe estar Entregado.</p>';
 return;
 }
@@ -1843,7 +1948,7 @@ host.innerHTML = '<p class="cm-meta">No se pudo cargar el generador de QR.</p>';
 return;
 }
 
-window.VXGarantia.renderInline(host, row.token, {
+window.VXGarantia.renderInline(host, token, {
 code: (o && o.codigo) || "Pedido VOLXEN",
 managerName: (o && (o.gestor_nombre || o.nombre_cliente)) || "VOLXEN",
 showLink: true
@@ -1863,6 +1968,13 @@ function renderPedidos(a){
 const el = $("dl");
 
 if(!el)return;
+
+const summary = $("admSalesSummary");
+if(summary){
+const sales = (a || []).filter(o => o && !/^Cancelado$/i.test(o.estado || ""));
+const total = sales.reduce((sum, o) => sum + (Number(o.total_usd) || 0), 0);
+summary.textContent = (sales.length === 1 ? "1 venta" : sales.length + " ventas") + " · " + adminMoney(total);
+}
 
 
 if(!a || !a.length){
@@ -1931,12 +2043,16 @@ Number(o.total_usd || 0).toFixed(2)+
  : '')+
 
 (o.garantia_activa || /^Entregado$/i.test(o.estado || "")
- ? '<br><button onclick="generarQRGarantia(\''+
+? '<br><button onclick="generarQRGarantia(\''+
  o.id+
  '\')">'+
  'GENERAR QR DE GARANTÍA'+
  '</button>'
  : '')+
+
+(!/^Cancelado$/i.test(o.estado || "")
+? '<br><button type="button" data-pdf-order="'+esc(o.id)+'">COMPROBANTE PDF</button>'
+: '')+
 
 
 '<br>'+
@@ -2392,6 +2508,10 @@ esc(o.notas || "—")+
 
  '</div>'+
 
+ (!/^Cancelado$/i.test(o.estado || "")
+ ? '<div class="r"><strong>COMPROBANTE DE VENTA</strong><br><button type="button" data-pdf-order="'+esc(o.id)+'">DESCARGAR COMPROBANTE PDF</button></div>'
+ : '')+
+
  '<div class="r">'+
 
  '<strong>PRODUCTOS</strong>'+
@@ -2738,13 +2858,30 @@ const b = e.target && e.target.closest
 ? e.target.closest("[data-pedido-wa]")
 : null;
 
-if(!b) return;
-
+if(b){
 const o = (D || []).find(x =>
 x.id === b.getAttribute("data-pedido-wa")
 );
-
 if(o) waPedido(o.telefono, o.codigo);
+return;
+}
+
+const share = e.target && e.target.closest
+? e.target.closest("[data-share-product]")
+: null;
+
+if(share){
+compartirFotoProducto(share.getAttribute("data-share-product"));
+return;
+}
+
+const receipt = e.target && e.target.closest
+? e.target.closest("[data-pdf-order]")
+: null;
+
+if(receipt){
+descargarComprobantePDF(receipt.getAttribute("data-pdf-order"));
+}
 
 });
 
@@ -3023,6 +3160,10 @@ x.precio_usd+
 (x.modo_precio === "sin_comision" || (x.modo_precio === "comision_fija" && x.comision_fija_usd == null) ? "sin comisión fija" : "comisión $" + x.comision_fija_usd)+
 
 '<br>'+
+
+'<button type="button" data-share-product="'+esc(x.id)+'">'+
+'Compartir foto'+
+'</button>'+
 
 '<button onclick="editP(\''+
 x.id+
