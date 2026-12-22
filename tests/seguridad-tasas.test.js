@@ -203,6 +203,10 @@ test("las columnas internas de productos quedan fuera del catálogo público", (
     assert.match(sql, /revoke all on function public\.vx_productos_gestion\(boolean\) from public, anon/i);
     assert.match(sql, /grant execute on function public\.vx_productos_gestion\(boolean\) to authenticated/i);
 
+    const promotorSql = read("supabase/migrations/20261222170000_vx_productos_gestion_promotor.sql");
+    assert.match(promotorSql, /public\.vx_is_admin\(\) or public\.vx_is_gestor\(\) or public\.vx_is_promotor\(\)/i);
+    assert.match(promotorSql, /grant execute on function public\.vx_productos_gestion\(boolean\) to authenticated/i);
+
     assert.match(core, /productos_publicos\?disponibilidad=eq\.disponible/);
     assert.doesNotMatch(core, /q\("productos\?disponibilidad/);
     assert.match(core, /async function loadGestion/);
