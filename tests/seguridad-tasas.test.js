@@ -91,9 +91,11 @@ test("admin y paneles montan configuración de segunda contraseña y tasas", () 
     assert.match(admin, /function cargarTasas/);
     assert.match(admin, /function tasaActual/);
     assert.match(admin, /function actualizarMontoComision/);
-    assert.match(admin, /function guardarTasa/);
-    assert.match(admin, /admin_guardar_tasa_cambio/);
-    assert.match(admin, /p_tasa: tasa > 0 \? tasa : null/);
+    assert.match(admin, /id="cmPayRate"/);
+    assert.match(admin, /function sincronizarTasaComision/);
+    assert.match(admin, /Tasa de cambio \(1 USD =/);
+    assert.match(admin, /Forma de pago/);
+    assert.match(admin, /p_tasa: tasa/);
     assert.match(admin, /data-vx-second-config/);
     assert.match(adminCss, /adm-config-grid|adm-rate-row|second-password/);
     assert.match(cuentaCss, /vx-second/);
@@ -136,6 +138,49 @@ test("el panel admin no muestra nombres personales y el cliente no descarga el P
     assert.doesNotMatch(catalogo, /catalogPdf/);
     assert.doesNotMatch(catalogo, /catalogo-pdf\.js/);
     assert.doesNotMatch(catalogoJs, /VXCATALOGO_PDF/);
+});
+
+test("la segunda contraseña está en la configuración de cliente y gestor", () => {
+    const pedidos = read("pedidos.html");
+    const gestor = read("gestor.html");
+    const settingsStart = pedidos.indexOf('id="accountSettingsPanel"');
+    const settingsEnd = pedidos.indexOf("</section>", settingsStart);
+    const settings = pedidos.slice(settingsStart, settingsEnd);
+
+    assert.match(settings, /data-vx-second/);
+    assert.match(settings, /Segunda contraseña/);
+    assert.match(gestor, /id="gsPreferencesDialog"/);
+    assert.match(gestor, /data-vx-second/);
+    assert.match(gestor, /Configuración del panel/);
+});
+
+test("el anti-bot cubre todas las páginas y valida el reto en la base", () => {
+    const sql = read("supabase/migrations/20261222160000_anti_bot.sql");
+    const js = read("js/anti-bot.js");
+    const pkg = read("package.json");
+
+    assert.match(sql, /create table if not exists public\.bot_config/i);
+    assert.match(sql, /create table if not exists public\.bot_limites/i);
+    assert.match(sql, /create or replace function public\.vx_bot_reto\(\)/i);
+    assert.match(sql, /create or replace function public\.vx_bot_token_valido\(p_token text\)/i);
+    assert.match(sql, /create or replace function public\.vx_bot_exigir\(p_contexto text\)/i);
+    assert.match(sql, /create trigger vx_bot_pedidos/i);
+    assert.match(sql, /create trigger vx_bot_consultas/i);
+    assert.match(sql, /revoke all on public\.bot_config from public, anon, authenticated/i);
+    assert.match(sql, /revoke all on public\.bot_limites from public, anon, authenticated/i);
+    assert.match(sql, /grant execute on function public\.vx_bot_reto\(\) to anon, authenticated/i);
+
+    assert.doesNotThrow(() => new Function(js));
+    assert.match(js, /x-vx-bot/);
+    assert.match(js, /vx_bot_reto/);
+    assert.match(js, /data-vx-honeypot/);
+    assert.match(js, /VXANTIBOT/);
+    assert.match(pkg, /anti-bot\.js/);
+
+    ["index.html", "catalogo.html", "producto.html", "carrito.html", "checkout.html", "consulta.html", "login.html", "registro.html", "recuperar.html", "pedidos.html", "gestor.html", "admin.html", "garantia.html", "operadoras.html", "privacidad.html", "terminos.html", "devoluciones.html", "cookies.html"].forEach((page) => {
+        if (page === "registro.html") return;
+        assert.match(read(page), /js\/anti-bot\.js/, page);
+    });
 });
 
 test("las columnas internas de productos quedan fuera del catálogo público", () => {

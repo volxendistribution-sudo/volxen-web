@@ -6431,6 +6431,14 @@ body.gs-notif-open {
     padding-right: 2.75rem;
 }
 
+.gs-prefs-dialog [data-vx-second] {
+    padding: 0 1.25rem 1.25rem;
+}
+
+.gs-prefs-dialog .vx-second {
+    margin-top: 0;
+}
+
 @media (max-width: 640px) {
     .gs-prefs-dialog {
         width: 100%;

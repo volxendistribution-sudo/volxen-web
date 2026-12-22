@@ -144,7 +144,7 @@
                             <button id="passwordSave" class="auth-primary" type="submit">Cambiar contraseña</button>
                         </div>
                     </form>
-                    <div data-vx-second></div>
+                    <p class="account-section-intro">La segunda contraseña se configura en la pestaña Configuración.</p>
                 </section>
 
                 <section id="accountPreferencesPanel" class="account-section" role="tabpanel" aria-labelledby="accountTabPreferences" data-account-panel="preferences" hidden>
@@ -153,7 +153,13 @@
 
                 <section id="accountSettingsPanel" class="account-section" role="tabpanel" aria-labelledby="accountTabSettings" data-account-panel="settings" hidden>
                     <h3 class="account-section-title" id="accountSettingsTitle">Configuración</h3>
-                    <p class="account-section-intro">Privacidad, documentos legales y restablecimiento de tus preferencias.</p>
+                    <p class="account-section-intro">Seguridad de la cuenta, privacidad, documentos legales y restablecimiento de tus preferencias.</p>
+
+                    <div class="account-settings-block" aria-labelledby="secondPasswordSettingsTitle">
+                        <h4 id="secondPasswordSettingsTitle">Segunda contraseña</h4>
+                        <p>Activa una segunda contraseña para proteger el acceso a tu cuenta. Se pedirá después de tu contraseña principal al iniciar sesión.</p>
+                        <div data-vx-second></div>
+                    </div>
 
                     <div class="account-settings-block account-privacy" aria-labelledby="privacyDataTitle">
                         <h4 id="privacyDataTitle">Privacidad y tus datos</h4>
@@ -218,6 +224,7 @@
     </dialog>
 
     <script src="config.js"></script>
+    <script src="js/anti-bot.js"></script>
     <script src="auth.js"></script>
     <script src="volxen-core.js"></script>
     <script src="js/pages/gestor-tienda.js"></script>
