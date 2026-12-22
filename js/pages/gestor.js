@@ -128,6 +128,42 @@
         return Number.isFinite(amount) && amount > 0 ? money(amount) : "—";
     }
 
+    function commissionPaymentAmount(order) {
+        const raw = order && order.comision_pago_monto;
+        if (raw === null || raw === undefined || raw === "") return "";
+        const amount = Number(raw);
+        const text = Number.isFinite(amount)
+            ? amount.toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+            : String(raw);
+        const currency = String(order.comision_pago_moneda || "").trim();
+        return currency ? text + " " + currency : text;
+    }
+
+    function commissionPaymentParts(order) {
+        if (!order || (order.comision_estado || "pendiente") !== "pagada") return [];
+        const parts = [];
+        const amount = commissionPaymentAmount(order);
+        if (order.comision_pago_metodo) parts.push("Método: " + order.comision_pago_metodo);
+        if (amount) parts.push("Pagado: " + amount);
+        if (Number(order.comision_pago_tasa) > 0) {
+            const currency = String(order.comision_pago_moneda || "").trim();
+            parts.push("Tasa: 1 USD = " + Number(order.comision_pago_tasa).toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 6 }) + (currency ? " " + currency : ""));
+        }
+        if (order.comision_pago_referencia) parts.push("Ref.: " + order.comision_pago_referencia);
+        if (order.comision_pago_nota) parts.push("Nota: " + order.comision_pago_nota);
+        return parts;
+    }
+
+    function commissionPaymentHtml(order) {
+        if (!order || (order.comision_estado || "pendiente") !== "pagada") return "";
+        const parts = commissionPaymentParts(order);
+        const summary = parts.length ? '<p class="gs-commission-payment">' + escapeHtml(parts.join(" · ")) + "</p>" : "";
+        return summary +
+            '<button class="gs-order-qr-link" type="button" data-commission-receipt="' + escapeHtml(order.id) + '">' +
+                '<i class="fa-solid fa-file-pdf" aria-hidden="true"></i> Descargar comprobante de pago' +
+            "</button>";
+    }
+
     function productMode(product) {
         return product && product.modo_precio === "sin_comision" ? "sin_comision" : "comision_fija";
     }
@@ -1540,7 +1576,8 @@
 
             return '<article class="gs-history-row">' +
                 "<div><h3>" + escapeHtml(order.codigo || "Pedido") + " · " + escapeHtml(order.nombre_cliente || "Cliente") + "</h3>" +
-                    "<p>" + escapeHtml(dateLabel(commissionDate(order))) + " · " + escapeHtml(commissionReason(order)) + "</p></div>" +
+                    "<p>" + escapeHtml(dateLabel(commissionDate(order))) + " · " + escapeHtml(commissionReason(order)) + "</p>" +
+                    commissionPaymentHtml(order) + "</div>" +
                 '<span class="gs-badge ' + badge + '">' + escapeHtml(label) + "</span>" +
                 '<strong class="gs-history-amount">' + escapeHtml(commissionMoney(order.comision_monto_usd)) + "</strong>" +
             "</article>";
@@ -2083,6 +2120,7 @@
                             '<p class="gs-commission-line"><strong class="gs-commission-amount">' + escapeHtml(commissionMoney(order.comision_monto_usd)) + "</strong>" +
                             '<span class="gs-badge ' + commissionClass + '">' + escapeHtml(commissionLabel) + "</span></p>" +
                             "<small>Calculada por el servidor · " + escapeHtml(commissionMeta) + "</small>" +
+                            commissionPaymentHtml(order) +
                         "</div>" +
                         '<div class="gs-order-actions">' +
                             '<button class="gs-button gs-button-primary" type="button" data-share-order="' + escapeHtml(order.id) + '"><i class="fa-solid fa-share-nodes" aria-hidden="true"></i> Compartir comprobante</button>' +
@@ -3240,6 +3278,33 @@
         state.operatorToken += 1;
     }
 
+    async function downloadCommissionReceipt(order) {
+        const pdf = pdfApi();
+        if (!pdf || typeof pdf.downloadCommissionReceipt !== "function") {
+            setNotice("No se pudo cargar el generador de PDF. Recarga la página e inténtalo de nuevo.", true);
+            return;
+        }
+        if (!order || (order.comision_estado || "pendiente") !== "pagada") {
+            setNotice("Solo se puede descargar el comprobante de una comisión pagada.", true);
+            return;
+        }
+        const managerName = sessionManagerName();
+        if (!managerName) {
+            setNotice("Tu cuenta no tiene nombre de comercial. Agrégalo en Mi cuenta antes de exportar.", true);
+            return;
+        }
+        setNotice("");
+        try {
+            await pdf.downloadCommissionReceipt(order, {
+                promoterName: managerName,
+                issuedBy: "Administración VOLXEN"
+            });
+            setNotice("Comprobante de pago descargado.");
+        } catch (error) {
+            setNotice("No se pudo generar el comprobante de pago. " + (error && error.message ? error.message : "Inténtalo de nuevo."), true);
+        }
+    }
+
     function setReportBusy(value) {
         if (!refs.gsDownloadReport) return;
         refs.gsDownloadReport.disabled = Boolean(value);
@@ -4022,6 +4087,13 @@
                     return;
                 }
 
+                const commissionReceipt = event.target.closest("[data-commission-receipt]");
+                if (commissionReceipt) {
+                    const order = findOrderById(commissionReceipt.getAttribute("data-commission-receipt"));
+                    if (order) downloadCommissionReceipt(order);
+                    return;
+                }
+
                 const operator = event.target.closest("[data-operator-order]");
                 if (operator) {
                     const order = findOrderById(operator.getAttribute("data-operator-order"));
@@ -4056,6 +4128,15 @@
                 body.hidden = !nextExpanded;
                 if (row) row.classList.toggle("is-expanded", nextExpanded);
                 if (nextExpanded) loadOrderDetail(row, body);
+            });
+        }
+
+        if (refs.gsCommissionHistory) {
+            refs.gsCommissionHistory.addEventListener("click", function (event) {
+                const button = event.target.closest("[data-commission-receipt]");
+                if (!button) return;
+                const order = findOrderById(button.getAttribute("data-commission-receipt"));
+                if (order) downloadCommissionReceipt(order);
             });
         }
 

@@ -133,15 +133,6 @@ export async function initCatalogo() {
         VX.setCat(""); url(); mk();
     });
 
-    var pdfBtn = VX.$("catalogPdf");
-    if (pdfBtn) pdfBtn.addEventListener("click", function () {
-        if (!window.VXCATALOGO_PDF || typeof window.VXCATALOGO_PDF.downloadPublic !== "function") {
-            VX.toast("No se pudo cargar el generador de PDF. Recarga la página e inténtalo de nuevo.", "error");
-            return;
-        }
-        window.VXCATALOGO_PDF.downloadPublic(pdfBtn);
-    });
-
     renderOfertas();
     renderCategorias();
     mk();

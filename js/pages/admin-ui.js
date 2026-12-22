@@ -80,17 +80,13 @@
 
     function renderUser(user) {
         if (!user) return;
-        var meta = user.metadata || user.user_metadata || {};
         var email = user.email || "";
-        var name = [user.nombre, user.apellidos].filter(Boolean).join(" ").trim();
-        if (!name) name = [meta.nombre, meta.apellidos].filter(Boolean).join(" ").trim();
-        if (!name && email) name = email.split("@")[0];
-        name = name || "Administrador";
+        var name = "VOLXEN COMERCIALIZADORA";
 
         if (userName) userName.textContent = name;
-        if (greeting) greeting.textContent = "Hola, " + (name.split(/\s+/)[0] || "administrador");
+        if (greeting) greeting.textContent = "Hola, VOLXEN";
         if (userEmail) userEmail.textContent = email || "Sesión activa";
-        if (userInitial) userInitial.textContent = name.charAt(0).toUpperCase();
+        if (userInitial) userInitial.textContent = "V";
         if (avatar) avatar.setAttribute("aria-label", "Sesión de " + name);
     }
 

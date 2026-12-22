@@ -2181,6 +2181,18 @@ body[data-gs-view="gsDashboard"] .gs-header {
     font-size: 9px;
 }
 
+.gs-commission-payment {
+    margin-top: 3px;
+    color: var(--gs-muted);
+    font-size: 9px;
+    line-height: 1.45;
+}
+
+.gs-history-row .gs-order-qr-link,
+.gs-cell-commission .gs-order-qr-link {
+    margin-top: 5px;
+}
+
 .gs-history-amount {
     font-family: var(--gs-display);
     font-size: 12px;

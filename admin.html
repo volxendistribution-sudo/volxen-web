@@ -360,7 +360,7 @@ border-radius:16px;background:rgba(46,74,63,.09);color:var(--pf)
 </button>
 <div class="adm-greeting">
 <p class="adm-date" id="admDate">Panel administrativo</p>
-<h1 id="admGreeting">Hola, administrador</h1>
+<h1 id="admGreeting">Hola, VOLXEN</h1>
 </div>
 </div>
 <div class="adm-topbar-actions">
@@ -378,7 +378,7 @@ border-radius:16px;background:rgba(46,74,63,.09);color:var(--pf)
 </button>
 <button type="button" class="adm-avatar" id="admAvatar" aria-label="Sesión de administrador" aria-haspopup="true" aria-expanded="false">
 <span class="adm-avatar-circle" id="admAvatarInitial" aria-hidden="true">A</span>
-<span class="adm-avatar-meta"><strong id="admUserName">Administrador</strong><small id="admUserEmail">Sesión activa</small></span>
+<span class="adm-avatar-meta"><strong id="admUserName">VOLXEN COMERCIALIZADORA</strong><small id="admUserEmail">Sesión activa</small></span>
 <svg class="adm-avatar-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
 </button>
 <div class="adm-account-menu" id="admAccountMenu" hidden>
@@ -2154,9 +2154,7 @@ msg(e.message || "No se pudo procesar la solicitud", false);
 ========================= */
 
 function adminManagerName(){
-const el = typeof $ === "function" ? $("admUserName") : null;
-const name = el ? String(el.textContent || "").trim() : "";
-return name && name !== "Administrador" ? name : "VOLXEN COMERCIALIZADORA";
+return "VOLXEN COMERCIALIZADORA";
 }
 
 function adminCategoryName(id){
@@ -2321,7 +2319,7 @@ return;
 
 window.VXGarantia.renderInline(host, token, {
 code: (o && o.codigo) || "Pedido VOLXEN",
-managerName: (o && (o.gestor_nombre || o.nombre_cliente)) || "VOLXEN",
+managerName: "VOLXEN COMERCIALIZADORA",
 expiresAt: garantiaVencimientoLabel(o, guarantee),
 showLink: true
 });

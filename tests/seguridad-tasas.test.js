@@ -103,6 +103,41 @@ test("admin y paneles montan configuración de segunda contraseña y tasas", () 
     assert.match(pedidos, /js\/pages\/second-password\.js/);
 });
 
+test("el gestor recibe los datos de pago y puede descargar el comprobante", () => {
+    const sql = read("supabase/migrations/20261222150000_promotor_pedidos_pago.sql");
+    const gestor = read("js/pages/gestor.js");
+    const gestorHtml = read("gestor.html");
+
+    ["comision_pago_moneda", "comision_pago_metodo", "comision_pago_monto", "comision_pago_tasa", "comision_pago_referencia", "comision_pago_nota"].forEach((field) => {
+        assert.match(sql, new RegExp("'" + field + "', p\\." + field));
+    });
+    assert.match(sql, /create or replace function public\.promotor_pedidos/i);
+    assert.match(sql, /security definer/i);
+    assert.match(sql, /revoke all on function public\.promotor_pedidos\(integer, integer\) from public, anon/i);
+    assert.match(sql, /grant execute on function public\.promotor_pedidos\(integer, integer\) to authenticated/i);
+    assert.match(gestor, /data-commission-receipt/);
+    assert.match(gestor, /downloadCommissionReceipt/);
+    assert.match(gestor, /commissionPaymentHtml/);
+    assert.match(gestorHtml, /js\/pages\/gestor-pdf\.js/);
+});
+
+test("el panel admin no muestra nombres personales y el cliente no descarga el PDF", () => {
+    const admin = read("admin.html");
+    const adminUi = read("js/pages/admin-ui.js");
+    const catalogo = read("catalogo.html");
+    const catalogoJs = read("js/pages/catalogo.js");
+
+    assert.match(admin, /id="admUserName">VOLXEN COMERCIALIZADORA</);
+    assert.match(admin, /id="admGreeting">Hola, VOLXEN</);
+    assert.match(admin, /function adminManagerName\(\)\{\s*return "VOLXEN COMERCIALIZADORA";/);
+    assert.match(admin, /managerName: "VOLXEN COMERCIALIZADORA"/);
+    assert.doesNotMatch(adminUi, /name = email\.split/);
+    assert.doesNotMatch(adminUi, /"Hola, " \+ \(name/);
+    assert.doesNotMatch(catalogo, /catalogPdf/);
+    assert.doesNotMatch(catalogo, /catalogo-pdf\.js/);
+    assert.doesNotMatch(catalogoJs, /VXCATALOGO_PDF/);
+});
+
 test("las columnas internas de productos quedan fuera del catálogo público", () => {
     const sql = read("supabase/migrations/20261222140000_proteger_productos.sql");
     const core = read("volxen-core.js");

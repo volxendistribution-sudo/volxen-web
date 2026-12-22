@@ -121,18 +121,17 @@ function unzipStored(buffer) {
     return files;
 }
 
-test("el catálogo público y el admin ofrecen descargar el PDF de VOLXEN", () => {
+test("el catálogo público no ofrece descarga de PDF y el admin sí", () => {
     const catalog = read("catalogo.html");
     const catalogJs = read("js/pages/catalogo.js");
     const admin = read("admin.html");
     const adminUi = read("js/pages/admin-ui.js");
 
-    assert.match(catalog, /id="catalogPdf"/);
-    assert.match(catalog, /Descargar catálogo PDF/);
-    assert.match(catalog, /js\/pages\/catalogo-pdf\.js/);
-    assert.ok(catalog.indexOf("catalogo-pdf.js") < catalog.indexOf("dist/main.min.js"));
-    assert.match(catalogJs, /VXCATALOGO_PDF/);
-    assert.match(catalogJs, /downloadPublic/);
+    assert.doesNotMatch(catalog, /id="catalogPdf"/);
+    assert.doesNotMatch(catalog, /Descargar catálogo PDF/);
+    assert.doesNotMatch(catalog, /js\/pages\/catalogo-pdf\.js/);
+    assert.doesNotMatch(catalogJs, /VXCATALOGO_PDF/);
+    assert.doesNotMatch(catalogJs, /downloadPublic/);
 
     assert.match(admin, /js\/vendor\/jspdf\.umd\.min\.js/);
     assert.match(admin, /js\/pages\/gestor-pdf\.js/);
