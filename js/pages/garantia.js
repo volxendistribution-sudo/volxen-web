@@ -37,6 +37,11 @@
         return date.toLocaleDateString("es", { day: "numeric", month: "long", year: "numeric" });
     }
 
+    function warrantyExpiry(warranty, start) {
+        if (!window.VXGarantia || typeof window.VXGarantia.expiryLabel !== "function") return "";
+        return window.VXGarantia.expiryLabel(warranty, start);
+    }
+
     function renderGuarantee(data) {
         var code = document.getElementById("gTitle");
         var status = document.getElementById("gStatus");
@@ -44,15 +49,21 @@
         var delivered = document.getElementById("gDelivered");
         var total = document.getElementById("gTotal");
         var warranty = document.getElementById("gWarranty");
+        var expires = document.getElementById("gExpires");
         var items = document.getElementById("gItems");
         var products = Array.isArray(data.productos) ? data.productos : [];
         var documented = String(data.garantia || "").trim();
+        var warrantyStart = data.fecha_entrega || data.fecha_pedido;
+        var serverExpiry = formatDate(data.vence_at);
+        if (serverExpiry === "—") serverExpiry = "";
+        var documentedExpiry = serverExpiry || warrantyExpiry(documented, warrantyStart);
         if (!documented) {
             documented = products.map(function (product) {
                 return String(product.garantia || "").trim();
             }).filter(function (value, index, all) {
                 return value && all.indexOf(value) === index;
             }).join(", ");
+            documentedExpiry = documentedExpiry || warrantyExpiry(documented, warrantyStart);
         }
 
         if (code) code.textContent = data.codigo || "Pedido VOLXEN";
@@ -60,6 +71,7 @@
         if (date) date.textContent = formatDate(data.fecha_pedido);
         if (delivered) delivered.textContent = formatDate(data.fecha_entrega);
         if (total) total.textContent = formatMoney(data.total_usd);
+        if (expires) expires.textContent = documentedExpiry || "—";
 
         if (items) {
             items.replaceChildren();
@@ -70,6 +82,7 @@
                 var name = document.createElement("span");
                 var quantity = document.createElement("span");
                 var itemWarranty = String(product.garantia || "").trim();
+                var itemExpiry = itemWarranty ? warrantyExpiry(itemWarranty, warrantyStart) : "";
 
                 left.className = "g-product-name";
                 name.textContent = product.producto_nombre || "Producto";
@@ -80,7 +93,8 @@
                 right.appendChild(quantity);
                 if (itemWarranty) {
                     var guaranteeLine = document.createElement("span");
-                    guaranteeLine.textContent = "Garantía: " + itemWarranty;
+                    guaranteeLine.textContent = "Garantía: " + itemWarranty +
+                        (itemExpiry ? " · Vence: " + itemExpiry : "");
                     right.appendChild(guaranteeLine);
                 }
 

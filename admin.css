@@ -2433,7 +2433,8 @@ html[data-theme="dark"] .adm-body button {
 /* ---------- Fase 4: diálogos, QR y estados ---------- */
 
 #dlg,
-#qrDlg {
+#qrDlg,
+#cmPayDlg {
     max-height: calc(100dvh - 32px);
     overflow: auto;
     overscroll-behavior: contain;
@@ -2447,7 +2448,8 @@ html[data-theme="dark"] .adm-body button {
 }
 
 #dlg::backdrop,
-#qrDlg::backdrop {
+#qrDlg::backdrop,
+#cmPayDlg::backdrop {
     background: rgba(18, 16, 12, .58);
     backdrop-filter: blur(3px);
 }
@@ -2584,6 +2586,157 @@ html[data-theme="dark"] .adm-body button {
     border-color: color-mix(in srgb, var(--ox) 28%, var(--bd));
     background: color-mix(in srgb, var(--ox) 8%, var(--bg));
     color: var(--adm-ox-text);
+}
+
+#cmPayDlg {
+    width: min(520px, calc(100vw - 24px));
+    margin: auto;
+    padding: 24px;
+}
+
+#cmPayDlg .cm-pay-head {
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 14px;
+}
+
+#cmPayDlg .cm-pay-eyebrow {
+    margin: 0 0 3px;
+    color: var(--gi);
+    font: 700 12px/1.3 var(--s);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+
+#cmPayDlg .cm-pay-head h3 {
+    margin: 0;
+    color: var(--fg);
+    font: 700 22px/1.15 var(--d);
+    letter-spacing: -.02em;
+}
+
+#cmPayDlg .cm-pay-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--bd);
+    border-radius: 50%;
+    background: var(--bg);
+    color: var(--fg);
+    font: 400 24px/1 var(--s);
+    transition: background .2s ease, border-color .2s ease, color .2s ease;
+}
+
+#cmPayDlg .cm-pay-close:hover {
+    border-color: color-mix(in srgb, var(--ox) 28%, var(--bd));
+    background: color-mix(in srgb, var(--ox) 8%, var(--bg));
+    color: var(--adm-ox-text);
+}
+
+#cmPayDlg .cm-pay-info {
+    margin: 0 0 16px;
+    padding: 12px 14px;
+    border: 1px solid var(--bd);
+    border-radius: 14px;
+    background: var(--bg);
+    color: var(--mu);
+    font: 500 13px/1.5 var(--s);
+}
+
+#cmPayForm {
+    display: grid;
+    gap: 12px;
+}
+
+#cmPayForm .cm-pay-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.35fr;
+    gap: 10px;
+}
+
+#cmPayForm label {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    color: var(--mu);
+    font: 700 11px/1.3 var(--s);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+#cmPayForm input,
+#cmPayForm textarea {
+    width: 100%;
+    min-height: 46px;
+    margin: 0;
+    padding: 11px 13px;
+    color: var(--fg);
+    font: 500 14px/1.4 var(--s);
+    letter-spacing: 0;
+    text-transform: none;
+    background: var(--bg);
+    border: 1px solid color-mix(in srgb, var(--fg) 11%, transparent);
+    border-radius: 14px;
+}
+
+#cmPayForm textarea {
+    min-height: 78px;
+    resize: vertical;
+}
+
+#cmPayForm .cm-pay-error {
+    min-height: 18px;
+    margin: 0;
+    color: var(--adm-ox-text);
+    font: 600 12px/1.4 var(--s);
+}
+
+#cmPayForm .cm-pay-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 4px;
+}
+
+#cmPayForm .cm-pay-actions button {
+    width: 100%;
+    min-height: 46px;
+    margin: 0;
+    padding: 12px 16px;
+    border-radius: 999px;
+    font: 600 13px/1 var(--s);
+}
+
+#cmPayForm .cm-pay-actions .back {
+    border: 1px solid var(--bd);
+    background: var(--sf);
+    color: var(--fg);
+}
+
+#cmPayForm .cm-pay-actions button[type="submit"] {
+    border: 1px solid var(--pf);
+    background: var(--pf);
+    color: var(--s2);
+}
+
+#cmPayForm .cm-pay-actions button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+#cmPayForm .cm-pay-actions button:active {
+    transform: translateY(1px);
+}
+
+@media (max-width: 560px) {
+    #cmPayForm .cm-pay-grid,
+    #cmPayForm .cm-pay-actions {
+        grid-template-columns: 1fr;
+    }
 }
 
 #qrDlgBody {

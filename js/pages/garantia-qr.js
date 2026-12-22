@@ -27,6 +27,76 @@
             .replace(/^-+|-+$/g, "") || "pedido";
     }
 
+    function parseWarrantyDuration(value) {
+        var text = String(value == null ? "" : value)
+            .toLowerCase()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "");
+        if (!text || /sin garantia|no incluye garantia/.test(text)) return null;
+        var pattern = /(\d+(?:[.,]\d+)?)\s*(anos|ano|meses|mes|semanas|semana|dias|dia)\b/g;
+        var match;
+        var best = null;
+        var bestScore = -1;
+        while ((match = pattern.exec(text))) {
+            var amount = Number(String(match[1]).replace(",", "."));
+            if (!isFinite(amount) || amount <= 0) continue;
+            var unit = match[2];
+            var months = 0;
+            var days = 0;
+            if (/^ano/.test(unit)) months = amount * 12;
+            else if (/^mes/.test(unit)) months = amount;
+            else if (/^semana/.test(unit)) days = amount * 7;
+            else days = amount;
+            var score = months * 30 + days;
+            if (score > bestScore) {
+                bestScore = score;
+                best = { months: months, days: days };
+            }
+        }
+        return best;
+    }
+
+    function dateFromValue(value) {
+        if (!value) return null;
+        if (value instanceof Date) {
+            return isNaN(value.getTime()) ? null : new Date(value.getTime());
+        }
+        var text = String(value).trim();
+        var dateOnly = /^(\d{4})-(\d{2})-(\d{2})/.exec(text);
+        if (dateOnly) {
+            return new Date(Number(dateOnly[1]), Number(dateOnly[2]) - 1, Number(dateOnly[3]), 12, 0, 0);
+        }
+        var parsed = new Date(text);
+        return isNaN(parsed.getTime()) ? null : parsed;
+    }
+
+    function addMonths(date, months) {
+        var result = new Date(date.getTime());
+        var day = result.getDate();
+        result.setDate(1);
+        result.setMonth(result.getMonth() + months);
+        var lastDay = new Date(result.getFullYear(), result.getMonth() + 1, 0).getDate();
+        result.setDate(Math.min(day, lastDay));
+        return result;
+    }
+
+    function expiryDate(warranty, start) {
+        var duration = parseWarrantyDuration(warranty);
+        var base = dateFromValue(start);
+        if (!duration || !base) return null;
+        var wholeMonths = Math.floor(duration.months);
+        var extraDays = Math.round((duration.months - wholeMonths) * 30 + duration.days);
+        var result = wholeMonths ? addMonths(base, wholeMonths) : base;
+        if (extraDays) result.setDate(result.getDate() + extraDays);
+        return result;
+    }
+
+    function expiryLabel(warranty, start) {
+        var date = expiryDate(warranty, start);
+        if (!date) return "";
+        return date.toLocaleDateString("es", { day: "numeric", month: "long", year: "numeric" });
+    }
+
     function buildUrl(token) {
         return new URL("garantia.html#g=" + encodeURIComponent(String(token || "")), window.location.href).toString();
     }
@@ -177,6 +247,13 @@
         ctx.font = '400 20px "Inter Tight", sans-serif';
         ctx.fillText("Comercial VOLXEN: " + managerName, 64, 336, 940);
 
+        var expiresAt = String(opts.expiresAt || "").trim();
+        if (expiresAt) {
+            ctx.fillStyle = BRAND.ink;
+            ctx.font = '600 20px "Inter Tight", sans-serif';
+            ctx.fillText("Vence: " + expiresAt, 64, 368, 940);
+        }
+
         ctx.fillStyle = "#FFFFFF";
         roundRect(ctx, 160, 390, 760, 760, 28);
         ctx.fill();
@@ -278,6 +355,7 @@
         var url = buildUrl(token);
         var showLink = opts.showLink === true;
         var managerName = String(opts.managerName || "VOLXEN");
+        var expiresAt = String(opts.expiresAt || "").trim();
         var card = document.createElement("div");
         card.className = "vx-guarantee-card";
         card.innerHTML =
@@ -288,12 +366,15 @@
             "</div>" +
             '<div class="vx-guarantee-qr"></div>' +
             '<p class="vx-guarantee-manager">Comercial VOLXEN: ' + escapeHtml(managerName) + "</p>" +
+            (expiresAt
+                ? '<p class="vx-guarantee-manager vx-guarantee-expiry">Vence: ' + escapeHtml(expiresAt) + "</p>"
+                : "") +
             (showLink
                 ? '<label class="vx-guarantee-link"><span>Enlace del certificado</span><input type="text" readonly value="' + escapeHtml(url) + '"></label>' +
                   '<div class="vx-guarantee-actions"><button type="button" data-guarantee-copy>Copiar enlace</button></div>'
                 : "") +
             '<div class="vx-guarantee-actions"><button type="button" class="vx-guarantee-primary" data-guarantee-share>Compartir QR</button></div>' +
-            '<p class="vx-guarantee-note">Si el pedido deja de estar Entregado, este certificado se desactiva.</p>';
+            '<p class="vx-guarantee-note">Si el pedido deja de estar Entregado o la garantía vence, este certificado se desactiva.</p>';
 
         var qrHost = card.querySelector(".vx-guarantee-qr");
         var canvas = document.createElement("canvas");
@@ -311,7 +392,8 @@
                 try {
                     var result = await shareOrDownload(token, {
                         code: opts.code,
-                        managerName: managerName
+                        managerName: managerName,
+                        expiresAt: expiresAt
                     });
                     shareButton.textContent = result === "downloaded" ? "PNG descargado" : previous;
                     if (result === "downloaded") {
@@ -349,6 +431,9 @@
         qrDataUrl: qrDataUrl,
         shareOrDownload: shareOrDownload,
         renderInline: renderInline,
+        expiryDate: expiryDate,
+        expiryLabel: expiryLabel,
+        parseWarrantyDuration: parseWarrantyDuration,
         downloadBlob: downloadBlob,
         brand: BRAND
     };

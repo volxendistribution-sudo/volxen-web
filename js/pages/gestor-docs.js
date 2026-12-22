@@ -85,6 +85,7 @@
             managerName: String(managerName || "").trim(),
             guaranteeToken: guaranteeToken,
             guaranteeUrl: guaranteeUrl,
+            guaranteeExpiresAt: String(opts.guaranteeExpiresAt || ""),
             items: items
         };
     }
@@ -100,7 +101,9 @@
             ? '<section class="doc-guarantee">' +
                 '<img class="doc-qr" src="' + escapeHtml(window.VXGarantia.qrDataUrl(data.guaranteeUrl, 420)) + '" alt="Código QR del certificado de garantía">' +
                 '<div><span>Certificado de garantía</span><strong>' + escapeHtml(data.code) + '</strong>' +
-                    '<p>Escanee para verificar. Válido mientras el pedido figure como Entregado.</p></div>' +
+                    '<p>Escanee para verificar. Válido mientras el pedido figure como Entregado.' +
+                    (data.guaranteeExpiresAt ? ' Vence: ' + escapeHtml(data.guaranteeExpiresAt) + '.' : '') +
+                    '</p></div>' +
               '</section>'
             : "";
 
@@ -532,6 +535,11 @@
             ctx.fillStyle = BRAND.muted;
             ctx.font = '400 16px "Inter Tight", sans-serif';
             wrapText(ctx, "Escanee para verificar. Válido mientras el pedido figure como Entregado.", 286, qrY + 116, 690, 23, 2);
+            if (data.guaranteeExpiresAt) {
+                ctx.fillStyle = BRAND.ink;
+                ctx.font = '600 16px "Inter Tight", sans-serif';
+                ctx.fillText("Vence: " + data.guaranteeExpiresAt, 286, qrY + 170, 690);
+            }
         }
         return canvasBlob(canvas);
     }

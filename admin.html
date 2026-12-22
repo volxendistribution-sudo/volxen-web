@@ -534,6 +534,46 @@ border-radius:16px;background:rgba(46,74,63,.09);color:var(--pf)
 <div id="qrDlgBody"></div>
 </dialog>
 
+<dialog id="cmPayDlg" aria-labelledby="cmPayTitle">
+<div class="cm-pay-head">
+<div>
+<p class="cm-pay-eyebrow">Comisiones</p>
+<h3 id="cmPayTitle">Registrar pago de comisión</h3>
+</div>
+<button type="button" class="cm-pay-close" id="cmPayClose" aria-label="Cerrar formulario de pago">&times;</button>
+</div>
+<p id="cmPayInfo" class="cm-pay-info"></p>
+<form id="cmPayForm" novalidate>
+<input type="hidden" id="cmPayId">
+<div class="cm-pay-grid">
+<label>Moneda<input id="cmPayCurrency" type="text" list="cmPayCurrencyList" maxlength="12" placeholder="USD, CUP…" autocomplete="off"></label>
+<label>Método de pago<input id="cmPayMethod" type="text" list="cmPayMethodList" maxlength="60" placeholder="Efectivo, transferencia…" autocomplete="off"></label>
+</div>
+<label>Monto pagado (opcional)<input id="cmPayAmount" type="number" min="0" step="0.01" placeholder="Ej. 1200"></label>
+<label>Referencia (opcional)<input id="cmPayRef" type="text" maxlength="120" placeholder="No. de transferencia, recibo…" autocomplete="off"></label>
+<label>Nota (opcional)<textarea id="cmPayNote" maxlength="500" rows="2" placeholder="Detalles del pago"></textarea></label>
+<p id="cmPayError" class="cm-pay-error" role="alert"></p>
+<div class="cm-pay-actions">
+<button type="button" class="back" id="cmPayCancel">Cancelar</button>
+<button type="submit" id="cmPaySubmit">Registrar pago</button>
+</div>
+</form>
+<datalist id="cmPayCurrencyList">
+<option value="USD"></option>
+<option value="CUP"></option>
+<option value="MLC"></option>
+<option value="EUR"></option>
+</datalist>
+<datalist id="cmPayMethodList">
+<option value="Efectivo"></option>
+<option value="Transferencia bancaria"></option>
+<option value="Transfermóvil"></option>
+<option value="Zelle"></option>
+<option value="PayPal"></option>
+<option value="Otro"></option>
+</datalist>
+</dialog>
+
 <script src="config.js"></script>
 <script src="auth.js"></script>
 <script src="js/vendor/qrcode-generator.js"></script>
@@ -1280,6 +1320,22 @@ if(!o) return "";
 return o.gestor_nombre || o.gestor_telefono || (o.promotor_id ? promotorEmail(o.promotor_id) : "");
 }
 
+function comisionPagoMeta(o){
+const meta = [];
+if(!o) return meta;
+if(o.comision_pago_moneda) meta.push("Moneda: " + o.comision_pago_moneda);
+if(o.comision_pago_metodo) meta.push("Método: " + o.comision_pago_metodo);
+if(o.comision_pago_monto != null && o.comision_pago_monto !== ""){
+const monto = Number(o.comision_pago_monto);
+if(Number.isFinite(monto)){
+meta.push("Monto pagado: " + monto.toFixed(2) + (o.comision_pago_moneda ? " " + o.comision_pago_moneda : ""));
+}
+}
+if(o.comision_pago_referencia) meta.push("Referencia: " + o.comision_pago_referencia);
+if(o.comision_pago_nota) meta.push("Nota: " + o.comision_pago_nota);
+return meta;
+}
+
 async function comisiones(){
 
 CM = [];
@@ -1383,6 +1439,7 @@ const fechas = [];
 
 if(o.comision_disponible_at) fechas.push("Disponible: "+new Date(o.comision_disponible_at).toLocaleString("es-ES"));
 if(o.comision_pagada_at) fechas.push("Pagada: "+new Date(o.comision_pagada_at).toLocaleString("es-ES"));
+const pagoMeta = pagada ? comisionPagoMeta(o) : [];
 
 return '<div class="r">'+
 '<div class="op-row-head"><strong>'+esc(o.codigo)+'</strong>'+
@@ -1390,13 +1447,15 @@ return '<div class="r">'+
 '<span class="cm-meta">Cliente: '+esc(o.nombre_cliente || "Sin nombre")+'</span>'+
 '<span class="cm-meta">Promotor: '+esc(promotorEmail(o.promotor_id))+'</span>'+
 '<span class="cm-meta">Pedido: $'+Number(o.total_usd || 0).toFixed(2)+' · Comisión: $'+monto+' ('+esc(porcentaje)+'%)</span>'+
+(pagoMeta.length ? '<span class="cm-meta">'+pagoMeta.map(esc).join(' · ')+'</span>' : '')+
 (motivo ? '<span class="cm-meta">Motivo: '+esc(motivo)+'</span>' : '')+
 (fechas.length ? '<span class="cm-meta">'+fechas.map(esc).join(' · ')+'</span>' : '')+
 (disponible
 ? '<br><button onclick="marcarComisionDesdeLista(\''+o.id+'\')">MARCAR COMISIÓN PAGADA</button>'
 : '')+
 (pagada
-? '<span class="cm-meta">Pago registrado. El historial no se puede alterar desde el panel.</span>'
+? '<br><button type="button" data-pdf-comision="'+esc(o.id)+'">DESCARGAR COMPROBANTE PDF</button>'+
+  '<span class="cm-meta">Pago registrado. El historial no se puede alterar desde el panel.</span>'
 : '')+
 '</div>';
 
@@ -1404,30 +1463,164 @@ return '<div class="r">'+
 
 }
 
-async function marcarComisionDesdeLista(id){
+function buscarPedidoComision(id){
+return (CM || []).find(x => x && String(x.id) === String(id)) ||
+(D || []).find(x => x && String(x.id) === String(id)) ||
+(OD && String(OD.id) === String(id) ? OD : null);
+}
 
-if(!await askDeleteCon("¿Marcar la comisión de este pedido como pagada? Esta acción no se puede deshacer desde el panel.", "Confirmar pago de comisión", null, "Marcar pagada")) return;
+function abrirPagoComision(id){
+const o = buscarPedidoComision(id);
+const dlg = $("cmPayDlg");
+if(!o){
+msg("No se encontró el pedido de la comisión.");
+return;
+}
+if((o.comision_estado || "pendiente") !== "disponible"){
+msg("La comisión no está disponible para pago.");
+return;
+}
+$("cmPayId").value = String(id);
+$("cmPayInfo").textContent = "Pedido " + (o.codigo || "") + " · Promotor: " +
+promotorEmail(o.promotor_id) + " · Comisión: " + adminMoney(o.comision_monto_usd) + " USD";
+$("cmPayCurrency").value = "USD";
+$("cmPayMethod").value = "";
+$("cmPayAmount").value = "";
+$("cmPayRef").value = "";
+$("cmPayNote").value = "";
+$("cmPayError").textContent = "";
+if(dlg && typeof dlg.showModal === "function" && !dlg.open){
+dlg.showModal();
+}else if(dlg){
+dlg.setAttribute("open", "");
+}
+const currency = $("cmPayCurrency");
+if(currency) currency.focus();
+}
 
+function cerrarPagoComision(){
+const dlg = $("cmPayDlg");
+if(!dlg) return;
+if(typeof dlg.close === "function" && dlg.open){
+dlg.close();
+}else{
+dlg.removeAttribute("open");
+}
+}
+
+async function guardarPagoComision(){
+const id = $("cmPayId").value;
+const moneda = $("cmPayCurrency").value.trim().toUpperCase();
+const metodo = $("cmPayMethod").value.trim();
+const amountRaw = $("cmPayAmount").value.trim();
+const referencia = $("cmPayRef").value.trim();
+const nota = $("cmPayNote").value.trim();
+const error = $("cmPayError");
+const submit = $("cmPaySubmit");
+
+if(error) error.textContent = "";
+if(!id){
+if(error) error.textContent = "No se encontró el pedido.";
+return;
+}
+if(!moneda){
+if(error) error.textContent = "Indica la moneda de pago (por ejemplo USD o CUP).";
+$("cmPayCurrency").focus();
+return;
+}
+if(moneda.length > 12){
+if(error) error.textContent = "La moneda es demasiado larga.";
+return;
+}
+if(!metodo){
+if(error) error.textContent = "Indica el método de pago (efectivo, transferencia, etc.).";
+$("cmPayMethod").focus();
+return;
+}
+if(metodo.length > 60){
+if(error) error.textContent = "El método de pago es demasiado largo.";
+return;
+}
+let monto = null;
+if(amountRaw !== ""){
+monto = Number(amountRaw);
+if(!Number.isFinite(monto) || monto < 0){
+if(error) error.textContent = "El monto pagado debe ser un número mayor o igual a 0.";
+return;
+}
+}
+if(referencia.length > 120 || nota.length > 500){
+if(error) error.textContent = "La referencia o la nota superan el largo permitido.";
+return;
+}
+
+if(submit){
+submit.disabled = true;
+submit.textContent = "Registrando...";
+}
 try{
-
 await api(
 "rpc/admin_marcar_comision_pagada",
 "POST",
 {
-p_pedido_id:id
+p_pedido_id: id,
+p_moneda: moneda,
+p_metodo: metodo,
+p_monto: monto,
+p_referencia: referencia || null,
+p_nota: nota || null
 }
 );
-
+cerrarPagoComision();
+if($("cml")){
 await comisiones();
-
+}else{
+await pedidos();
+await verPedido(id);
+}
 msg("Comisión marcada como pagada.", true);
-
 }catch(e){
-
+if(error) error.textContent = e.message || "No se pudo marcar la comisión como pagada.";
 msg(e.message || "No se pudo marcar la comisión como pagada.");
-
+}finally{
+if(submit){
+submit.disabled = false;
+submit.textContent = "Registrar pago";
+}
+}
 }
 
+function marcarComisionDesdeLista(id){
+abrirPagoComision(id);
+}
+
+async function descargarComprobanteComision(id){
+const pdf = window.VXGESTOR_PDF;
+const order = buscarPedidoComision(id);
+if(!pdf || typeof pdf.downloadCommissionReceipt !== "function"){
+msg("No se pudo cargar el generador de PDF. Recarga la página e inténtalo de nuevo.");
+return;
+}
+if(!order){
+msg("No se encontró el pedido de la comisión.");
+return;
+}
+if((order.comision_estado || "pendiente") !== "pagada"){
+msg("Solo se puede descargar el comprobante de una comisión pagada.");
+return;
+}
+
+msg("Generando comprobante PDF de comisión...");
+try{
+await pdf.downloadCommissionReceipt(
+Object.assign({}, order, { promotor_email: promotorEmail(order.promotor_id) }),
+{ issuedBy: adminManagerName() }
+);
+msg("Comprobante de comisión descargado.", true);
+}catch(e){
+console.error(e);
+msg("No se pudo generar el comprobante de comisión. Inténtalo de nuevo.");
+}
 }
 
 
@@ -1876,14 +2069,32 @@ msg(e && e.message ? e.message : "No se pudo generar la imagen del producto. Int
 }
 }
 
-async function tokenGarantiaPedido(id){
+async function datosGarantiaPedido(id){
 try{
-const rows = await api("pedido_garantias?pedido_id=eq." + encodeURIComponent(id) + "&select=token,activo");
-const row = Array.isArray(rows) ? rows.find(x => x && x.activo === true && x.token) : null;
-return row ? String(row.token) : "";
+const rows = await api("pedido_garantias?pedido_id=eq." + encodeURIComponent(id) + "&select=token,activo,activado_at");
+return Array.isArray(rows) ? (rows.find(x => x && x.activo === true && x.token) || null) : null;
 }catch(e){
-return "";
+return null;
 }
+}
+
+async function tokenGarantiaPedido(id){
+const row = await datosGarantiaPedido(id);
+return row ? String(row.token) : "";
+}
+
+function garantiaVencimientoLabel(order, guarantee){
+if(!window.VXGarantia || typeof window.VXGarantia.expiryLabel !== "function") return "";
+const start = guarantee && (guarantee.activado_at || guarantee.fecha_entrega);
+const warranty = order && order.garantia;
+return window.VXGarantia.expiryLabel(warranty, start || null);
+}
+
+function garantiaEstaVencida(order, guarantee){
+if(!window.VXGarantia || typeof window.VXGarantia.expiryDate !== "function") return false;
+const start = guarantee && (guarantee.activado_at || guarantee.fecha_entrega);
+const end = window.VXGarantia.expiryDate(order && order.garantia, start || null);
+return !!(end && end.getTime() < Date.now());
 }
 
 async function descargarComprobantePDF(id){
@@ -1905,11 +2116,13 @@ try{
 const rows = await api("pedido_items?pedido_id=eq." + encodeURIComponent(id) + "&order=created_at");
 if(Array.isArray(rows)) items = rows;
 }catch(e){}
-const guaranteeToken = (order.garantia_activa || /^Entregado$/i.test(order.estado || "")) ? await tokenGarantiaPedido(id) : "";
+const guarantee = (order.garantia_activa || /^Entregado$/i.test(order.estado || "")) ? await datosGarantiaPedido(id) : null;
+const guaranteeExpiresAt = guarantee ? garantiaVencimientoLabel(order, guarantee) : "";
+const guaranteeToken = guarantee && !garantiaEstaVencida(order, guarantee) ? String(guarantee.token) : "";
 await pdf.downloadReceipt(
 Object.assign({}, order, { items: items }),
 pedidoGestor(order) || adminManagerName(),
-{ address: true, phone: true, guaranteeToken: guaranteeToken }
+{ address: true, phone: true, guaranteeToken: guaranteeToken, guaranteeExpiresAt: guaranteeExpiresAt }
 );
 msg("Comprobante PDF descargado.", true);
 }catch(e){
@@ -1936,10 +2149,16 @@ dlg.showModal();
 
 try{
 
-const token = await tokenGarantiaPedido(id);
+const guarantee = await datosGarantiaPedido(id);
+const token = guarantee ? String(guarantee.token) : "";
 
 if(!token){
 host.innerHTML = '<p class="cm-meta">El certificado no está activo. El pedido debe estar Entregado.</p>';
+return;
+}
+
+if(garantiaEstaVencida(o, guarantee)){
+host.innerHTML = '<p class="cm-meta">El certificado está vencido.</p>';
 return;
 }
 
@@ -1951,6 +2170,7 @@ return;
 window.VXGarantia.renderInline(host, token, {
 code: (o && o.codigo) || "Pedido VOLXEN",
 managerName: (o && (o.gestor_nombre || o.nombre_cliente)) || "VOLXEN",
+expiresAt: garantiaVencimientoLabel(o, guarantee),
 showLink: true
 });
 
@@ -2204,6 +2424,9 @@ const estado = o.comision_estado || "pendiente";
 const porcentaje = o.comision_porcentaje == null ? "" : o.comision_porcentaje;
 const monto = o.comision_monto_usd == null ? "" : Number(o.comision_monto_usd).toFixed(2);
 const pagada = estado === "pagada";
+const pagoMeta = pagada ? comisionPagoMeta(o) : [];
+const pagoInfo = pagoMeta.length ? '<br><small>'+pagoMeta.map(esc).join(' · ')+'</small>' : '';
+const pagoPdf = pagada ? '<br><button type="button" data-pdf-comision="'+esc(o.id)+'">DESCARGAR COMPROBANTE PDF</button>' : '';
 
 if(o.gestor_nombre || o.gestor_telefono){
 
@@ -2220,7 +2443,7 @@ esc(estado)+
 '<strong>Comisión ganada:</strong> '+
 adminMoney(o.comision_monto_usd)+
 (pagada
-? '<br><small>Comisión pagada. No se puede reasignar.</small>'
+? '<br><small>Comisión pagada. No se puede reasignar.</small>' + pagoInfo + pagoPdf
 : '')+
 (estado === "disponible"
 ? '<br><button onclick="marcarComisionPagada(\''+o.id+'\')">MARCAR COMISIÓN PAGADA</button>'
@@ -2242,7 +2465,7 @@ return '<div class="r">'+
 '<input id="pcm" type="number" min="0" step="0.01" placeholder="'+(monto === "" ? "Monto automático" : "Monto manual: $"+esc(monto))+'">'+
 '<br><small>Estado: '+esc(estado)+' · Porcentaje: '+esc(porcentaje === "" ? "0" : porcentaje)+'% · Monto: $'+esc(monto === "" ? "0.00" : monto)+'</small>'+
 (pagada
-? '<br><small>Comisión pagada. No se puede reasignar.</small>'
+? '<br><small>Comisión pagada. No se puede reasignar.</small>' + pagoInfo + pagoPdf
 : '<br><button onclick="asignarPromotor(\''+o.id+'\')">ASIGNAR / ACTUALIZAR</button>')+
 (estado === "disponible"
 ? '<br><button onclick="marcarComisionPagada(\''+o.id+'\')">MARCAR COMISIÓN PAGADA</button>'
@@ -2305,30 +2528,8 @@ msg(e.message || "No se pudo asignar el pedido.");
 }
 
 
-async function marcarComisionPagada(id){
-
-if(!await askDeleteCon("¿Marcar la comisión de este pedido como pagada? Esta acción no se puede deshacer desde el panel.", "Confirmar pago de comisión", null, "Marcar pagada")) return;
-
-try{
-
-await api(
-"rpc/admin_marcar_comision_pagada",
-"POST",
-{
-p_pedido_id:id
-}
-);
-
-await pedidos();
-await verPedido(id);
-msg("Comisión marcada como pagada.", true);
-
-}catch(e){
-
-msg(e.message || "No se pudo marcar la comisión como pagada.");
-
-}
-
+function marcarComisionPagada(id){
+abrirPagoComision(id);
 }
 
 
@@ -2881,6 +3082,15 @@ const receipt = e.target && e.target.closest
 
 if(receipt){
 descargarComprobantePDF(receipt.getAttribute("data-pdf-order"));
+return;
+}
+
+const commissionPdf = e.target && e.target.closest
+? e.target.closest("[data-pdf-comision]")
+: null;
+
+if(commissionPdf){
+descargarComprobanteComision(commissionPdf.getAttribute("data-pdf-comision"));
 }
 
 });
@@ -4012,6 +4222,27 @@ throw e;
 );
 
 }
+
+(function initCmPayDialog(){
+const d = $("cmPayDlg");
+const form = $("cmPayForm");
+if(!d) return;
+if(form) form.addEventListener("submit", function(ev){
+ev.preventDefault();
+guardarPagoComision();
+});
+const close = $("cmPayClose");
+const cancel = $("cmPayCancel");
+if(close) close.addEventListener("click", cerrarPagoComision);
+if(cancel) cancel.addEventListener("click", cerrarPagoComision);
+d.addEventListener("click", function(ev){
+if(ev.target === d) cerrarPagoComision();
+});
+d.addEventListener("cancel", function(ev){
+ev.preventDefault();
+cerrarPagoComision();
+});
+}());
 
 initAdmin();
 

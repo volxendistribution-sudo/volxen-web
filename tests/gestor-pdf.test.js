@@ -275,3 +275,39 @@ test("si jsPDF no carga, el error se informa en vez de abrir impresión", async 
 
     await assert.rejects(() => api.downloadReceipt(order, "Ana", {}), /generador de PDF/i);
 });
+
+test("el comprobante de comisión pagada incluye moneda, método y referencia", async () => {
+    const loaded = loadPdf();
+    const order = {
+        id: "o9",
+        codigo: "VX-9",
+        nombre_cliente: "Cliente",
+        total_usd: 200,
+        comision_monto_usd: 20,
+        comision_pago_moneda: "CUP",
+        comision_pago_metodo: "Transfermóvil",
+        comision_pago_monto: 5400,
+        comision_pago_referencia: "REF-42",
+        comision_pago_nota: "Pago parcial",
+        comision_pagada_at: "2026-12-20T14:30:00Z"
+    };
+
+    const filename = await loaded.api.downloadCommissionReceipt(order, {
+        issuedBy: "Admin",
+        promoterName: "Ana"
+    });
+
+    assert.match(filename, /^comision-vx-9-\d{4}-\d{2}-\d{2}\.pdf$/);
+    assert.equal(loaded.instance.saved, filename);
+    const text = loaded.instance.texts.join("\n");
+    assert.match(text, /Comprobante de pago de comisión/i);
+    assert.match(text, /Comisión pagada/i);
+    assert.match(text, /COMISIÓN GANADA/);
+    assert.match(text, /PAGO REALIZADO/);
+    assert.match(text, /5,400\.00 CUP/);
+    assert.match(text, /Transfermóvil/);
+    assert.match(text, /REF-42/);
+    assert.match(text, /Pago parcial/);
+    assert.match(text, /Emitido por: Admin/);
+    assert.equal(loaded.instance.page, 1);
+});

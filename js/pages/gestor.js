@@ -75,6 +75,7 @@
         searchBusy: false,
         receiptOrder: null,
         receiptGuarantees: {},
+        receiptGuaranteeExpiry: {},
         operatorOrder: null,
         operatorToken: 0,
         lastOrder: null,
@@ -512,6 +513,21 @@
         }).join("") + "</ol>";
     }
 
+    function guaranteeExpiryLabel(warranty, start) {
+        if (!window.VXGarantia || typeof window.VXGarantia.expiryLabel !== "function") return "";
+        return window.VXGarantia.expiryLabel(warranty, start || null);
+    }
+
+    function guaranteeExpiryFromRpc(data, order) {
+        if (data && data.vence_at) {
+            const date = new Date(data.vence_at);
+            if (!isNaN(date.getTime())) {
+                return date.toLocaleDateString("es", { day: "numeric", month: "long", year: "numeric" });
+            }
+        }
+        return guaranteeExpiryLabel((data && data.garantia) || (order && order.garantia), data && data.activado_at);
+    }
+
     function loadOrderDetail(row, body) {
         if (!row || !body || body.getAttribute("data-detail-loaded") === "true") return;
         body.setAttribute("data-detail-loaded", "true");
@@ -544,6 +560,7 @@
                 window.VXGarantia.renderInline(guaranteeHost, data.token, {
                     code: order.codigo || "Pedido VOLXEN",
                     managerName: managerName,
+                    expiresAt: guaranteeExpiryFromRpc(data, order),
                     showLink: true
                 });
             }).catch(function () {
@@ -588,6 +605,7 @@
             window.VXGarantia.renderInline(host, data.token, {
                 code: order.codigo || "Pedido VOLXEN",
                 managerName: order.gestor_nombre || "VOLXEN",
+                expiresAt: guaranteeExpiryFromRpc(data, order),
                 showLink: true
             });
         }).catch(function () {
@@ -2986,6 +3004,9 @@
             phone: Boolean(refs.gsReceiptPhone && refs.gsReceiptPhone.checked),
             guaranteeToken: delivered
                 ? state.receiptGuarantees[String(state.receiptOrder.id)] || ""
+                : "",
+            guaranteeExpiresAt: delivered
+                ? state.receiptGuaranteeExpiry[String(state.receiptOrder.id)] || ""
                 : ""
         };
     }
@@ -2995,19 +3016,25 @@
         const key = String(order.id || "");
         if (String(order.estado || "") !== "Entregado") {
             delete state.receiptGuarantees[key];
+            delete state.receiptGuaranteeExpiry[key];
             return "";
         }
 
         let token = "";
+        let expiry = "";
         try {
             const data = await VXAUTH.rest("/rpc/promotor_garantia_pedido", {
                 method: "POST",
                 body: { p_pedido_id: key }
             });
-            if (data && data.activo === true && data.token) token = String(data.token);
+            if (data && data.activo === true && data.token) {
+                token = String(data.token);
+                expiry = guaranteeExpiryLabel(data.garantia || order.garantia, data.activado_at);
+            }
         } catch (error) {}
 
         state.receiptGuarantees[key] = token;
+        state.receiptGuaranteeExpiry[key] = expiry;
         if (state.receiptOrder && String(state.receiptOrder.id) === key) renderReceiptPreview();
         return token;
     }
