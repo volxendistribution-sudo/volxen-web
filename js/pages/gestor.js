@@ -147,8 +147,9 @@
         if (amount) parts.push("Pagado: " + amount);
         if (Number(order.comision_pago_tasa) > 0) {
             const currency = String(order.comision_pago_moneda || "").trim();
-            parts.push("Tasa: 1 USD = " + Number(order.comision_pago_tasa).toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 6 }) + (currency ? " " + currency : ""));
+            parts.push("Valoración: 1 USD = " + Number(order.comision_pago_tasa).toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 6 }) + (currency ? " " + currency : ""));
         }
+        if (order.comision_pago_cuenta) parts.push("Cuenta: " + order.comision_pago_cuenta);
         if (order.comision_pago_referencia) parts.push("Ref.: " + order.comision_pago_referencia);
         if (order.comision_pago_nota) parts.push("Nota: " + order.comision_pago_nota);
         return parts;

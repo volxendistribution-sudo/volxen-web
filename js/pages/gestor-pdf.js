@@ -1465,7 +1465,7 @@ async function buildCatalog(payload) {
             { label: "PAGO REALIZADO", value: paidAmount }
         ];
         if (Number(data.comision_pago_tasa) > 0 && clean(data.comision_pago_moneda || "").toUpperCase() !== "USD") {
-            stats.push({ label: "TASA APLICADA", value: "1 USD = " + Number(data.comision_pago_tasa).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 6 }) });
+            stats.push({ label: "VALORACIÓN CAMBIARIA", value: "1 USD = " + Number(data.comision_pago_tasa).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 6 }) });
         }
         y = drawStats(doc, M, y, stats);
         y += 9;
@@ -1486,9 +1486,10 @@ async function buildCatalog(payload) {
         y = commissionDetailRow(doc, "FECHA DE PAGO", dateTimeLabel(data.comision_pagada_at), y);
         y = commissionDetailRow(doc, "MONEDA", data.comision_pago_moneda || "—", y);
         y = commissionDetailRow(doc, "MÉTODO DE PAGO", data.comision_pago_metodo || "—", y);
+        y = commissionDetailRow(doc, "NÚMERO DE CUENTA", data.comision_pago_cuenta || "—", y);
         y = commissionDetailRow(doc, "MONTO PAGADO", data.comision_pago_monto != null && data.comision_pago_monto !== "" ? paymentAmountLabel(data.comision_pago_monto, data.comision_pago_moneda) : "—", y);
         if (Number(data.comision_pago_tasa) > 0) {
-            y = commissionDetailRow(doc, "TASA DE CAMBIO", rateLabel(data.comision_pago_tasa) + " " + clean(data.comision_pago_moneda || ""), y);
+            y = commissionDetailRow(doc, "VALORACIÓN CAMBIARIA", rateLabel(data.comision_pago_tasa) + " " + clean(data.comision_pago_moneda || ""), y);
         }
         y = commissionDetailRow(doc, "REFERENCIA", data.comision_pago_referencia || "—", y);
         y = commissionDetailRow(doc, "NOTA", data.comision_pago_nota || "—", y);

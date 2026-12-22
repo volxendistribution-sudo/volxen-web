@@ -93,9 +93,14 @@ test("admin y paneles montan configuración de segunda contraseña y tasas", () 
     assert.match(admin, /function actualizarMontoComision/);
     assert.match(admin, /id="cmPayRate"/);
     assert.match(admin, /function sincronizarTasaComision/);
-    assert.match(admin, /Tasa de cambio \(1 USD =/);
+    assert.match(admin, /Valoración en el mercado cambiario \(1 USD =/);
     assert.match(admin, /Forma de pago/);
+    assert.match(admin, /<option value="Efectivo">Efectivo<\/option>/);
+    assert.match(admin, /<option value="Transferencia">Transferencia<\/option>/);
+    assert.match(admin, /id="cmPayAccount"/);
+    assert.match(admin, /function sincronizarCuentaComision/);
     assert.match(admin, /p_tasa: tasa/);
+    assert.match(admin, /p_cuenta: cuenta/);
     assert.match(admin, /data-vx-second-config/);
     assert.match(adminCss, /adm-config-grid|adm-rate-row|second-password/);
     assert.match(cuentaCss, /vx-second/);
@@ -121,6 +126,23 @@ test("el gestor recibe los datos de pago y puede descargar el comprobante", () =
     assert.match(gestor, /downloadCommissionReceipt/);
     assert.match(gestor, /commissionPaymentHtml/);
     assert.match(gestorHtml, /js\/pages\/gestor-pdf\.js/);
+});
+
+test("el pago de comisión guarda y comparte el número de cuenta", () => {
+    const sql = read("supabase/migrations/20261222180000_comision_pago_cuenta.sql");
+    const admin = read("admin.html");
+    const gestor = read("js/pages/gestor.js");
+    const pdf = read("js/pages/gestor-pdf.js");
+
+    assert.match(sql, /add column if not exists comision_pago_cuenta text/i);
+    assert.match(sql, /p_cuenta text default null/i);
+    assert.match(sql, /comision_pago_cuenta = v_cuenta/i);
+    assert.match(sql, /'comision_pago_cuenta', p\.comision_pago_cuenta/i);
+    assert.match(admin, /id="cmPayAccount"/);
+    assert.match(admin, /p_cuenta: cuenta/);
+    assert.match(admin, /comision_pago_cuenta/);
+    assert.match(gestor, /comision_pago_cuenta/);
+    assert.match(pdf, /NÚMERO DE CUENTA/);
 });
 
 test("el panel admin no muestra nombres personales y el cliente no descarga el PDF", () => {

@@ -291,6 +291,7 @@ test("el comprobante de comisión pagada incluye moneda, método y referencia", 
         comision_pago_metodo: "Transfermóvil",
         comision_pago_monto: 5400,
         comision_pago_tasa: 270,
+        comision_pago_cuenta: "1234-5678",
         estado: "Entregado",
         comision_pago_referencia: "REF-42",
         comision_pago_nota: "Pago parcial",
@@ -309,13 +310,15 @@ test("el comprobante de comisión pagada incluye moneda, método y referencia", 
     assert.match(text, /Comisión pagada/i);
     assert.match(text, /COMISIÓN GANADA/);
     assert.match(text, /PAGO REALIZADO/);
-    assert.match(text, /TASA APLICADA/);
+    assert.match(text, /VALORACIÓN CAMBIARIA/);
     assert.match(text, /1 USD = 270\.00/);
     assert.match(text, /PAGADO/);
     assert.match(text, /DATOS DEL PAGO/);
     assert.match(text, /ESTADO DEL PEDIDO/);
     assert.match(text, /5,400\.00 CUP/);
     assert.match(text, /Transfermóvil/);
+    assert.match(text, /NÚMERO DE CUENTA/);
+    assert.match(text, /1234-5678/);
     assert.match(text, /REF-42/);
     assert.match(text, /Pago parcial/);
     assert.match(text, /Emitido por: Admin/);

@@ -556,9 +556,13 @@ border-radius:16px;background:rgba(46,74,63,.09);color:var(--pf)
 <input type="hidden" id="cmPayId">
 <div class="cm-pay-grid">
 <label>Moneda<input id="cmPayCurrency" type="text" list="cmPayCurrencyList" maxlength="12" placeholder="USD, CUP…" autocomplete="off"></label>
-<label>Forma de pago<input id="cmPayMethod" type="text" list="cmPayMethodList" maxlength="60" placeholder="Efectivo, transferencia…" autocomplete="off"></label>
+<label>Forma de pago<select id="cmPayMethod" autocomplete="off">
+<option value="Efectivo">Efectivo</option>
+<option value="Transferencia">Transferencia</option>
+</select></label>
 </div>
-<label>Tasa de cambio (1 USD = <span id="cmPayRateCurrency">CUP</span>)<input id="cmPayRate" type="number" min="0.000001" step="0.000001" placeholder="Ej. 400" autocomplete="off"></label>
+<label>Valoración en el mercado cambiario (1 USD = <span id="cmPayRateCurrency">CUP</span>)<input id="cmPayRate" type="number" min="0.000001" step="0.000001" placeholder="Ej. 400" autocomplete="off"></label>
+<label>Número de cuenta<input id="cmPayAccount" type="text" maxlength="120" placeholder="Cuenta origen o destino de la transferencia" autocomplete="off" required></label>
 <label>Monto pagado (opcional)<input id="cmPayAmount" type="number" min="0" step="0.01" placeholder="Ej. 1200"></label>
 <label>Referencia (opcional)<input id="cmPayRef" type="text" maxlength="120" placeholder="No. de transferencia, recibo…" autocomplete="off"></label>
 <label>Nota (opcional)<textarea id="cmPayNote" maxlength="500" rows="2" placeholder="Detalles del pago"></textarea></label>
@@ -573,14 +577,6 @@ border-radius:16px;background:rgba(46,74,63,.09);color:var(--pf)
 <option value="CUP"></option>
 <option value="MLC"></option>
 <option value="EUR"></option>
-</datalist>
-<datalist id="cmPayMethodList">
-<option value="Efectivo"></option>
-<option value="Transferencia bancaria"></option>
-<option value="Transfermóvil"></option>
-<option value="Zelle"></option>
-<option value="PayPal"></option>
-<option value="Otro"></option>
 </datalist>
 </dialog>
 
@@ -1373,7 +1369,8 @@ if(Number.isFinite(monto)){
 meta.push("Monto pagado: " + monto.toFixed(2) + (o.comision_pago_moneda ? " " + o.comision_pago_moneda : ""));
 }
 }
-if(o.comision_pago_tasa != null && o.comision_pago_tasa !== "") meta.push("Tasa: 1 USD = " + Number(o.comision_pago_tasa).toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 6 }) + (o.comision_pago_moneda ? " " + o.comision_pago_moneda : ""));
+if(o.comision_pago_tasa != null && o.comision_pago_tasa !== "") meta.push("Valoración: 1 USD = " + Number(o.comision_pago_tasa).toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 6 }) + (o.comision_pago_moneda ? " " + o.comision_pago_moneda : ""));
+if(o.comision_pago_cuenta) meta.push("Cuenta: " + o.comision_pago_cuenta);
 if(o.comision_pago_referencia) meta.push("Referencia: " + o.comision_pago_referencia);
 if(o.comision_pago_nota) meta.push("Nota: " + o.comision_pago_nota);
 return meta;
@@ -1552,7 +1549,7 @@ const info = $("cmPayInfo");
 if(info){
 info.textContent = "Pedido " + (o.codigo || "") + " · Promotor: " +
 promotorEmail(o.promotor_id) + " · Comisión: " + adminMoney(o.comision_monto_usd) + " USD" +
-(tasa > 0 ? " · Tasa: 1 USD = " + tasa.toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 6 }) + (moneda ? " " + moneda : "") : " · Indica la tasa de cambio");
+(tasa > 0 ? " · Valoración: 1 USD = " + tasa.toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 6 }) + (moneda ? " " + moneda : "") : " · Indica la valoración en el mercado cambiario");
 }
 if(tasa > 0 && Number.isFinite(comision) && $("cmPayAmount")){
 $("cmPayAmount").value = (comision * tasa).toFixed(2);
@@ -1565,6 +1562,16 @@ const rateInput = $("cmPayRate");
 const tasa = moneda === "USD" ? 1 : tasaActual(moneda);
 if(rateInput) rateInput.value = tasa > 0 ? String(tasa) : "";
 actualizarMontoComision();
+}
+
+function sincronizarCuentaComision(){
+const metodo = String($("cmPayMethod") ? $("cmPayMethod").value : "").trim();
+const cuenta = $("cmPayAccount");
+if(!cuenta) return;
+const esTransferencia = metodo === "Transferencia";
+cuenta.required = esTransferencia;
+cuenta.setAttribute("aria-required", esTransferencia ? "true" : "false");
+cuenta.placeholder = esTransferencia ? "Cuenta origen o destino de la transferencia" : "Opcional para pago en efectivo";
 }
 
 async function abrirPagoComision(id){
@@ -1582,7 +1589,8 @@ $("cmPayId").value = String(id);
 $("cmPayInfo").textContent = "Pedido " + (o.codigo || "") + " · Promotor: " +
 promotorEmail(o.promotor_id) + " · Comisión: " + adminMoney(o.comision_monto_usd) + " USD";
 $("cmPayCurrency").value = "CUP";
-$("cmPayMethod").value = "Transferencia bancaria";
+$("cmPayMethod").value = "Transferencia";
+$("cmPayAccount").value = "";
 $("cmPayRate").value = "";
 $("cmPayAmount").value = "";
 $("cmPayRef").value = "";
@@ -1590,6 +1598,7 @@ $("cmPayNote").value = "";
 $("cmPayError").textContent = "";
 await asegurarTasas();
 sincronizarTasaComision();
+sincronizarCuentaComision();
 if(dlg && typeof dlg.showModal === "function" && !dlg.open){
 dlg.showModal();
 }else if(dlg){
@@ -1613,6 +1622,7 @@ async function guardarPagoComision(){
 const id = $("cmPayId").value;
 const moneda = $("cmPayCurrency").value.trim().toUpperCase();
 const metodo = $("cmPayMethod").value.trim();
+const cuenta = $("cmPayAccount").value.trim();
 const amountRaw = $("cmPayAmount").value.trim();
 const rateRaw = $("cmPayRate").value.trim();
 const tasa = Number(rateRaw);
@@ -1636,7 +1646,7 @@ if(error) error.textContent = "La moneda es demasiado larga.";
 return;
 }
 if(!metodo){
-if(error) error.textContent = "Indica la forma de pago (efectivo, transferencia, etc.).";
+if(error) error.textContent = "Indica la forma de pago (efectivo o transferencia).";
 $("cmPayMethod").focus();
 return;
 }
@@ -1644,8 +1654,18 @@ if(metodo.length > 60){
 if(error) error.textContent = "La forma de pago es demasiado larga.";
 return;
 }
+if(metodo === "Transferencia" && !cuenta){
+if(error) error.textContent = "Indica el número de cuenta de la transferencia.";
+$("cmPayAccount").focus();
+return;
+}
+if(cuenta.length > 120){
+if(error) error.textContent = "El número de cuenta es demasiado largo.";
+$("cmPayAccount").focus();
+return;
+}
 if(!Number.isFinite(tasa) || tasa <= 0 || tasa > 1000000){
-if(error) error.textContent = "Indica a cuánto se valoró el dólar (tasa de cambio mayor que cero).";
+if(error) error.textContent = "Indica la valoración en el mercado cambiario (mayor que cero).";
 $("cmPayRate").focus();
 return;
 }
@@ -1677,7 +1697,8 @@ p_metodo: metodo,
 p_monto: monto,
 p_referencia: referencia || null,
 p_nota: nota || null,
-p_tasa: tasa
+p_tasa: tasa,
+p_cuenta: cuenta || null
 }
 );
 cerrarPagoComision();
@@ -4427,7 +4448,10 @@ cerrarPagoComision();
 const element = $(id);
 if(element) element.addEventListener("change", function(){
 if(id === "cmPayCurrency") sincronizarTasaComision();
-else actualizarMontoComision();
+else {
+actualizarMontoComision();
+sincronizarCuentaComision();
+}
 });
 });
 const rateInput = $("cmPayRate");
