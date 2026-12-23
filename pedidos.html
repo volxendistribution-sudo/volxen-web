@@ -3,18 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Gestiona tu cuenta VOLXEN: datos personales, acceso, seguridad, preferencias, privacidad y eliminación de datos.">
+    <meta name="description" content="Tu cuenta VOLXEN: datos personales, acceso, seguridad, preferencias y privacidad.">
     <meta name="theme-color" content="#2E4A3F">
     <title>Mi cuenta - VOLXEN</title>
     <meta name="robots" content="noindex, follow">
     <meta property="og:title" content="Mi cuenta - VOLXEN">
-    <meta property="og:description" content="Gestiona tu cuenta VOLXEN: datos personales, acceso, seguridad y preferencias.">
+    <meta property="og:description" content="Tu cuenta VOLXEN: datos personales, acceso, seguridad y preferencias.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://volxen.com/pedidos.html">
     <meta property="og:image" content="https://volxen.com/logo.svg">
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="Mi cuenta - VOLXEN">
-    <meta name="twitter:description" content="Gestiona tu cuenta VOLXEN de forma segura.">
+    <meta name="twitter:description" content="Datos, seguridad y preferencias de tu cuenta VOLXEN.">
     <link rel="canonical" href="https://volxen.com/pedidos.html">
 
     <!-- Font Preloads -->
@@ -43,7 +43,7 @@
     <main id="main" class="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <section id="accountGuest" class="form-card account-panel" aria-labelledby="guestTitle" hidden>
             <h2 id="guestTitle">Tu cuenta</h2>
-            <p class="form-intro">Inicia sesión para gestionar los datos, la seguridad y las preferencias de tu cuenta.</p>
+            <p class="form-intro">Inicia sesión para ver y cambiar los datos, la seguridad y las preferencias de tu cuenta.</p>
             <div class="form-actions">
                 <a href="login.html?next=pedidos.html" class="btn-secondary">Iniciar sesión</a>
                 <a href="login.html?modo=registro&amp;next=pedidos.html" class="btn-primary">Crear cuenta</a>
@@ -80,7 +80,7 @@
             <div class="account-sections">
                 <section id="accountProfilePanel" class="account-section" role="tabpanel" aria-labelledby="accountTabProfile" data-account-panel="profile">
                     <h3 class="account-section-title" id="accountProfileTitle">Datos personales</h3>
-                    <p class="account-section-intro">Estos datos se guardan en tu cuenta y se usan para agilizar tus compras y la atención de tus pedidos.</p>
+                    <p class="account-section-intro">Guardamos estos datos en tu cuenta para que tus próximas compras sean más rápidas y podamos atender mejor tus pedidos.</p>
                     <form id="profileForm" class="account-form" novalidate>
                         <div class="auth-field">
                             <label for="profileName">Nombre</label>
@@ -103,7 +103,7 @@
 
                 <section id="accountAccessPanel" class="account-section" role="tabpanel" aria-labelledby="accountTabAccess" data-account-panel="access" hidden>
                     <h3 class="account-section-title" id="accountAccessTitle">Información de acceso</h3>
-                    <p class="account-section-intro">Consulta el correo y el método con el que accedes a tu cuenta. El correo de acceso no se edita desde aquí.</p>
+                    <p class="account-section-intro">Aquí puedes ver el correo y el método con el que entras a tu cuenta. El correo de acceso no se puede cambiar desde aquí.</p>
                     <dl class="account-facts">
                         <div class="account-fact">
                             <dt>Correo electrónico</dt>
@@ -129,7 +129,7 @@
 
                 <section id="accountSecurityPanel" class="account-section" role="tabpanel" aria-labelledby="accountTabSecurity" data-account-panel="security" hidden>
                     <h3 class="account-section-title" id="accountSecurityTitle">Seguridad</h3>
-                    <p class="account-section-intro">Cambia la contraseña de tu cuenta. Si no recuerdas la actual, cierra sesión y usa la recuperación de acceso.</p>
+                    <p class="account-section-intro">Cambia la contraseña de tu cuenta. Si no recuerdas la actual, cierra sesión y entra por «Recuperar acceso».</p>
                     <form id="passwordForm" class="account-form" novalidate>
                         <div class="auth-field">
                             <label for="newPassword">Nueva contraseña</label>
@@ -153,7 +153,7 @@
 
                 <section id="accountSettingsPanel" class="account-section" role="tabpanel" aria-labelledby="accountTabSettings" data-account-panel="settings" hidden>
                     <h3 class="account-section-title" id="accountSettingsTitle">Configuración</h3>
-                    <p class="account-section-intro">Seguridad de la cuenta, privacidad, documentos legales y restablecimiento de tus preferencias.</p>
+                    <p class="account-section-intro">Desde aquí puedes revisar la seguridad, la privacidad y los documentos legales, y restablecer tus preferencias.</p>
 
                     <div class="account-settings-block" aria-labelledby="secondPasswordSettingsTitle">
                         <h4 id="secondPasswordSettingsTitle">Segunda contraseña</h4>
@@ -163,7 +163,7 @@
 
                     <div class="account-settings-block account-privacy" aria-labelledby="privacyDataTitle">
                         <h4 id="privacyDataTitle">Privacidad y tus datos</h4>
-                        <p>Puedes solicitar la eliminación de los datos personales que tenemos de ti. Se conservarán un máximo de 30 días por seguridad antifraude y después se eliminarán de la base de datos.</p>
+                        <p>Puedes solicitar la eliminación de los datos personales que tenemos de ti. Los conservamos un máximo de 30 días por seguridad antifraude y después se eliminan de la base de datos.</p>
                         <p id="deleteDataStatus" class="account-notice" role="status" aria-live="polite">Comprobando tu estado…</p>
                         <button id="deleteDataOpen" class="account-logout" type="button">Solicitar eliminación de mis datos</button>
                     </div>
@@ -190,7 +190,7 @@
 
         <section id="trackCard" class="form-card">
             <h1>Consultar un pedido</h1>
-            <p class="form-intro">Consulta el estado de un pedido con el código que recibiste al confirmar la compra y su código de seguimiento.</p>
+            <p class="form-intro">Para ver el estado de un pedido, escribe el código que recibiste al confirmar la compra y el código de seguimiento.</p>
             <form id="trackForm" novalidate>
                 <div class="field">
                     <label for="tc">Código del pedido</label>

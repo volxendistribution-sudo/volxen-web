@@ -340,7 +340,7 @@ if (loginForm) {
 
         if (!validEmail(email)) {
             markInvalid(loginEmail, true);
-            setError(loginError, "Introduce un correo electrónico válido.");
+            setError(loginError, "Escribe un correo electrónico válido.");
             invalid = true;
         } else {
             markInvalid(loginEmail, false);
@@ -348,7 +348,7 @@ if (loginForm) {
 
         if (!password) {
             markInvalid(loginPassword, true);
-            if (!invalid) setError(loginError, "Introduce tu contraseña.");
+            if (!invalid) setError(loginError, "Escribe tu contraseña.");
             invalid = true;
         } else {
             markInvalid(loginPassword, false);
@@ -405,7 +405,7 @@ if (registerForm) {
 
         if (!validEmail(email)) {
             markInvalid(registerEmail, true);
-            setError(registerError, "Introduce un correo electrónico válido.");
+            setError(registerError, "Escribe un correo electrónico válido.");
             invalid = true;
         } else {
             markInvalid(registerEmail, false);
@@ -484,7 +484,7 @@ document.addEventListener("click", async function (event) {
 
     const enabled = await VXAUTH.providerEnabled(provider);
     if (enabled === false) {
-        setError(errorBox, "El acceso con " + label + " todavía no está configurado. Puedes entrar con tu correo y contraseña.");
+        setError(errorBox, "Todavía no está configurado el acceso con " + label + ". Puedes entrar con tu correo y contraseña.");
         return;
     }
 

@@ -352,7 +352,7 @@ async function initAccount() {
             deleteOpen.disabled = true;
             deleteOpen.textContent = "Datos eliminados";
         } else {
-            deleteStatus.textContent = "Tu última solicitud fue cancelada. Puedes volver a solicitarlo.";
+            deleteStatus.textContent = "Tu última solicitud fue cancelada. Puedes volver a pedirla.";
         }
     }
 

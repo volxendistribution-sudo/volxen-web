@@ -213,7 +213,7 @@ if (requestForm) {
         const email = emailInput ? emailInput.value.trim().toLowerCase() : "";
         if (!validEmail(email)) {
             markInvalid(emailInput, true);
-            setError(requestError, "Introduce un correo electrónico válido.");
+            setError(requestError, "Escribe un correo electrónico válido.");
             return;
         }
         markInvalid(emailInput, false);
@@ -246,7 +246,7 @@ if (codeForm) {
         const code = codeInput ? codeInput.value.replace(/\D/g, "") : "";
         if (code.length !== 6) {
             markInvalid(codeInput, true);
-            setError(codeError, "Introduce el código de 6 dígitos que recibiste.");
+            setError(codeError, "Escribe el código de 6 dígitos que recibiste.");
             return;
         }
         markInvalid(codeInput, false);

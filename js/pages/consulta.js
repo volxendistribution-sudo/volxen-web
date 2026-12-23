@@ -238,7 +238,7 @@ export async function initConsulta() {
             if (codeValue) codeValue.textContent = code;
             if (okNote) okNote.textContent = session
                 ? "La consulta ya aparece en tu historial. Aquí podrás ver si fue atendida."
-                : "Guarda el código y consulta el estado con tu correo o teléfono.";
+                : "Guarde el código y consulte el estado con su correo o teléfono.";
             if (verHistory) verHistory.hidden = !session;
 
             if (card) card.classList.add("hidden");
@@ -284,7 +284,7 @@ export async function initConsulta() {
                     throw new Error((result.body && (result.body.message || result.body.error)) || "No se pudo consultar la consulta.");
                 }
                 if (!result.body) {
-                    if (lookupError) lookupError.textContent = "No encontramos una consulta con ese código y contacto. Revisa los datos.";
+                    if (lookupError) lookupError.textContent = "No encontramos una consulta con ese código y contacto. Revise los datos.";
                     return;
                 }
                 if (lookupResult) {

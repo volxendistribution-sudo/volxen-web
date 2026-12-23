@@ -104,7 +104,7 @@ export async function initCatalogo() {
         if (sub) {
             if (c0) sub.textContent = "Productos de " + VX.cn(c0) + ".";
             else if (qv) sub.textContent = "Resultados para “" + qv + "”.";
-            else sub.textContent = "Precios fijos, especificaciones claras y garantía por escrito. La mensajería y el horario de entrega se coordinan con su asesor.";
+            else sub.textContent = "Precios fijos y garantía por escrito en cada producto. La mensajería y el horario se coordinan con su asesor.";
         }
         VX.obs();
     }
