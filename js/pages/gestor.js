@@ -1430,7 +1430,7 @@
             if (ids.length) {
                 try {
                     const list = ids.map(function (value) { return encodeURIComponent(value); }).join(",");
-                    const products = await VXAUTH.rest("/productos?select=id,nombre,precio_usd&id=in.(" + list + ")");
+                    const products = await VXAUTH.rest("/productos_publicos?select=id,nombre,precio_usd&id=in.(" + list + ")");
                     (Array.isArray(products) ? products : []).forEach(function (product) {
                         state.offerProducts[String(product.id)] = product;
                     });

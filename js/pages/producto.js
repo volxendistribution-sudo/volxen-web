@@ -180,10 +180,10 @@ export async function initProducto() {
                     var price = VX.pr(rp);
                     return '<a class="pdp-suggest-card" href="producto.html?id=' + encodeURIComponent(rp.id) + '">' +
                         '<div class="pdp-suggest-img">' + (src ? '<img src="' + VX.esc(src) + '" alt="' + VX.esc(rp.nombre) + '" loading="lazy">' : '<i class="fa-solid fa-box" aria-hidden="true"></i>') + '</div>' +
-                        '<div class="pdp-suggest-body"><span class="pdp-suggest-cat">' + VX.cn(rp.categoria_id) + '</span><h3 class="pdp-suggest-title">' + VX.esc(rp.nombre) + '</h3><div class="pdp-suggest-price"><b>' + VX.fm(price) + '</b></div></div>' +
+                        '<div class="pdp-suggest-body"><span class="pdp-suggest-cat">' + VX.esc(VX.cn(rp.categoria_id)) + '</span><h3 class="pdp-suggest-title">' + VX.esc(rp.nombre) + '</h3><div class="pdp-suggest-price"><b>' + VX.fm(price) + '</b></div></div>' +
                         '</a>';
                 }).join("");
-                host.insertAdjacentHTML("afterend", '<section class="pdp-suggestions" aria-labelledby="pdpSuggestTitle"><div class="pdp-suggest-head"><h2 id="pdpSuggestTitle">También te puede interesar</h2></div><div class="pdp-suggest-track" role="list" aria-label="Productos sugeridos">' + items + '</div></section>');
+                host.insertAdjacentHTML("afterend", '<section class="pdp-suggestions" aria-labelledby="pdpSuggestTitle"><div class="pdp-suggest-head"><h2 id="pdpSuggestTitle">También le puede interesar</h2></div><div class="pdp-suggest-track" role="list" aria-label="Productos sugeridos">' + items + '</div></section>');
             }
         }
     }
