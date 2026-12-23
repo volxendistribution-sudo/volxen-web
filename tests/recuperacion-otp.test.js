@@ -62,19 +62,20 @@ test("la configuración de Supabase aplica el flujo OTP y la política de contra
     assert.match(script, /rate_limit_email_sent: 30/);
 });
 
-test("la configuración usa la URL real y las redirecciones de las páginas", () => {
+test("la configuración usa la URL real y conserva la dirección antigua", () => {
     const script = read("scripts/configure-supabase-auth.mjs");
 
+    assert.match(script, /https:\/\/volxen\.volxen-distribution\.workers\.dev/);
     assert.match(script, /https:\/\/volxen-tienda\.volxen-distribution\.workers\.dev/);
     assert.match(script, /defaultRedirects/);
     assert.match(script, /\/recuperar\.html/);
     assert.match(script, /\/pedidos\.html/);
 });
 
-test("el proyecto de Cloudflare y el deploy apuntan a volxen-tienda", () => {
+test("el proyecto de Cloudflare y el deploy apuntan a volxen", () => {
     const wrangler = read("wrangler.jsonc");
     const pkg = read("package.json");
 
-    assert.match(wrangler, /"name": "volxen-tienda"/);
-    assert.match(pkg, /wrangler deploy --name volxen-tienda/);
+    assert.match(wrangler, /"name": "volxen"/);
+    assert.match(pkg, /wrangler deploy --name volxen/);
 });

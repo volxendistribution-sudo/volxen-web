@@ -2,7 +2,8 @@ import { readFile } from "node:fs/promises";
 
 const token = process.env.SUPABASE_ACCESS_TOKEN;
 const ref = process.env.SUPABASE_PROJECT_REF || "zyszkujnpbievjapsuyy";
-const siteUrl = String(process.env.SITE_URL || "https://volxen-tienda.volxen-distribution.workers.dev").replace(/\/+$/, "");
+const siteUrl = String(process.env.SITE_URL || "https://volxen.volxen-distribution.workers.dev").replace(/\/+$/, "");
+const legacySiteUrl = "https://volxen-tienda.volxen-distribution.workers.dev";
 const pagePaths = [
     "",
     "/login.html",
@@ -18,6 +19,7 @@ const pagePaths = [
 ];
 const defaultRedirects = [
     ...pagePaths.map((page) => siteUrl + page),
+    ...pagePaths.map((page) => legacySiteUrl + page),
     ...pagePaths.map((page) => "http://localhost:3000" + page)
 ].join(",");
 const extraRedirects = String(process.env.EXTRA_REDIRECTS || defaultRedirects)

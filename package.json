@@ -18,7 +18,7 @@
     "lint": "npm run lint:css && npm run lint:js",
     "typecheck": "echo \"No TypeScript configured\" && exit 0",
     "predeploy": "npm run build && npm run lint",
-    "deploy": "wrangler deploy --name volxen-tienda",
+    "deploy": "wrangler deploy --name volxen",
     "preview": "wrangler dev",
     "test": "node --test",
     "auth:configure": "node scripts/configure-supabase-auth.mjs"
