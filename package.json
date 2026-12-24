@@ -21,6 +21,7 @@
     "deploy": "wrangler deploy --name volxen-tienda",
     "preview": "wrangler dev",
     "test": "node --test",
+    "test:e2e": "playwright test",
     "auth:configure": "node scripts/configure-supabase-auth.mjs"
   },
   "repository": {
@@ -35,6 +36,7 @@
   },
   "homepage": "https://github.com/volxendistribution-sudo/volxen-web#readme",
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "autoprefixer": "^10.6.1",
     "cssnano": "^9.8.0",
     "postcss": "^8.5.30",

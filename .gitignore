@@ -24,3 +24,8 @@ Thumbs.db
 
 # Artefactos generados en runtime (QR de garantias)
 garantias/
+
+# Playwright
+test-results/
+playwright-report/
+blob-report/
