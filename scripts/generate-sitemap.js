@@ -8,7 +8,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const BASE_URL = 'https://volxen.com';
+const BASE_URL = 'https://volxen-tienda.volxen-distribution.workers.dev';
 const SUPABASE_URL = 'https://zyszkujnpbievjapsuyy.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_DZXsStzrMhh0wen8Cvh_Nw_K1ckciJa';
 

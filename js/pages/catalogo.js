@@ -26,7 +26,7 @@ export async function initCatalogo() {
         VX.setPageMeta({
             title: categoryName ? "Catálogo de " + categoryName + " - VOLXEN" : defaultMeta.title,
             description: categoryName ? "Productos de " + categoryName + " disponibles en VOLXEN. Precio fijo, garantía por escrito y entrega coordinada en La Habana." : defaultMeta.description,
-            url: "https://volxen.com/catalogo.html" + (c0 ? "?cat=" + encodeURIComponent(c0) : "")
+            url: "https://volxen-tienda.volxen-distribution.workers.dev/catalogo.html" + (c0 ? "?cat=" + encodeURIComponent(c0) : "")
         });
     }
 

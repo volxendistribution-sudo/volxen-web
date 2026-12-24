@@ -28,7 +28,7 @@ test("las páginas públicas tienen título único y canónica propia", () => {
     PUBLIC_PAGES.forEach((page) => {
         const html = read(page);
         const title = html.match(/<title>([^<]+)<\/title>/);
-        const canonical = html.match(/<link rel="canonical" href="https:\/\/volxen\.com\/([^"]*)">/);
+        const canonical = html.match(/<link rel="canonical" href="https:\/\/volxen-tienda\.volxen-distribution\.workers\.dev\/([^"]*)">/);
 
         assert.ok(title && title[1].trim(), `falta <title> en ${page}`);
         assert.ok(!titles.has(title[1]), `título duplicado en ${page}: ${title[1]}`);
@@ -45,7 +45,7 @@ test("las páginas transaccionales quedan fuera del sitemap y marcadas noindex",
     ["carrito.html", "checkout.html", "pedidos.html"].forEach((page) => {
         const html = read(page);
         assert.match(html, /<meta name="robots" content="noindex, follow">/, page);
-        assert.doesNotMatch(sitemap, new RegExp(`<loc>https://volxen\\.com/${page.replace(".", "\\.")}</loc>`), page);
+        assert.doesNotMatch(sitemap, new RegExp(`<loc>https://volxen-tienda\\.volxen-distribution\\.workers\\.dev/${page.replace(".", "\\.")}</loc>`), page);
         assert.match(headers, new RegExp(`/${page.replace(".", "\\.")}\\s*\\n\\s+X-Robots-Tag: noindex`), page);
     });
 });

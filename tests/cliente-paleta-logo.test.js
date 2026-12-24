@@ -30,7 +30,7 @@ test("la tienda usa el logo oficial en claro y su negativo en superficies oscura
     assert.match(core, /src="logo-negativo\.svg"/);
     assert.doesNotMatch(core, /logo-light\.svg/);
     assert.match(home, /src="logo-negativo\.svg"/);
-    assert.match(home, /"logo": "https:\/\/volxen\.com\/logo\.svg"/);
+    assert.match(home, /"logo": "https:\/\/volxen-tienda\.volxen-distribution\.workers\.dev\/logo\.svg"/);
     assert.match(home, /<meta name="theme-color" content="#2E4A3F">/);
     assert.match(pkg, /logo\.svg logo-negativo\.svg/);
 });

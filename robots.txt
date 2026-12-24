@@ -1,7 +1,7 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://volxen.com/sitemap.xml
+Sitemap: https://volxen-tienda.volxen-distribution.workers.dev/sitemap.xml
 
 # Disallow private/admin areas
 Disallow: /admin.html

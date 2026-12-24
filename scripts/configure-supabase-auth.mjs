@@ -2,8 +2,8 @@ import { readFile } from "node:fs/promises";
 
 const token = process.env.SUPABASE_ACCESS_TOKEN;
 const ref = process.env.SUPABASE_PROJECT_REF || "zyszkujnpbievjapsuyy";
-const siteUrl = String(process.env.SITE_URL || "https://volxen.com").replace(/\/+$/, "");
 const officialSiteUrl = "https://volxen-tienda.volxen-distribution.workers.dev";
+const siteUrl = String(process.env.SITE_URL || officialSiteUrl).replace(/\/+$/, "");
 const legacySiteUrl = "https://volxen.volxen-distribution.workers.dev";
 const pagePaths = [
     "",

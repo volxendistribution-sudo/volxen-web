@@ -41,7 +41,7 @@ export async function initProducto() {
     }
 
     var ims = VX.ft(p), mq = 1;
-    var pageUrl = "https://volxen.com/producto.html?id=" + encodeURIComponent(p.id);
+    var pageUrl = "https://volxen-tienda.volxen-distribution.workers.dev/producto.html?id=" + encodeURIComponent(p.id);
     var pageDescription = p.descripcion || ("Compre " + p.nombre + " en VOLXEN con precio fijo, garantía por escrito y entrega coordinada en La Habana.");
     VX.setPageMeta({
         title: p.nombre + " - VOLXEN",

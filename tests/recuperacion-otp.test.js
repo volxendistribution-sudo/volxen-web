@@ -62,11 +62,11 @@ test("la configuración de Supabase aplica el flujo OTP y la política de contra
     assert.match(script, /rate_limit_email_sent: 30/);
 });
 
-test("la configuración usa el dominio principal y conserva las URLs de Workers", () => {
+test("la configuración usa la URL oficial y conserva las URLs de Workers", () => {
     const script = read("scripts/configure-supabase-auth.mjs");
 
-    assert.match(script, /https:\/\/volxen\.com/);
     assert.match(script, /https:\/\/volxen-tienda\.volxen-distribution\.workers\.dev/);
+    assert.doesNotMatch(script, /volxen\.com/);
     assert.match(script, /https:\/\/volxen\.volxen-distribution\.workers\.dev/);
     assert.match(script, /defaultRedirects/);
     assert.match(script, /\/recuperar\.html/);

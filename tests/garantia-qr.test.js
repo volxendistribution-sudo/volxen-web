@@ -58,7 +58,7 @@ test("el QR se genera con el enlace de garantía y el generador vendorizado", ()
     delete require.cache[require.resolve(path.join(ROOT, "js/vendor/qrcode-generator.js"))];
     const QRCode = require(path.join(ROOT, "js/vendor/qrcode-generator.js"));
     const code = new QRCode(0, QRCode.ErrorCorrectLevel.M);
-    code.addData("https://volxen.com/garantia.html#g=" + "a".repeat(64));
+    code.addData("https://volxen-tienda.volxen-distribution.workers.dev/garantia.html#g=" + "a".repeat(64));
     code.make();
     assert.ok(code.getModuleCount() >= 21);
     assert.equal(typeof code.isDark(0, 0), "boolean");
