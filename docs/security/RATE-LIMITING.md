@@ -43,9 +43,18 @@ Turnstile necesita verificación del token en el servidor. En una app estática 
 Pasos:
 
 1. Crear un site key y un secret key en Cloudflare Turnstile.
-2. Añadir el widget en `checkout.html` y `consulta.html` y enviar el token junto al payload.
-3. Verificar el token en servidor antes de insertar el pedido o la consulta.
+2. Añadir el widget en `checkout.html`, `consulta.html` y `login.html` (acceso y registro).
+3. Verificar el token en servidor antes de completar el envío.
 4. No poner nunca el secret key en archivos cliente.
+
+Implementación actual:
+
+- `js/anti-bot.js` renderiza Turnstile visible (`appearance: always`) en los contenedores `[data-vx-turnstile]` y llama a `POST /api/turnstile/verify` antes de enviar.
+- `worker/index.mjs` valida el token contra `siteverify` usando el secreto `TURNSTILE_SECRET_KEY` del Worker.
+- Si `siteverify` acepta el token, el Worker firma una prueba temporal `x-vx-turnstile` con `TURNSTILE_PROOF_SECRET`; el cliente la envía en las escrituras a Supabase.
+- La migración `20261224090000_turnstile_server.sql` crea `turnstile_config`, `vx_turnstile_prueba_valida` y `vx_turnstile_exigir`. Cuando `turnstile_config.activo` es `true`, `vx_bot_exigir` exige una prueba válida además del PoW `x-vx-bot`; la prueba caduca a los 180 segundos y solo puede generarla el Worker tras superar Turnstile.
+- El secreto de firma se guarda como secret del Worker (`TURNSTILE_PROOF_SECRET`) y en `turnstile_config.secreto`, que tiene RLS y permisos revocados para `anon`/`authenticated`. Ambos valores deben coincidir.
+- El reto PoW (`x-vx-bot`) y los límites de la base siguen activos como segunda capa.
 
 ### 3. Límites dentro de las RPC (defensa en profundidad)
 
@@ -59,6 +68,5 @@ En las funciones SQL se pueden añadir controles baratos:
 ## Pendiente
 
 - Configurar las reglas reales de Cloudflare/Supabase (no viven en el repositorio).
-- Decidir si se implanta Turnstile y quién custodia el secret.
 - Ajustar umbrales con datos reales de tráfico.
 - Probar el flujo completo contra un entorno de pruebas antes de producción.

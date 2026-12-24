@@ -190,7 +190,15 @@ export async function initConsulta() {
             if (!puedeEnviar()) return;
 
             if (err) err.textContent = "";
-            if (sub) { sub.disabled = true; sub.textContent = "Enviando…"; }
+            if (sub) { sub.disabled = true; sub.textContent = "Verificando…"; }
+            try {
+                if (window.VXANTIBOT && window.VXANTIBOT.verifyTurnstile) await window.VXANTIBOT.verifyTurnstile(form);
+            } catch (verificationError) {
+                if (err) err.textContent = verificationError && verificationError.message ? verificationError.message : "No se pudo completar la verificación de seguridad. Inténtalo de nuevo.";
+                if (sub) { sub.disabled = false; sub.textContent = "Enviar"; }
+                return;
+            }
+            if (sub) sub.textContent = "Enviando…";
 
             var token = "";
             try {

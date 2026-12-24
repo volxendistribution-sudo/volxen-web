@@ -40,6 +40,17 @@ let mode = params.get("modo") === "registro" || params.get("registro") === "1" ?
 let switching = false;
 let secondStep = false;
 
+async function turnstileTokenFor(form) {
+    if (!window.VXANTIBOT || !window.VXANTIBOT.getTurnstileToken) return "";
+    return await window.VXANTIBOT.getTurnstileToken(form);
+}
+
+function resetTurnstile(form) {
+    if (window.VXANTIBOT && window.VXANTIBOT.resetTurnstile) {
+        window.VXANTIBOT.resetTurnstile(form);
+    }
+}
+
 function showSecondStep(message) {
     secondStep = true;
     if (loginView) loginView.hidden = false;
@@ -367,12 +378,23 @@ if (loginForm) {
 
         if (invalid) return;
 
+        let captchaToken = "";
+        if (!secondStep) {
+            setBusy(loginButton, true, "Iniciar sesión", "Verificando…");
+            try {
+                captchaToken = await turnstileTokenFor(loginForm);
+            } catch (error) {
+                setError(loginError, error && error.message ? error.message : "No se pudo completar la verificación de seguridad. Inténtalo de nuevo.");
+                setBusy(loginButton, false, "Iniciar sesión", "Verificando…");
+                return;
+            }
+        }
         setBusy(loginButton, true, secondStep ? "Verificar y entrar" : "Iniciar sesión", secondStep ? "Verificando…" : "Iniciando sesión…");
         try {
             if (secondStep) {
                 await VXAUTH.confirmSecond(secondPassword);
             } else {
-                await VXAUTH.signIn(email, password, secondPassword);
+                await VXAUTH.signIn(email, password, secondPassword, captchaToken);
             }
             location.replace(next);
         } catch (error) {
@@ -388,6 +410,8 @@ if (loginForm) {
             }
             setError(loginError, error.message);
             setBusy(loginButton, false, secondStep ? "Verificar y entrar" : "Iniciar sesión", secondStep ? "Verificando…" : "Iniciando sesión…");
+        } finally {
+            if (!secondStep) resetTurnstile(loginForm);
         }
     });
 }
@@ -435,12 +459,21 @@ if (registerForm) {
             return;
         }
 
+        setBusy(registerButton, true, "Crear cuenta", "Verificando…");
+        let captchaToken = "";
+        try {
+            captchaToken = await turnstileTokenFor(registerForm);
+        } catch (error) {
+            setError(registerError, error && error.message ? error.message : "No se pudo completar la verificación de seguridad. Inténtalo de nuevo.");
+            setBusy(registerButton, false, "Crear cuenta", "Creando cuenta…");
+            return;
+        }
         setBusy(registerButton, true, "Crear cuenta", "Creando cuenta…");
         try {
             const redirect = new URL("login.html", location.href);
             redirect.searchParams.set("registered", "1");
             if (next) redirect.searchParams.set("next", next);
-            const result = await VXAUTH.signUp(email, password, redirect.href);
+            const result = await VXAUTH.signUp(email, password, redirect.href, captchaToken);
             if (result.needsConfirmation) {
                 if (registerPassword) registerPassword.value = "";
                 if (registerConfirm) registerConfirm.value = "";
@@ -452,6 +485,8 @@ if (registerForm) {
             markInvalid(registerEmail, true);
             setError(registerError, error.message);
             setBusy(registerButton, false, "Crear cuenta", "Creando cuenta…");
+        } finally {
+            resetTurnstile(registerForm);
         }
     });
 }

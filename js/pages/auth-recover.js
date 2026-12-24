@@ -20,6 +20,7 @@ const confirmInput = $("newPasswordConfirm");
 const requestError = $("recoverError");
 const codeError = $("codeError");
 const updateError = $("updateError");
+const turnstileContainer = $("recoverTurnstile");
 
 const ATTEMPT_KEY = "vx_recuperacion_intentos";
 const MAX_CODE_ATTEMPTS = 5;
@@ -161,16 +162,40 @@ function recoveryErrorMessage(error) {
     if (error && error.status === 429) {
         return "Se alcanzó el límite de envío de correos. Espera una hora antes de volver a intentarlo.";
     }
+    if (error && (error.code === "captcha_failed" || /verificación de seguridad|captcha/i.test(String(error.message || "")))) {
+        return error.message || "No pudimos completar la verificación de seguridad. Recarga la página e inténtalo de nuevo.";
+    }
     return "No pudimos enviar el código en este momento. Revisa tu conexión e inténtalo de nuevo.";
 }
 
+function resetRecoveryTurnstile() {
+    if (window.VXANTIBOT && window.VXANTIBOT.resetTurnstile && turnstileContainer) {
+        window.VXANTIBOT.resetTurnstile(turnstileContainer);
+    }
+}
+
+async function getRecoveryCaptchaToken() {
+    if (!window.VXANTIBOT || !window.VXANTIBOT.getTurnstileToken) return "";
+    return await window.VXANTIBOT.getTurnstileToken(turnstileContainer);
+}
+
 async function requestRecoveryCode() {
+    let captchaToken = "";
     try {
-        await VXAUTH.recover(recoveryEmail, recoveryRedirect());
+        captchaToken = await getRecoveryCaptchaToken();
+    } catch (error) {
+        resetRecoveryTurnstile();
+        throw error;
+    }
+    try {
+        await VXAUTH.recover(recoveryEmail, recoveryRedirect(), captchaToken);
     } catch (error) {
         const status = Number(error && error.status);
-        if (status === 400 || status === 422) return;
+        const code = String((error && error.code) || "");
+        if ((status === 400 || status === 422) && code !== "captcha_failed") return;
         throw error;
+    } finally {
+        resetRecoveryTurnstile();
     }
 }
 

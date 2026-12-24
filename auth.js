@@ -253,6 +253,9 @@
         if (/provider is not enabled|provider not enabled/.test(code) || /provider is not enabled/i.test(raw)) {
             return "Este método de acceso todavía no está configurado.";
         }
+        if (/captcha_failed/.test(code) || /captcha protection/i.test(raw)) {
+            return "No pudimos completar la verificación de seguridad. Recarga la página e inténtalo de nuevo.";
+        }
         if (/access_denied/.test(code) || /access_denied/i.test(raw)) {
             return "Has cancelado el acceso. Puedes intentarlo de nuevo cuando quieras.";
         }
@@ -306,6 +309,14 @@
     function withRedirect(path, redirectTo) {
         if (!redirectTo) return path;
         return path + (path.indexOf("?") === -1 ? "?" : "&") + "redirect_to=" + encodeURIComponent(redirectTo);
+    }
+
+    function withCaptcha(body, captchaToken) {
+        const token = String(captchaToken || "").trim();
+        if (!token) return body;
+        return Object.assign({}, body, {
+            gotrue_meta_security: { captcha_token: token }
+        });
     }
 
     let refreshing = null;
@@ -398,10 +409,10 @@
         }
     }
 
-    async function signIn(email, password, secondPassword) {
+    async function signIn(email, password, secondPassword, captchaToken) {
         const data = await authRequest("/token?grant_type=password", {
             method: "POST",
-            body: { email: email, password: password }
+            body: withCaptcha({ email: email, password: password }, captchaToken)
         });
         const session = normalizeSession(data);
         if (await secondRequired(session)) {
@@ -428,10 +439,10 @@
         return hydrateRole(saveSession(pending));
     }
 
-    async function signUp(email, password, redirectTo) {
+    async function signUp(email, password, redirectTo, captchaToken) {
         const data = await authRequest(withRedirect("/signup", redirectTo), {
             method: "POST",
-            body: { email: email, password: password }
+            body: withCaptcha({ email: email, password: password }, captchaToken)
         });
         if (data && data.access_token) {
             const session = await hydrateRole(saveSession(normalizeSession(data)));
@@ -440,10 +451,10 @@
         return { needsConfirmation: true, session: null };
     }
 
-    async function recover(email, redirectTo) {
+    async function recover(email, redirectTo, captchaToken) {
         await authRequest(withRedirect("/recover", redirectTo), {
             method: "POST",
-            body: { email: email }
+            body: withCaptcha({ email: email }, captchaToken)
         });
     }
 

@@ -60,7 +60,7 @@ test("el login guarda la sesión pendiente y pide la segunda contraseña", () =>
     const module = read("js/pages/second-password.js");
 
     assert.match(auth, /vx_segunda_pendiente/);
-    assert.match(auth, /async function signIn\(email, password, secondPassword\)/);
+    assert.match(auth, /async function signIn\(email, password, secondPassword(?:, captchaToken)?\)/);
     assert.match(auth, /second_password_required/);
     assert.match(auth, /async function confirmSecond\(password\)/);
     assert.match(auth, /clearPendingSecond/);

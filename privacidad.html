@@ -25,7 +25,7 @@
         <article class="form-card space-y-6" aria-labelledby="legalTitle">
             <p class="ey">Legal</p>
             <h1 id="legalTitle">Política de privacidad</h1>
-            <p class="form-intro">Esta política explica qué datos trata VOLXEN, para qué, durante cuánto tiempo y cómo puedes ejercer tus derechos. Última actualización: 21 de diciembre de 2026.</p>
+            <p class="form-intro">Esta política explica qué datos trata VOLXEN, para qué, durante cuánto tiempo y cómo puedes ejercer tus derechos. Última actualización: 24 de diciembre de 2026.</p>
 
             <section class="space-y-4" aria-labelledby="responsable">
                 <h2 id="responsable">1. Responsable</h2>
@@ -42,6 +42,7 @@
                     <p><b>Garantías y entregas.</b> Datos del pedido necesarios para verificar la garantía, coordinar la entrega y conciliar el pago.</p>
                     <p><b>Pagos.</b> El pago se realiza contra entrega en USD, EUR, CUP o mediante Zelle, según se acuerde con el asesor. Podemos recibir el nombre y el correo o teléfono asociados al pago para conciliarlo; no almacenamos datos de tarjetas.</p>
                     <p><b>Datos técnicos y analítica.</b> Usamos Cloudflare Web Analytics para obtener métricas agregadas de tráfico y rendimiento (páginas vistas, procedencia, país, dispositivo y tiempos de carga). Cloudflare Web Analytics no usa cookies ni almacenamiento local y no recibe los datos que escribes en formularios, pedidos o cuentas. Esta medición se basa en el interés legítimo de VOLXEN en conocer el uso de la web y mejorar su funcionamiento; no se usa para publicidad ni para crear perfiles.</p>
+                    <p><b>Verificación anti-bot.</b> En los formularios de pedido, consulta y acceso cargamos Cloudflare Turnstile para distinguir personas de bots. Cloudflare recibe datos técnicos de la conexión (como IP y características del navegador) para realizar esa comprobación y puede usar cookies técnicas necesarias; no se usa para publicidad ni para crear perfiles.</p>
                 </div>
             </section>
 
@@ -55,6 +56,7 @@
                     <p><b>Garantías y devoluciones.</b> Ejecución del contrato y cumplimiento de obligaciones legales.</p>
                     <p><b>Comunicaciones comerciales.</b> Solo si las enviamos, con consentimiento y posibilidad de darte de baja en cualquier momento.</p>
                     <p><b>Seguridad y prevención de abusos.</b> Interés legítimo en proteger la web, los datos y a los usuarios.</p>
+                    <p><b>Verificación anti-bot.</b> Interés legítimo en comprobar que los envíos de los formularios proceden de personas y prevenir abusos automatizados mediante Cloudflare Turnstile.</p>
                     <p><b>Analítica agregada.</b> Interés legítimo en medir el uso y rendimiento de la web mediante Cloudflare Web Analytics, sin cookies ni perfilado publicitario.</p>
                     <p><b>Cumplimiento legal y contable.</b> Obligación legal aplicable.</p>
                     <p><b>Canales.</b> Atendemos por WhatsApp, Facebook, Instagram y la web. Usar esos canales no implica que cedamos tus datos a esas plataformas, salvo que tú decidas comunicarte por ellas.</p>
@@ -86,6 +88,7 @@
                     <p><b>volxen-prefs</b>: preferencias de tema, fuente, tamaño de texto e idioma.</p>
                     <p><b>vx_gestor_notif_ocultas_&lt;id&gt;</b>: notificaciones ocultas del gestor.</p>
                     <p><b>vx_envio_pedido</b> y <b>vx_envio_consulta</b>: marcas temporales para limitar envíos repetidos de formularios.</p>
+                    <p><b>vx_bot_token</b>: token temporal de la sesión para la verificación anti-bot de los formularios.</p>
                 </div>
                 <p>Puedes borrar estos datos desde tu navegador o desde el propio sitio. Cloudflare Web Analytics no añade cookies ni claves de almacenamiento local; no se usan píxeles publicitarios.</p>
             </section>
@@ -107,7 +110,7 @@
                 <h2 id="terceros">7. Servicios de terceros</h2>
                 <div class="space-y-2">
                     <p><b>Almacenes registrados y entrega.</b> VOLXEN comercializa productos de almacenes registrados y con licencia; no fabrica ni almacena mercancía propia. Para preparar y entregar el pedido, el almacén y la mensajería pueden recibir solo los datos necesarios (producto, nombre, dirección y teléfono del destinatario).</p>
-                    <p><b>Supabase</b>: base de datos y autenticación. <b>Cloudflare</b>: alojamiento, entrega del sitio y analítica agregada mediante Cloudflare Web Analytics.</p>
+                    <p><b>Supabase</b>: base de datos y autenticación. <b>Cloudflare</b>: alojamiento, entrega del sitio, analítica agregada mediante Cloudflare Web Analytics y verificación anti-bot mediante Cloudflare Turnstile en los formularios.</p>
                     <p><b>cdnjs / Font Awesome</b>: recursos estáticos cargados desde un servicio externo.</p>
                     <p><b>WhatsApp, Facebook e Instagram (Meta)</b>: canales de atención y comunicación. Si nos escribes por esas plataformas, el tratamiento también se rige por sus propias políticas.</p>
                     <p><b>Zelle</b>: servicio de pago, cuando se utilice. Solo se comparte lo necesario para conciliar el pago.</p>

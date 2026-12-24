@@ -25,7 +25,7 @@
         <article class="form-card space-y-6" aria-labelledby="legalTitle">
             <p class="ey">Legal</p>
             <h1 id="legalTitle">Cookies y almacenamiento</h1>
-            <p class="form-intro">Esta página explica qué guarda VOLXEN en tu navegador, para qué y cómo borrarlo. Última actualización: 21 de diciembre de 2026.</p>
+            <p class="form-intro">Esta página explica qué guarda VOLXEN en tu navegador, para qué y cómo borrarlo. Última actualización: 24 de diciembre de 2026.</p>
 
             <section class="space-y-4" aria-labelledby="que-son">
                 <h2 id="que-son">1. Qué son las cookies y el almacenamiento local</h2>
@@ -52,6 +52,7 @@
                     <p><b>volxen-prefs</b>: preferencias de tema, fuente, tamaño de texto e idioma.</p>
                     <p><b>vx_gestor_notif_ocultas_&lt;id&gt;</b>: notificaciones ocultas del gestor.</p>
                     <p><b>vx_envio_pedido</b> y <b>vx_envio_consulta</b>: marcas temporales para limitar envíos repetidos de formularios.</p>
+                    <p><b>vx_bot_token</b>: token temporal de la sesión para la verificación anti-bot de los formularios.</p>
                 </div>
                 <p>Estos datos permanecen en tu dispositivo hasta que los borras desde el navegador o desde el propio sitio. No son cookies y no se envían automáticamente al servidor.</p>
             </section>
@@ -59,7 +60,8 @@
             <section class="space-y-4" aria-labelledby="terceros">
                 <h2 id="terceros">4. Cookies y servicios de terceros</h2>
                 <div class="space-y-2">
-                    <p><b>Supabase</b>: base de datos y autenticación. <b>Cloudflare</b>: alojamiento, entrega del sitio y analítica agregada mediante Cloudflare Web Analytics.</p>
+                    <p><b>Supabase</b>: base de datos y autenticación. <b>Cloudflare</b>: alojamiento, entrega del sitio, analítica agregada mediante Cloudflare Web Analytics y verificación anti-bot mediante Cloudflare Turnstile en los formularios.</p>
+                    <p><b>Cloudflare Turnstile</b>: puede cargar recursos y cookies técnicas necesarias de Cloudflare para comprobar que la interacción en los formularios procede de una persona; no se usa para publicidad ni para crear perfiles.</p>
                     <p><b>cdnjs / Font Awesome</b>: recursos estáticos cargados desde un servicio externo.</p>
                     <p><b>WhatsApp, Facebook e Instagram (Meta)</b>: canales de atención. Si los usas, se rigen por sus propias políticas.</p>
                     <p><b>Zelle</b>: servicio de pago.</p>

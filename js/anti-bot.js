@@ -4,9 +4,22 @@
     var nativeFetch = typeof window.fetch === "function" ? window.fetch.bind(window) : null;
     var TOKEN_KEY = "vx_bot_token";
     var tokenPromise = null;
+    var TURNSTILE_SCRIPT_URL = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+    var TURNSTILE_VERIFY_URL = "/api/turnstile/verify";
+    var turnstileScriptPromise = null;
+    var turnstileProof = null;
+    var turnstileStates = typeof WeakMap === "function" ? new WeakMap() : null;
 
     function config() {
         return window.VOLXEN_CONFIG || {};
+    }
+
+    function turnstileSiteKey() {
+        return String(config().TURNSTILE_SITE_KEY || "").trim();
+    }
+
+    function turnstileEnabled() {
+        return Boolean(turnstileSiteKey());
     }
 
     function supabaseBase() {
@@ -15,6 +28,25 @@
 
     function nowSeconds() {
         return Math.floor(Date.now() / 1000);
+    }
+
+    function currentTurnstileProof() {
+        if (!turnstileProof || !turnstileProof.proof) return "";
+        if (Number(turnstileProof.expiresAt) <= nowSeconds() + 5) return "";
+        return turnstileProof.proof;
+    }
+
+    function saveTurnstileProof(data) {
+        if (!data || typeof data.proof !== "string" || !data.proof) return;
+        var expiresAt = Number(data.expires_at);
+        if (!isFinite(expiresAt) || expiresAt <= nowSeconds() + 5) {
+            expiresAt = nowSeconds() + 180;
+        }
+        turnstileProof = { proof: data.proof, expiresAt: expiresAt };
+    }
+
+    function clearTurnstileProof() {
+        turnstileProof = null;
     }
 
     function readStored() {
@@ -130,7 +162,7 @@
         return true;
     }
 
-    function mergedHeaders(input, init, token) {
+    function mergedHeaders(input, init, token, proof) {
         var headers = new Headers();
         var source = init && init.headers ? init.headers : (input && input.headers ? input.headers : null);
         if (source) {
@@ -141,11 +173,12 @@
             } catch (e) {}
         }
         headers.set("x-vx-bot", token);
+        if (proof) headers.set("x-vx-turnstile", proof);
         return headers;
     }
 
-    function sendWithToken(input, init, token) {
-        var headers = mergedHeaders(input, init, token);
+    function sendWithToken(input, init, token, proof) {
+        var headers = mergedHeaders(input, init, token, proof);
         if (typeof Request !== "undefined" && input instanceof Request) {
             var requestInit = Object.assign({}, init || {});
             requestInit.headers = headers;
@@ -174,13 +207,13 @@
             if (!needsToken(input, init)) return nativeFetch(input, init);
             return getToken().then(function (token) {
                 if (!token) return nativeFetch(input, init);
-                return sendWithToken(input, init, token).then(function (response) {
+                return sendWithToken(input, init, token, currentTurnstileProof()).then(function (response) {
                     return antiBotError(response).then(function (blocked) {
                         if (!blocked) return response;
                         clearStored();
                         return getToken(true).then(function (fresh) {
                             if (!fresh) return response;
-                            return sendWithToken(input, init, fresh);
+                            return sendWithToken(input, init, fresh, currentTurnstileProof());
                         });
                     });
                 });
@@ -188,6 +221,212 @@
                 return nativeFetch(input, init);
             });
         };
+    }
+
+    function getTurnstileState(form) {
+        if (!turnstileStates || !form) return null;
+        return turnstileStates.get(form) || null;
+    }
+
+    function createTurnstileState(owner) {
+        if (!owner) return null;
+        var container = null;
+        if (typeof owner.matches === "function" && owner.matches("[data-vx-turnstile]")) {
+            container = owner;
+        } else if (typeof owner.querySelector === "function") {
+            container = owner.querySelector("[data-vx-turnstile]");
+        }
+        if (!container || !turnstileStates) return null;
+        var state = {
+            form: owner,
+            container: container,
+            rendered: false,
+            widgetId: null,
+            token: "",
+            error: "",
+            observer: null,
+            renderPromise: null
+        };
+        turnstileStates.set(owner, state);
+        return state;
+    }
+
+    function loadTurnstile() {
+        if (window.turnstile && typeof window.turnstile.render === "function") {
+            return Promise.resolve(window.turnstile);
+        }
+        if (turnstileScriptPromise) return turnstileScriptPromise;
+        turnstileScriptPromise = new Promise(function (resolve, reject) {
+            var script = document.createElement("script");
+            script.src = TURNSTILE_SCRIPT_URL;
+            script.async = true;
+            script.defer = true;
+            script.setAttribute("data-vx-turnstile-script", "1");
+            script.onload = function () {
+                if (window.turnstile && typeof window.turnstile.render === "function") {
+                    resolve(window.turnstile);
+                    return;
+                }
+                turnstileScriptPromise = null;
+                reject(new Error("Turnstile no está disponible."));
+            };
+            script.onerror = function () {
+                turnstileScriptPromise = null;
+                reject(new Error("No se pudo cargar Turnstile."));
+            };
+            document.head.appendChild(script);
+        });
+        return turnstileScriptPromise;
+    }
+
+    function renderTurnstile(form) {
+        if (!form || !turnstileEnabled()) return Promise.resolve(null);
+        var state = getTurnstileState(form) || createTurnstileState(form);
+        if (!state) return Promise.resolve(null);
+        if (state.rendered) return Promise.resolve(state);
+        if (state.renderPromise) return state.renderPromise;
+        if (state.observer) {
+            state.observer.disconnect();
+            state.observer = null;
+        }
+        state.renderPromise = loadTurnstile().then(function (api) {
+            if (state.rendered) return state;
+            state.widgetId = api.render(state.container, {
+                sitekey: turnstileSiteKey(),
+                language: "es",
+                theme: "auto",
+                appearance: "always",
+                callback: function (token) {
+                    state.token = String(token || "");
+                    state.error = "";
+                },
+                "expired-callback": function () {
+                    state.token = "";
+                },
+                "timeout-callback": function () {
+                    state.token = "";
+                    state.error = "La verificación de seguridad expiró. Inténtalo de nuevo.";
+                },
+                "error-callback": function () {
+                    state.token = "";
+                    state.error = "No se pudo completar la verificación de seguridad. Inténtalo de nuevo.";
+                }
+            });
+            state.rendered = true;
+            return state;
+        }).catch(function (error) {
+            state.error = "No se pudo cargar la verificación de seguridad. Recarga la página e inténtalo de nuevo.";
+            throw error;
+        }).finally(function () {
+            state.renderPromise = null;
+        });
+        return state.renderPromise;
+    }
+
+    function setupTurnstile(form) {
+        if (!turnstileEnabled() || !form || typeof form.querySelector !== "function") return;
+        var state = getTurnstileState(form) || createTurnstileState(form);
+        if (!state || state.observer || state.rendered || state.renderPromise) return;
+        if (typeof IntersectionObserver !== "function") {
+            renderTurnstile(form).catch(function () {});
+            return;
+        }
+        state.observer = new IntersectionObserver(function (entries) {
+            for (var i = 0; i < entries.length; i += 1) {
+                if (!entries[i].isIntersecting) continue;
+                if (state.observer) {
+                    state.observer.disconnect();
+                    state.observer = null;
+                }
+                renderTurnstile(form).catch(function () {});
+                return;
+            }
+        }, { rootMargin: "120px" });
+        state.observer.observe(state.container);
+    }
+
+    function resetTurnstile(form) {
+        var state = getTurnstileState(form);
+        if (!state) return;
+        state.token = "";
+        state.error = "";
+        if (state.widgetId !== null && window.turnstile && typeof window.turnstile.reset === "function") {
+            try {
+                window.turnstile.reset(state.widgetId);
+            } catch (e) {}
+        }
+    }
+
+    function turnstileToken(owner) {
+        if (!turnstileEnabled()) return Promise.resolve("");
+        if (!owner) {
+            var missingForm = new Error("No se encontró el formulario para la verificación de seguridad.");
+            missingForm.code = "turnstile_unavailable";
+            return Promise.reject(missingForm);
+        }
+        return renderTurnstile(owner).then(function (state) {
+            if (!state) {
+                var missingWidget = new Error("No se encontró la verificación de seguridad en este formulario. Recarga la página e inténtalo de nuevo.");
+                missingWidget.code = "turnstile_unavailable";
+                throw missingWidget;
+            }
+            if (state.error) {
+                var widgetError = new Error(state.error);
+                widgetError.code = "turnstile_failed";
+                throw widgetError;
+            }
+            if (!state.token) {
+                var required = new Error("Completa la verificación de seguridad de Cloudflare antes de continuar.");
+                required.code = "turnstile_required";
+                throw required;
+            }
+            return state.token;
+        }).catch(function (error) {
+            if (error && error.code) throw error;
+            var unavailable = new Error("No se pudo cargar la verificación de seguridad. Recarga la página e inténtalo de nuevo.");
+            unavailable.code = "turnstile_unavailable";
+            throw unavailable;
+        });
+    }
+
+    function getTurnstileToken(owner) {
+        return turnstileToken(owner);
+    }
+
+    function verifyTurnstile(form) {
+        if (!turnstileEnabled()) return Promise.resolve(true);
+        clearTurnstileProof();
+        return getTurnstileToken(form).then(function (token) {
+            var fetchFn = nativeFetch || window.fetch.bind(window);
+            return fetchFn(TURNSTILE_VERIFY_URL, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ token: token })
+            }).then(function (response) {
+                return response.json().catch(function () { return {}; }).then(function (data) {
+                    resetTurnstile(form);
+                    if (!response.ok || !data || data.success !== true || !data.proof) {
+                        clearTurnstileProof();
+                        var rejected = new Error((data && data.error) || "No pudimos validar la verificación de seguridad. Inténtalo de nuevo.");
+                        rejected.code = "turnstile_failed";
+                        throw rejected;
+                    }
+                    saveTurnstileProof(data);
+                    return true;
+                });
+            }, function () {
+                resetTurnstile(form);
+                clearTurnstileProof();
+                var offline = new Error("No se pudo contactar con la verificación de seguridad. Revisa tu conexión e inténtalo de nuevo.");
+                offline.code = "turnstile_unavailable";
+                throw offline;
+            });
+        }).catch(function (error) {
+            if (error && error.code) throw error;
+            var unavailable = new Error("No se pudo cargar la verificación de seguridad. Recarga la página e inténtalo de nuevo.");
+            unavailable.code = "turnstile_unavailable";
+            throw unavailable;
+        });
     }
 
     function showBlockedMessage() {
@@ -219,10 +458,19 @@
             honeypot.style.cssText = "position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;";
             form.appendChild(honeypot);
         }
+        setupTurnstile(form);
     }
 
     function attachAll() {
         document.querySelectorAll("form").forEach(attachForm);
+    }
+
+    function setupStandaloneTurnstile() {
+        if (!turnstileEnabled()) return;
+        document.querySelectorAll("[data-vx-turnstile]").forEach(function (container) {
+            if (container.closest && container.closest("form")) return;
+            setupTurnstile(container);
+        });
     }
 
     function blockedSubmit(form) {
@@ -248,11 +496,13 @@
         if (form) {
             attachForm(form);
             if (supabaseBase()) getToken();
+            if (turnstileEnabled()) renderTurnstile(form).catch(function () {});
         }
     });
 
     function boot() {
         attachAll();
+        setupStandaloneTurnstile();
         if (typeof MutationObserver === "function" && document.body) {
             var observer = new MutationObserver(function (mutations) {
                 mutations.forEach(function (mutation) {
@@ -270,6 +520,9 @@
     window.VXANTIBOT = {
         getToken: getToken,
         refresh: function () { return getToken(true); },
+        verifyTurnstile: verifyTurnstile,
+        getTurnstileToken: getTurnstileToken,
+        resetTurnstile: resetTurnstile,
         attachForms: attachAll
     };
 

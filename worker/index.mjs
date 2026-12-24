@@ -4,6 +4,7 @@ const JSON_HEADERS = {
 };
 
 const GRAPHQL_URL = "https://api.cloudflare.com/client/v4/graphql";
+const TURNSTILE_VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: JSON_HEADERS });
@@ -227,6 +228,91 @@ async function isAdmin(request, env) {
   }
 }
 
+function bytesToHex(bytes) {
+  return Array.from(new Uint8Array(bytes), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+async function createTurnstileProof(secret) {
+  const expiresAt = Math.floor(Date.now() / 1000) + 180;
+  const nonceBytes = crypto.getRandomValues(new Uint8Array(16));
+  const nonce = bytesToHex(nonceBytes);
+  const payload = `v1.${expiresAt}.${nonce}`;
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  const signature = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(payload));
+  return {
+    proof: `${payload}.${bytesToHex(signature)}`,
+    expiresAt
+  };
+}
+
+async function handleTurnstileVerify(request, env) {
+  if (request.method !== "POST") {
+    return json({ success: false, error: "Método no permitido." }, 405);
+  }
+
+  const secret = String(env.TURNSTILE_SECRET_KEY || "").trim();
+  const proofSecret = String(env.TURNSTILE_PROOF_SECRET || "").trim();
+  if (!secret || proofSecret.length < 32) {
+    return json({ success: false, error: "La verificación de seguridad no está configurada." }, 503);
+  }
+
+  let payload = null;
+  try {
+    payload = await request.json();
+  } catch (error) {
+    return json({ success: false, error: "Solicitud no válida." }, 400);
+  }
+
+  const token = payload && typeof payload.token === "string" ? payload.token.trim() : "";
+  if (!token || token.length > 2048) {
+    return json({ success: false, error: "Falta la verificación de seguridad." }, 400);
+  }
+
+  const form = new URLSearchParams({ secret, response: token });
+  const remoteIp = String(request.headers.get("CF-Connecting-IP") || "").trim();
+  if (remoteIp) form.set("remoteip", remoteIp);
+
+  let verification = null;
+  try {
+    verification = await fetch(TURNSTILE_VERIFY_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: form.toString(),
+      signal: AbortSignal.timeout(8000)
+    });
+  } catch (error) {
+    console.error("No se pudo contactar con Turnstile", error);
+    return json({ success: false, error: "No se pudo verificar la comprobación de seguridad. Inténtalo de nuevo." }, 502);
+  }
+
+  let result = null;
+  try {
+    result = await verification.json();
+  } catch (error) {
+    result = null;
+  }
+
+  if (!verification.ok || !result || result.success !== true) {
+    return json({ success: false, error: "La verificación de seguridad no es válida. Inténtalo de nuevo." }, 400);
+  }
+
+  let proof = null;
+  try {
+    proof = await createTurnstileProof(proofSecret);
+  } catch (error) {
+    console.error("No se pudo firmar la verificación de seguridad", error);
+    return json({ success: false, error: "No se pudo completar la verificación de seguridad. Inténtalo de nuevo." }, 500);
+  }
+
+  return json({ success: true, proof: proof.proof, expires_at: proof.expiresAt });
+}
+
 async function handleWebstats(request, env) {
   if (request.method !== "GET") {
     return json({ success: false, error: "Método no permitido." }, 405);
@@ -259,6 +345,9 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === "/api/admin/webstats") {
       return handleWebstats(request, env);
+    }
+    if (url.pathname === "/api/turnstile/verify") {
+      return handleTurnstileVerify(request, env);
     }
     if (env.ASSETS && typeof env.ASSETS.fetch === "function") {
       return env.ASSETS.fetch(request);

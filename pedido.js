@@ -16,8 +16,13 @@
         const consent=$("privacyConsent");
         if(consent&&!consent.checked){setError(er, "Marque la casilla del aviso de privacidad para continuar.");consent.focus();return}
         if(!puedeEnviar())return;
-        b.disabled=true;b.textContent="Registrando…";
+        b.disabled=true;b.textContent="Verificando…";
         b.setAttribute("aria-busy", "true");
+        if(window.VXANTIBOT&&window.VXANTIBOT.verifyTurnstile){
+            try{await window.VXANTIBOT.verifyTurnstile($("orderForm"));}
+            catch(e){setError(er,e&&e.message||"No se pudo completar la verificación de seguridad. Inténtelo de nuevo.");b.disabled=false;b.textContent="Registrar pedido";b.removeAttribute("aria-busy");return;}
+        }
+        b.textContent="Registrando…";
         try{
             let tk=null;
             if(window.VXAUTH){try{tk=await window.VXAUTH.accessToken()}catch(e){}}
