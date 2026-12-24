@@ -29,3 +29,6 @@ garantias/
 test-results/
 playwright-report/
 blob-report/
+
+# Backups locales
+backups/
