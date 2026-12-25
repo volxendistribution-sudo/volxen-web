@@ -13,14 +13,8 @@
     <link rel="canonical" href="https://volxen-tienda.volxen-distribution.workers.dev/404.html">
 
     <!-- Font Preloads -->
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="dist/fonts/DM-Sans-Regular.woff2">
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="dist/fonts/DM-Sans-Medium.woff2">
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="dist/fonts/DM-Sans-SemiBold.woff2">
     <link rel="preload" as="font" type="font/woff2" crossorigin href="dist/fonts/DM-Sans-Bold.woff2">
     <link rel="preload" as="font" type="font/woff2" crossorigin href="dist/fonts/InterTight-Regular.woff2">
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="dist/fonts/InterTight-Medium.woff2">
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="dist/fonts/InterTight-SemiBold.woff2">
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="dist/fonts/InterTight-Light.woff2">
 
     <link rel="preconnect" href="https://cdnjs.cloudflare.com">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
@@ -32,7 +26,9 @@
 
 <body class="h-full bg-bg text-fg flex flex-col font-sans antialiased selection:bg-g selection:text-fg">
 
-    <a href="#main" class="skip-link">Saltar al contenido principal</a>
+    <nav aria-label="Acceso rápido">
+        <a href="#main" class="skip-link">Saltar al contenido principal</a>
+    </nav>
 
     <main id="main" class="flex-1 flex items-center justify-center px-4 py-16">
         <div class="bg-s2 border border-bd rounded-3xl shadow-sm p-8 sm:p-12 max-w-md w-full text-center">
@@ -62,11 +58,11 @@
         </div>
     </main>
 
-    <script src="config.js"></script>
-    <script src="js/anti-bot.js"></script>
-    <script src="auth.js"></script>
-    <script src="volxen-core.js"></script>
-    <script src="js/pages/gestor-tienda.js"></script>
+    <script defer src="config.js"></script>
+    <script defer src="js/anti-bot.js"></script>
+    <script defer src="auth.js"></script>
+    <script defer src="volxen-core.js"></script>
+    <script defer src="js/pages/gestor-tienda.js"></script>
     <script type="module" src="dist/main.min.js"></script>
     <!-- Cloudflare Web Analytics -->
     <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"706c6b7a73bb4370883acb05db5c3d69"}'></script>

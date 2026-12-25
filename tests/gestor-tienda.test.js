@@ -77,9 +77,9 @@ test("todas las páginas de la tienda validan la sesión y cargan el redirect", 
 
     for (const page of pages) {
         const html = read(page);
-        const auth = html.indexOf('<script src="auth.js"></script>');
-        const core = html.indexOf('<script src="volxen-core.js"></script>');
-        const redirect = html.indexOf('<script src="js/pages/gestor-tienda.js"></script>');
+        const auth = html.indexOf('<script defer src="auth.js"></script>');
+        const core = html.indexOf('<script defer src="volxen-core.js"></script>');
+        const redirect = html.indexOf('<script defer src="js/pages/gestor-tienda.js"></script>');
 
         assert.ok(auth !== -1, page + " debe cargar auth.js");
         assert.ok(core !== -1, page + " debe cargar volxen-core.js");

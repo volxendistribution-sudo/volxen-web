@@ -19,14 +19,8 @@
     <link rel="sitemap" href="/sitemap.xml">
 
     <!-- Font Preloads -->
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="dist/fonts/DM-Sans-Regular.woff2">
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="dist/fonts/DM-Sans-Medium.woff2">
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="dist/fonts/DM-Sans-SemiBold.woff2">
     <link rel="preload" as="font" type="font/woff2" crossorigin href="dist/fonts/DM-Sans-Bold.woff2">
     <link rel="preload" as="font" type="font/woff2" crossorigin href="dist/fonts/InterTight-Regular.woff2">
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="dist/fonts/InterTight-Medium.woff2">
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="dist/fonts/InterTight-SemiBold.woff2">
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="dist/fonts/InterTight-Light.woff2">
 
     <link rel="preconnect" href="https://cdnjs.cloudflare.com">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
@@ -38,7 +32,9 @@
 
 <body class="h-full bg-bg text-fg flex flex-col font-sans antialiased selection:bg-g selection:text-fg" data-page="inicio">
 
-    <a href="#main" class="skip-link">Saltar al contenido principal</a>
+    <nav aria-label="Acceso rápido">
+        <a href="#main" class="skip-link">Saltar al contenido principal</a>
+    </nav>
 
     <main id="main" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-8">
 
@@ -63,8 +59,8 @@
                     </div>
                 </div>
 
-                <aside class="hero-panel" aria-label="Antes de comprar">
-                    <img src="logo-negativo.svg" alt="" class="hero-mark" aria-hidden="true">
+                <div class="hero-panel" role="group" aria-label="Antes de comprar">
+                    <img src="logo-negativo.svg" alt="" width="192" height="192" class="hero-mark" aria-hidden="true">
                     <p class="hero-panel-label">Antes de comprar</p>
                     <ul class="hero-list">
                         <li>
@@ -85,7 +81,7 @@
                         </li>
                     </ul>
                     <a href="login.html" class="hero-panel-link">Iniciar sesión <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
-                </aside>
+                </div>
             </div>
         </section>
 
@@ -106,14 +102,14 @@
                     <button id="homeSearchBtn" aria-label="Buscar" class="absolute right-1 top-1 bottom-1 px-4 btn-primary hover:bg-g-hover hover:text-fg rounded-lg font-bold transition flex items-center justify-center"><i class="fa-solid fa-magnifying-glass"></i></button>
                 </div>
                 <div class="w-full sm:w-48">
-                    <select id="homeCategorySelect" class="w-full input-base text-sm rounded-xl px-3 py-2.5 focus-ring-g">
+                    <select id="homeCategorySelect" aria-label="Filtrar por categoría" class="w-full input-base text-sm rounded-xl px-3 py-2.5 focus-ring-g">
                         <option value="">Todas las categorías</option>
                     </select>
                 </div>
             </div>
 
             <!-- Grid de productos -->
-            <div id="homeProductGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4" role="list" aria-label="Productos">
+            <div id="homeProductGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                 <!-- Skeletons mientras cargan -->
                 <article class="skeleton-card" aria-hidden="true"><div class="skeleton skeleton-img"></div><div class="skeleton-body"><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-text"></div><div class="skeleton skeleton-text short"></div><div class="skeleton skeleton-price"></div><div class="skeleton skeleton-btn"></div></div></article>
                 <article class="skeleton-card" aria-hidden="true"><div class="skeleton skeleton-img"></div><div class="skeleton-body"><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-text"></div><div class="skeleton skeleton-text short"></div><div class="skeleton skeleton-price"></div><div class="skeleton skeleton-btn"></div></div></article>
@@ -144,7 +140,7 @@
                     <h2 class="font-bold text-fg">Elija por dónde empezar</h2>
                 </div>
             </div>
-            <div id="catGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4" role="list" aria-label="Categorías">
+            <div id="catGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
                 <!-- Se llena dinámicamente desde volxen-core.js -->
             </div>
         </section>
@@ -183,7 +179,7 @@
                         <i class="fa-solid fa-chart-line"></i>
                     </div>
                     <div>
-                        <p class="text-xs font-semibold uppercase tracking-wider text-g">Equipo VOLXEN</p>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-g-light">Equipo VOLXEN</p>
                         <h2 id="gestoresTitle" class="font-bold text-[#F8F7F4]">Promotores</h2>
                         <p class="text-xs text-[#F8F7F4]/80 mt-1 max-w-xl">Solo para promotores autorizados por administración. Aquí puede ver sus pedidos atribuidos, estadísticas, comisiones y notificaciones. Google no asigna este rol automáticamente.</p>
                     </div>
@@ -239,11 +235,11 @@
     }
     </script>
 
-    <script src="config.js"></script>
-    <script src="js/anti-bot.js"></script>
-    <script src="auth.js"></script>
-    <script src="volxen-core.js"></script>
-    <script src="js/pages/gestor-tienda.js"></script>
+    <script defer src="config.js"></script>
+    <script defer src="js/anti-bot.js"></script>
+    <script defer src="auth.js"></script>
+    <script defer src="volxen-core.js"></script>
+    <script defer src="js/pages/gestor-tienda.js"></script>
     <script type="module" src="dist/main.min.js"></script>
     <!-- Cloudflare Web Analytics -->
     <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"706c6b7a73bb4370883acb05db5c3d69"}'></script>

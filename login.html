@@ -8,11 +8,8 @@
     <meta name="robots" content="noindex, follow">
     <title>Tu cuenta · VOLXEN</title>
 
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="dist/fonts/DM-Sans-Regular.woff2">
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="dist/fonts/DM-Sans-SemiBold.woff2">
     <link rel="preload" as="font" type="font/woff2" crossorigin href="dist/fonts/DM-Sans-Bold.woff2">
     <link rel="preload" as="font" type="font/woff2" crossorigin href="dist/fonts/InterTight-Regular.woff2">
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="dist/fonts/InterTight-SemiBold.woff2">
 
     <script src="js/pages/prefs.js"></script>
     <link rel="stylesheet" href="dist/volxen.css">
@@ -20,7 +17,9 @@
 </head>
 
 <body class="auth-page" data-auth-page="login">
-    <a href="#main" class="skip-link">Saltar al contenido principal</a>
+    <nav aria-label="Acceso rápido">
+        <a href="#main" class="skip-link">Saltar al contenido principal</a>
+    </nav>
     <main id="main" class="auth-shell">
         <section class="auth-card auth-card-switch" aria-label="Acceso a tu cuenta">
             <div id="authNotice" class="auth-notice" role="status" hidden></div>
@@ -88,7 +87,7 @@
             </div>
 
             <div id="registerView" class="auth-view" hidden>
-                <h2 id="registerTitle" class="auth-title">Crea tu cuenta</h2>
+                <h1 id="registerTitle" class="auth-title">Crea tu cuenta</h1>
                 <p class="auth-intro">Guarda tus pedidos y consultas en un solo lugar.</p>
 
                 <div class="auth-social">
@@ -143,14 +142,14 @@
             </div>
 
             <div id="registerSuccess" class="auth-success" role="status" hidden>
-                <h2>Revisa tu correo</h2>
+                <h1>Revisa tu correo</h1>
                 <p>Te enviamos un correo para confirmar tu cuenta. Cuando lo confirmes, podrás iniciar sesión con tu correo y contraseña.</p>
                 <p>Si no lo ves, mira en la carpeta de correo no deseado.</p>
                 <button type="button" class="auth-primary" data-auth-switch="login">Volver a iniciar sesión</button>
             </div>
 
             <div id="socialConsentView" class="auth-success" role="region" aria-labelledby="socialConsentTitle" hidden>
-                <h2 id="socialConsentTitle">Confirma tu consentimiento</h2>
+                <h1 id="socialConsentTitle">Confirma tu consentimiento</h1>
                 <p>Para terminar de crear tu cuenta con Google o Facebook necesitamos que aceptes el <a href="privacidad.html">aviso de privacidad</a>.</p>
                 <div class="auth-field flex items-start gap-2 text-left">
                     <input id="socialConsentCheck" type="checkbox" class="mt-1" aria-required="true" aria-describedby="socialConsentError">
@@ -163,9 +162,9 @@
         </section>
     </main>
 
-    <script src="config.js"></script>
-    <script src="js/anti-bot.js"></script>
-    <script src="auth.js"></script>
+    <script defer src="config.js"></script>
+    <script defer src="js/anti-bot.js"></script>
+    <script defer src="auth.js"></script>
     <script type="module" src="js/pages/auth-page.js"></script>
 </body>
 </html>

@@ -17,14 +17,8 @@
     <link rel="canonical" href="https://volxen-tienda.volxen-distribution.workers.dev/catalogo.html">
 
     <!-- Font Preloads -->
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="dist/fonts/DM-Sans-Regular.woff2">
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="dist/fonts/DM-Sans-Medium.woff2">
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="dist/fonts/DM-Sans-SemiBold.woff2">
     <link rel="preload" as="font" type="font/woff2" crossorigin href="dist/fonts/DM-Sans-Bold.woff2">
     <link rel="preload" as="font" type="font/woff2" crossorigin href="dist/fonts/InterTight-Regular.woff2">
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="dist/fonts/InterTight-Medium.woff2">
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="dist/fonts/InterTight-SemiBold.woff2">
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="dist/fonts/InterTight-Light.woff2">
 
     <link rel="preconnect" href="https://cdnjs.cloudflare.com">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
@@ -36,7 +30,9 @@
 
 <body class="h-full bg-bg text-fg flex flex-col font-sans antialiased selection:bg-g selection:text-fg" data-page="catalogo">
 
-    <a href="#main" class="skip-link">Saltar al contenido principal</a>
+    <nav aria-label="Acceso rápido">
+        <a href="#main" class="skip-link">Saltar al contenido principal</a>
+    </nav>
 
     <main id="main" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
@@ -68,7 +64,7 @@
                 </div>
             </div>
 
-            <div id="gr" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6" role="list" aria-label="Productos">
+            <div id="gr" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
             <!-- Skeletons cargando -->
             <article class="skeleton-card" aria-hidden="true"><div class="skeleton skeleton-img"></div><div class="skeleton-body"><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-text"></div><div class="skeleton skeleton-text short"></div><div class="skeleton skeleton-price"></div><div class="skeleton skeleton-btn"></div></div></article>
             <article class="skeleton-card" aria-hidden="true"><div class="skeleton skeleton-img"></div><div class="skeleton-body"><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-text"></div><div class="skeleton skeleton-text short"></div><div class="skeleton skeleton-price"></div><div class="skeleton skeleton-btn"></div></div></article>
@@ -106,11 +102,11 @@
     }
     </script>
 
-    <script src="config.js"></script>
-    <script src="js/anti-bot.js"></script>
-    <script src="auth.js"></script>
-    <script src="volxen-core.js"></script>
-    <script src="js/pages/gestor-tienda.js"></script>
+    <script defer src="config.js"></script>
+    <script defer src="js/anti-bot.js"></script>
+    <script defer src="auth.js"></script>
+    <script defer src="volxen-core.js"></script>
+    <script defer src="js/pages/gestor-tienda.js"></script>
     <script type="module" src="dist/main.min.js"></script>
     <!-- Cloudflare Web Analytics -->
     <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"706c6b7a73bb4370883acb05db5c3d69"}'></script>

@@ -17,14 +17,8 @@
     <meta name="twitter:description" content="Complete su vale de pedido en VOLXEN.">
 
     <!-- Font Preloads -->
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="dist/fonts/DM-Sans-Regular.woff2">
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="dist/fonts/DM-Sans-Medium.woff2">
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="dist/fonts/DM-Sans-SemiBold.woff2">
     <link rel="preload" as="font" type="font/woff2" crossorigin href="dist/fonts/DM-Sans-Bold.woff2">
     <link rel="preload" as="font" type="font/woff2" crossorigin href="dist/fonts/InterTight-Regular.woff2">
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="dist/fonts/InterTight-Medium.woff2">
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="dist/fonts/InterTight-SemiBold.woff2">
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="dist/fonts/InterTight-Light.woff2">
 
     <link rel="preconnect" href="https://cdnjs.cloudflare.com">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
@@ -36,27 +30,30 @@
 
 <body class="h-full bg-bg text-fg flex flex-col font-sans antialiased selection:bg-g selection:text-fg" data-page="checkout">
 
-    <a href="#main" class="skip-link">Saltar al contenido principal</a>
+    <nav aria-label="Acceso rápido">
+        <a href="#main" class="skip-link">Saltar al contenido principal</a>
+    </nav>
 
-    <main id="main" class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <main id="main" class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6" aria-labelledby="checkoutPageTitle">
+        <h1 id="checkoutPageTitle" class="sr-only">Finalizar pedido</h1>
         <!-- Stepper visual -->
         <div class="stepper mb-6" role="navigation" aria-label="Progreso del pedido">
             <div class="stepper-step completed" data-step="1">
-                <div class="stepper-circle" aria-label="Paso 1: Carrito completado">
+                <div class="stepper-circle" role="img" aria-label="Paso 1: Carrito completado">
                     <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
                 </div>
                 <span class="stepper-label">Carrito</span>
             </div>
             <div class="stepper-connector" aria-hidden="true"></div>
             <div class="stepper-step active" data-step="2">
-                <div class="stepper-circle" aria-label="Paso 2: Datos de entrega">
+                <div class="stepper-circle" role="img" aria-label="Paso 2: Datos de entrega">
                     <i class="fa-solid fa-user" aria-hidden="true"></i>
                 </div>
                 <span class="stepper-label">Datos</span>
             </div>
             <div class="stepper-connector" aria-hidden="true"></div>
             <div class="stepper-step" data-step="3">
-                <div class="stepper-circle" aria-label="Paso 3: Confirmación">
+                <div class="stepper-circle" role="img" aria-label="Paso 3: Confirmación">
                     <i class="fa-solid fa-check" aria-hidden="true"></i>
                 </div>
                 <span class="stepper-label">Confirmar</span>
@@ -111,7 +108,7 @@
                 </div>
 
                 <form id="orderForm" class="space-y-4" aria-labelledby="form-title" novalidate>
-                    <h3 id="form-title" class="sr-only">Formulario de pedido</h3>
+                    <h2 id="form-title" class="sr-only">Formulario de pedido</h2>
                     <div>
                         <label for="fn" class="lb">Nombre y apellidos *</label>
                         <input id="fn" class="input-base w-full" placeholder="Nombre y apellidos *" autocomplete="name" required aria-required="true">
@@ -178,12 +175,12 @@
 
     </main>
 
-    <script src="config.js"></script>
-    <script src="js/anti-bot.js"></script>
-    <script src="auth.js"></script>
-    <script src="volxen-core.js"></script>
-    <script src="js/pages/gestor-tienda.js"></script>
-    <script src="pedido.js"></script>
+    <script defer src="config.js"></script>
+    <script defer src="js/anti-bot.js"></script>
+    <script defer src="auth.js"></script>
+    <script defer src="volxen-core.js"></script>
+    <script defer src="js/pages/gestor-tienda.js"></script>
+    <script defer src="pedido.js"></script>
     <script type="module" src="dist/main.min.js"></script>
     <!-- Cloudflare Web Analytics -->
     <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"706c6b7a73bb4370883acb05db5c3d69"}'></script>

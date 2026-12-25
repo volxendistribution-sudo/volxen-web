@@ -277,7 +277,7 @@ function pcard(p, options) {
         : '';
     const actions = opts.buy ? '<div class="gs-card-actions">' + add + buy + '</div>' : add;
     return '<article class="pcd card-product flex flex-col overflow-hidden group"><div class="relative"><a href="producto.html?id=' + encodeURIComponent(p.id) + '" class="block"><div class="im">' +
-        (im ? '<img src="' + esc(imgSrc) + '" alt="' + esc(p.nombre) + '" loading="lazy">' : '') +
+        (im ? '<img src="' + esc(imgSrc) + '" alt="' + esc(p.nombre) + '" width="400" height="300" loading="lazy" decoding="async">' : '') +
         '</div></a><span class="absolute top-3 left-3 badge-category text-xs font-bold px-2.5 py-1 rounded-lg uppercase tracking-wide">' + esc(cn(p.categoria_id)) + '</span>' +
         (a ? '<span class="absolute top-3 right-3 badge-out-of-stock text-xs font-bold px-2.5 py-1 rounded-lg shadow">Agotado</span>' : '') +
         '</div><div class="p-5 flex-1 flex flex-col justify-between space-y-4"><a class="tx text-left block" href="producto.html?id=' + encodeURIComponent(p.id) + '"><h3 class="font-bold text-fg line-clamp-2">' + esc(p.nombre) + '</h3></a><div class="flex items-center justify-between gap-3 pt-2 border-t border-bd"><div><span class="text-xs text-mu block uppercase">Precio</span>' + pri + '</div>' + actions + '</div></div></article>';
@@ -355,7 +355,7 @@ function cart() {
         const unitPrice = pr(p);
         const qty = K[p.id];
         const subtotal = unitPrice * qty;
-        return '<div class="li"><img src="' + esc(imgUrl(ft(p)[0] || "", { w: 80, h: 80, format: "webp", quality: 80 })) + '" alt="' + esc(p.nombre) + '" class="cart-thumb"><div class="flex-1 min-w-0"><div class="flex items-start justify-between gap-2"><b class="truncate">' + esc(p.nombre) + '</b><button data-a="rm" data-id="' + esc(p.id) + '" aria-label="Quitar" class="remove-btn flex-shrink-0">×</button></div><div class="flex items-center gap-3 mt-2 text-sm"><span class="text-mu">Precio: ' + fm(unitPrice) + '</span><div class="q"><button data-a="qm" data-id="' + esc(p.id) + '" aria-label="Menos" class="qty-btn">−</button><i>' + qty + '</i><button data-a="qp" data-id="' + esc(p.id) + '" aria-label="Más" class="qty-btn">+</button></div></div><span class="cart-subtotal font-semibold text-fg">' + fm(subtotal) + '</span></div></div>';
+        return '<div class="li" role="listitem"><img src="' + esc(imgUrl(ft(p)[0] || "", { w: 80, h: 80, format: "webp", quality: 80 })) + '" alt="' + esc(p.nombre) + '" width="80" height="80" class="cart-thumb" loading="lazy" decoding="async"><div class="flex-1 min-w-0"><div class="flex items-start justify-between gap-2"><b class="truncate">' + esc(p.nombre) + '</b><button data-a="rm" data-id="' + esc(p.id) + '" aria-label="Quitar" class="remove-btn flex-shrink-0">×</button></div><div class="flex items-center gap-3 mt-2 text-sm"><span class="text-mu">Precio: ' + fm(unitPrice) + '</span><div class="q"><button data-a="qm" data-id="' + esc(p.id) + '" aria-label="Menos" class="qty-btn">−</button><i>' + qty + '</i><button data-a="qp" data-id="' + esc(p.id) + '" aria-label="Más" class="qty-btn">+</button></div></div><span class="cart-subtotal font-semibold text-fg">' + fm(subtotal) + '</span></div></div>';
     }).join("") : '<p style="margin-top:1.5rem;text-align:center;color:var(--mu)">Su pedido está vacío. <a class="sl btn-ghost" href="catalogo.html" style="display:inline;width:auto;padding:8px 16px">Ver el catálogo</a></p>';
 
     // Calculate totals
@@ -429,7 +429,7 @@ function avatarHtml(user, cls) {
     const initial = (name.charAt(0) || "V").toUpperCase();
     const url = String(profile.avatar || profile.avatar_url || profile.picture || "");
     return '<span class="' + (cls || "vx-avatar") + '" aria-hidden="true"><span>' + esc(initial) + '</span>' +
-        (url ? '<img src="' + esc(url) + '" alt="" loading="lazy" onerror="this.remove()">' : "") + '</span>';
+        (url ? '<img src="' + esc(url) + '" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.remove()">' : "") + '</span>';
 }
 
 function readAccountUser() {
@@ -514,7 +514,7 @@ function operadoras() {
     return '<div id="operadoras" role="dialog" aria-labelledby="operadorasTitle" class="pantalla fixed inset-0 z-50 overflow-y-auto">' +
         '<a href="#" aria-label="Cerrar" class="fixed inset-0 bg-fg/70 backdrop-blur-sm cursor-default"></a>' +
         '<div class="relative min-h-full flex items-center justify-center p-4 pointer-events-none"><div class="relative bg-s2 rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl z-10 space-y-6 pointer-events-auto">' +
-        '<div class="flex items-center justify-between"><div class="flex items-center space-x-3"><img src="logo.svg" alt="" class="h-8 w-auto shrink-0"><h3 id="operadorasTitle" class="font-bold text-fg">Contacte con nuestras operadoras</h3></div><a href="#" aria-label="Cerrar" class="text-mu hover:text-fg"><i class="fa-solid fa-xmark text-lg"></i></a></div>' +
+        '<div class="flex items-center justify-between"><div class="flex items-center space-x-3"><img src="logo.svg" alt="" width="32" height="32" class="h-8 w-auto shrink-0"><h3 id="operadorasTitle" class="font-bold text-fg">Contacte con nuestras operadoras</h3></div><a href="#" aria-label="Cerrar" class="text-mu hover:text-fg"><i class="fa-solid fa-xmark text-lg"></i></a></div>' +
         '<p class="text-sm text-mu leading-relaxed">¿Necesita información sobre un producto o quiere consultar su pedido? Contacte con una de nuestras operadoras y reciba atención personalizada.</p>' +
         '<div id="operadorasLista" class="op-list">' + opLista(40) + '</div>' +
         '</div></div></div>';
@@ -626,7 +626,7 @@ function themeToggle() {
 function minimalHeader() {
     return '<header id="hd" class="sticky top-0 z-50 bg-sf text-fg border-b border-bd shadow-sm">' +
         '<div class="max-w-3xl mx-auto px-4 sm:px-6"><div class="flex items-center justify-between h-16 gap-3">' +
-        '<a href="index.html" class="flex items-center gap-2 shrink-0" aria-label="VOLXEN, comercializadora de tecnología y energía en Cuba"><img src="logo.svg" alt="Logo VOLXEN" class="h-8 w-auto shrink-0"><span class="logo-wm" role="img" aria-label="VOLXEN"></span></a>' +
+        '<a href="index.html" class="flex items-center gap-2 shrink-0" aria-label="VOLXEN, comercializadora de tecnología y energía en Cuba"><img src="logo.svg" alt="Logo VOLXEN" width="32" height="32" class="h-8 w-auto shrink-0"><span class="logo-wm" role="img" aria-label="VOLXEN"></span></a>' +
         '<div class="flex items-center gap-2">' +
         themeToggle() +
         '<button data-a="menu" aria-label="Abrir menú de la cuenta" class="bg-s2 hover:bg-sf border border-bd text-fg px-2.5 py-2 rounded-lg transition flex items-center gap-1.5"><i class="fa-solid fa-bars text-base"></i><span class="hidden sm:inline text-xs font-bold">Menú</span></button>' +
@@ -646,26 +646,26 @@ function shell() {
     const header =
         '<header id="hd" class="sticky top-0 z-50 bg-sf text-fg border-b border-bd shadow-sm">' +
         '<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"><div class="flex items-center justify-between h-14 sm:h-16 gap-3">' +
-        '<a href="index.html" class="flex items-center gap-1.5 sm:gap-2 shrink-0" aria-label="VOLXEN, comercializadora de tecnología y energía en Cuba"><img src="logo.svg" alt="Logo VOLXEN" class="h-7 sm:h-8 w-auto shrink-0"><span class="block leading-none hidden sm:block"><span class="logo-wm" role="img" aria-label="VOLXEN"></span><span class="logo-tagline block mt-0.5 text-mu font-bold">Comercializadora</span></span></a>' +
+        '<a href="index.html" class="flex items-center gap-1.5 sm:gap-2 shrink-0" aria-label="VOLXEN, comercializadora de tecnología y energía en Cuba"><img src="logo.svg" alt="Logo VOLXEN" width="32" height="32" class="h-7 sm:h-8 w-auto shrink-0"><span class="block leading-none hidden sm:block"><span class="logo-wm" role="img" aria-label="VOLXEN"></span><span class="logo-tagline block mt-0.5 text-mu font-bold">Comercializadora</span></span></a>' +
         '<div class="flex items-center space-x-2">' +
         themeToggle() +
         '<button data-a="menu" aria-label="Abrir menú" class="bg-s2 hover:bg-sf border border-bd text-fg px-2.5 py-2 rounded-lg transition flex items-center gap-1.5"><i class="fa-solid fa-bars text-base"></i><span class="hidden sm:inline text-xs font-bold">Menú</span></button>' +
         '<a href="pedidos.html" id="accountLink" aria-label="Mi cuenta" class="bg-s2 hover:bg-sf border border-bd text-fg px-2.5 py-2 rounded-lg transition flex items-center gap-1.5"><span id="navAccountAvatar" class="nav-account-avatar vx-avatar" data-account-avatar aria-hidden="true"><i class="fa-regular fa-user" style="font-size:.85rem"></i></span><span class="nav-account-name text-xs font-bold" data-account-name>Mi cuenta</span></a>' +
         '<a href="carrito.html" aria-label="Ver su pedido" class="relative btn-primary hover:bg-g-hover hover:text-fg font-bold px-2.5 py-2 rounded-lg flex items-center space-x-1.5 transition shadow-sm"><i class="fa-solid fa-cart-shopping text-base"></i><span class="hidden sm:inline text-xs">Carrito</span><span id="bd" class="absolute -top-1.5 -right-1.5 bg-fg text-g text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center shadow-sm">0</span></a>' +
         '</div></div>' +
-        '<div class="pb-2"><div class="relative w-full"><input type="text" id="searchInput" placeholder="Buscar productos..." class="w-full input-base placeholder-mu pr-12 focus-ring-g"><button data-search aria-label="Buscar" class="absolute right-1 top-1/2 -translate-y-1/2 px-3 py-2 btn-primary hover:bg-g-hover hover:text-fg rounded transition flex items-center justify-center"><i class="fa-solid fa-magnifying-glass"></i></button></div></div>' +
+        '<div class="pb-2"><div class="relative w-full"><input type="text" id="searchInput" aria-label="Buscar productos" placeholder="Buscar productos..." class="w-full input-base placeholder-mu pr-12 focus-ring-g"><button data-search aria-label="Buscar" class="absolute right-1 top-1/2 -translate-y-1/2 px-3 py-2 btn-primary hover:bg-g-hover hover:text-fg rounded transition flex items-center justify-center"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button></div></div>' +
         '<div class="border-t border-bd"><div class="flex space-x-1 overflow-x-auto py-1.5 scrollbar-none font-medium" id="cn"></div></div>' +
         '</div></header>';
 
     const footer =
-        '<footer class="bg-fg text-mu pt-16 pb-12 mt-16 border-t border-bd"><div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">' +
-        '<div class="space-y-4"><a href="index.html" class="flex items-center gap-3" aria-label="VOLXEN, comercializadora de tecnología y energía en Cuba"><img src="logo-negativo.svg" alt="Logo VOLXEN" class="h-10 w-auto shrink-0"><span class="block leading-none"><span class="logo-wm-claro h-5" role="img" aria-label="VOLXEN"></span><span class="logo-tagline block mt-1.5 text-mu font-bold">Comercializadora</span></span></a>' +
-        '<p class="text-xs text-mu leading-relaxed">VOLXEN es una comercializadora de tecnología y energía en Cuba, con sede en La Habana. Transparencia y confianza en cada venta.</p>' +
-        '<div class="flex space-x-3 pt-2"><a href="https://www.facebook.com/share/1M1HdetBFY/" target="_blank" rel="noopener noreferrer" aria-label="Facebook de VOLXEN" title="Facebook de VOLXEN" class="w-9 h-9 rounded-lg bg-s2 hover:bg-g hover:text-fg text-fg flex items-center justify-center transition"><i class="fa-brands fa-facebook-f"></i></a></div></div>' +
-        '<div><h4 class="text-s2 font-semibold text-sm mb-4 uppercase tracking-wider">Departamentos</h4><ul id="fdp" class="space-y-2 text-xs"></ul></div>' +
-        '<div><h4 class="text-s2 font-semibold text-sm mb-4 uppercase tracking-wider">Atención al Cliente</h4><ul class="space-y-2 text-xs"><li><a href="pedidos.html?consulta=1" class="hover:text-g transition">Consultar un pedido</a></li><li><a href="operadoras.html" class="hover:text-g transition inline-flex items-center gap-2">' + opIcon(24) + '<span>Hablar con una operadora</span></a></li><li><a href="consulta.html" class="hover:text-g transition">Consulta general e incidencias</a></li></ul></div>' +
-        '<div><h4 class="text-s2 font-semibold text-sm mb-4 uppercase tracking-wider">Información</h4><ul class="space-y-2 text-xs"><li><a href="index.html#comoTrabajamos" class="hover:text-g transition">Cómo trabajamos</a></li><li><a href="privacidad.html" class="hover:text-g transition">Privacidad</a></li><li><a href="terminos.html" class="hover:text-g transition">Términos y condiciones</a></li><li><a href="devoluciones.html" class="hover:text-g transition">Garantía y devoluciones</a></li><li><a href="cookies.html" class="hover:text-g transition">Cookies y almacenamiento</a></li></ul></div>' +
-        '</div><div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-bd pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-mu"><p>&copy; <span id="yr">2026</span> Volxen Comercializadora Cuba. Todos los derechos reservados.</p></div></footer>';
+        '<footer class="bg-fg text-dm pt-16 pb-12 mt-16 border-t border-bd"><div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">' +
+        '<div class="space-y-4"><a href="index.html" class="flex items-center gap-3" aria-label="VOLXEN, comercializadora de tecnología y energía en Cuba"><img src="logo-negativo.svg" alt="Logo VOLXEN" width="40" height="40" class="h-10 w-auto shrink-0"><span class="block leading-none"><span class="logo-wm-claro h-5" role="img" aria-label="VOLXEN"></span><span class="logo-tagline block mt-1.5 text-dm font-bold">Comercializadora</span></span></a>' +
+        '<p class="text-xs text-dm leading-relaxed">VOLXEN es una comercializadora de tecnología y energía en Cuba, con sede en La Habana. Transparencia y confianza en cada venta.</p>' +
+        '<div class="flex space-x-3 pt-2"><a href="https://www.facebook.com/share/1M1HdetBFY/" target="_blank" rel="noopener noreferrer" aria-label="Facebook de VOLXEN" title="Facebook de VOLXEN" class="w-9 h-9 rounded-lg bg-s2 hover:bg-g hover:text-fg text-fg flex items-center justify-center transition"><i class="fa-brands fa-facebook-f" aria-hidden="true"></i></a></div></div>' +
+        '<div><h2 class="text-s2 font-semibold text-sm mb-4 uppercase tracking-wider">Departamentos</h2><ul id="fdp" class="space-y-2 text-xs"></ul></div>' +
+        '<div><h2 class="text-s2 font-semibold text-sm mb-4 uppercase tracking-wider">Atención al Cliente</h2><ul class="space-y-2 text-xs"><li><a href="pedidos.html?consulta=1" class="hover:text-g transition">Consultar un pedido</a></li><li><a href="operadoras.html" class="hover:text-g transition inline-flex items-center gap-2">' + opIcon(24) + '<span>Hablar con una operadora</span></a></li><li><a href="consulta.html" class="hover:text-g transition">Consulta general e incidencias</a></li></ul></div>' +
+        '<div><h2 class="text-s2 font-semibold text-sm mb-4 uppercase tracking-wider">Información</h2><ul class="space-y-2 text-xs"><li><a href="index.html#comoTrabajamos" class="hover:text-g transition">Cómo trabajamos</a></li><li><a href="privacidad.html" class="hover:text-g transition">Privacidad</a></li><li><a href="terminos.html" class="hover:text-g transition">Términos y condiciones</a></li><li><a href="devoluciones.html" class="hover:text-g transition">Garantía y devoluciones</a></li><li><a href="cookies.html" class="hover:text-g transition">Cookies y almacenamiento</a></li></ul></div>' +
+        '</div><div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-bd pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-dm"><p>&copy; <span id="yr">2026</span> Volxen Comercializadora Cuba. Todos los derechos reservados.</p></div></footer>';
 
     const overlays =
         '<div id="ts"></div>' + operadoras() +
@@ -786,7 +786,7 @@ function trackDet(c) {
         o.it.map(p => {
             const m = img(p.producto_nombre);
             const trackImgSrc = m ? imgUrl(m, { w: 56, h: 56, format: "webp", quality: 80 }) : "";
-            return '<div class="track-item">' + (trackImgSrc ? '<img src="' + esc(trackImgSrc) + '" alt="' + esc(p.producto_nombre) + '" class="track-thumb">' : '') +
+            return '<div class="track-item">' + (trackImgSrc ? '<img src="' + esc(trackImgSrc) + '" alt="' + esc(p.producto_nombre) + '" width="56" height="56" class="track-thumb" loading="lazy" decoding="async">' : '') +
                 '<div class="track-info"><b>' + esc(p.producto_nombre) + '</b><span>' + esc(p.cantidad) +
                 (Number(p.cantidad) > 1 ? ' unidades' : ' unidad') +
                 (p.subtotal != null ? ' <span class="track-subtotal">· ' + fm(Number(p.subtotal)) + '</span>' : '') + '</span></div></div>';

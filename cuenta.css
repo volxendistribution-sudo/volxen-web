@@ -415,6 +415,7 @@ body.auth-page {
     text-align: center;
 }
 
+.auth-success h1,
 .auth-success h2 {
     margin: 0 0 .5rem;
     color: var(--auth-text);

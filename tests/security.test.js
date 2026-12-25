@@ -110,7 +110,7 @@ test("pedidos carga la sesión de la cuenta", () => {
     const html = read("pedidos.html");
     const js = read("js/pages/pedidos.js");
 
-    assert.match(html, /<script src="auth\.js"><\/script>/);
+    assert.match(html, /<script defer src="auth\.js"><\/script>/);
     assert.match(html, /id="accountGuest"/);
     assert.match(html, /id="accountPanel"/);
     assert.match(js, /VXAUTH\.getSession\(\)/);

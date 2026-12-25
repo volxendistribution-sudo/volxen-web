@@ -9,17 +9,16 @@
     <meta name="description" content="Verificación del certificado de garantía VOLXEN.">
     <title>Garantía VOLXEN</title>
 
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="dist/fonts/DM-Sans-SemiBold.woff2">
     <link rel="preload" as="font" type="font/woff2" crossorigin href="dist/fonts/DM-Sans-Bold.woff2">
     <link rel="preload" as="font" type="font/woff2" crossorigin href="dist/fonts/InterTight-Regular.woff2">
-    <link rel="preload" as="font" type="font/woff2" crossorigin href="dist/fonts/InterTight-Medium.woff2">
     <script src="js/pages/prefs.js"></script>
     <link rel="stylesheet" href="dist/volxen.css">
     <link rel="stylesheet" href="garantia.css">
 </head>
 <body class="g-page">
-    <a href="#main" class="skip-link">Saltar al contenido principal</a>
-    <main id="main" class="g-shell" aria-labelledby="gTitle">
+    <main id="main" class="g-shell" aria-labelledby="gPageTitle">
+        <a href="#main" class="skip-link">Saltar al contenido principal</a>
+        <h1 id="gPageTitle" class="sr-only">Verificación de garantía VOLXEN</h1>
         <header class="g-brand">
             <img src="logo.svg" alt="" width="44" height="44">
             <div>
@@ -42,7 +41,7 @@
             <div class="g-head">
                 <div>
                     <p class="g-eyebrow">Certificado válido</p>
-                    <h1 id="gTitle" class="g-code"></h1>
+                    <h2 id="gTitle" class="g-code"></h2>
                 </div>
                 <span id="gStatus" class="g-status"></span>
             </div>
@@ -84,9 +83,9 @@
         </footer>
     </main>
 
-    <script src="config.js"></script>
-    <script src="js/anti-bot.js"></script>
-    <script src="js/pages/garantia-qr.js"></script>
-    <script src="js/pages/garantia.js"></script>
+    <script defer src="config.js"></script>
+    <script defer src="js/anti-bot.js"></script>
+    <script defer src="js/pages/garantia-qr.js"></script>
+    <script defer src="js/pages/garantia.js"></script>
 </body>
 </html>

@@ -5,10 +5,12 @@
 
 export async function initProducto() {
     var host = VX.$("prod");
+    var fallbackTitle = VX.$("prodFallbackTitle");
     var id = new URLSearchParams(location.search).get("id") || "";
 
     if (!id) {
-        host.innerHTML = '<div class="bg-s2 border border-bd rounded-2xl shadow-sm p-8 max-w-md mx-auto text-center"><h3 class="font-bold text-fg mb-2">Producto no especificado</h3><p class="text-mu mb-4">Falta el identificador del producto.</p><a class="btn-primary inline-flex px-5 py-3" href="catalogo.html">Ver el catálogo</a></div>';
+        if (fallbackTitle) fallbackTitle.remove();
+        host.innerHTML = '<div class="bg-s2 border border-bd rounded-2xl shadow-sm p-8 max-w-md mx-auto text-center"><h1 class="font-bold text-fg mb-2">Producto no especificado</h1><p class="text-mu mb-4">Falta el identificador del producto.</p><a class="btn-primary inline-flex px-5 py-3" href="catalogo.html">Ver el catálogo</a></div>';
         return;
     }
 
@@ -36,7 +38,8 @@ export async function initProducto() {
     }
 
     if (!p) {
-        host.innerHTML = '<div class="bg-s2 border border-bd rounded-2xl shadow-sm p-8 max-w-md mx-auto text-center"><h3 class="font-bold text-fg mb-2">Producto no disponible</h3><p class="text-mu mb-4">No encontramos este producto (ID: ' + VX.esc(id) + '). Puede que ya no esté publicado o que el enlace esté mal.</p><a class="btn-primary inline-flex px-5 py-3" href="catalogo.html">Ver el catálogo</a></div>';
+        if (fallbackTitle) fallbackTitle.remove();
+        host.innerHTML = '<div class="bg-s2 border border-bd rounded-2xl shadow-sm p-8 max-w-md mx-auto text-center"><h1 class="font-bold text-fg mb-2">Producto no disponible</h1><p class="text-mu mb-4">No encontramos este producto (ID: ' + VX.esc(id) + '). Puede que ya no esté publicado o que el enlace esté mal.</p><a class="btn-primary inline-flex px-5 py-3" href="catalogo.html">Ver el catálogo</a></div>';
         return;
     }
 
@@ -87,7 +90,7 @@ export async function initProducto() {
         }
         var mainSrc = VX.imgUrl(ims[0], { w: 1200, format: "webp", quality: 85 });
         var html = '<div class="pdp-media">' +
-            '<img id="pimg" class="zoomable pdp-img" src="' + VX.esc(mainSrc) + '" alt="' + VX.esc(p.nombre) + '" fetchpriority="high">';
+            '<img id="pimg" class="zoomable pdp-img" src="' + VX.esc(mainSrc) + '" alt="' + VX.esc(p.nombre) + '" width="1200" height="900" decoding="async" fetchpriority="high">';
         if (ims.length > 1) {
             html += '<div class="pdp-dots" role="group" aria-label="Imágenes del producto">';
             ims.forEach(function (u, idx) {
@@ -148,6 +151,7 @@ export async function initProducto() {
     }
 
     function render() {
+        if (fallbackTitle) fallbackTitle.remove();
         var buyHtml = agotado
             ? '<span class="badge-out-of-stock pdp-stock">Agotado</span>'
             : '<button type="button" class="btn-primary pdp-buy" data-pbuy>Comprar</button>';
@@ -179,11 +183,11 @@ export async function initProducto() {
                     var src = im ? VX.imgUrl(im, { w: 260, h: 200, format: "webp", quality: 80 }) : "";
                     var price = VX.pr(rp);
                     return '<a class="pdp-suggest-card" href="producto.html?id=' + encodeURIComponent(rp.id) + '">' +
-                        '<div class="pdp-suggest-img">' + (src ? '<img src="' + VX.esc(src) + '" alt="' + VX.esc(rp.nombre) + '" loading="lazy">' : '<i class="fa-solid fa-box" aria-hidden="true"></i>') + '</div>' +
+                        '<div class="pdp-suggest-img">' + (src ? '<img src="' + VX.esc(src) + '" alt="' + VX.esc(rp.nombre) + '" width="260" height="200" loading="lazy" decoding="async">' : '<i class="fa-solid fa-box" aria-hidden="true"></i>') + '</div>' +
                         '<div class="pdp-suggest-body"><span class="pdp-suggest-cat">' + VX.esc(VX.cn(rp.categoria_id)) + '</span><h3 class="pdp-suggest-title">' + VX.esc(rp.nombre) + '</h3><div class="pdp-suggest-price"><b>' + VX.fm(price) + '</b></div></div>' +
                         '</a>';
                 }).join("");
-                host.insertAdjacentHTML("afterend", '<section class="pdp-suggestions" aria-labelledby="pdpSuggestTitle"><div class="pdp-suggest-head"><h2 id="pdpSuggestTitle">También le puede interesar</h2></div><div class="pdp-suggest-track" role="list" aria-label="Productos sugeridos">' + items + '</div></section>');
+                host.insertAdjacentHTML("afterend", '<section class="pdp-suggestions" aria-labelledby="pdpSuggestTitle"><div class="pdp-suggest-head"><h2 id="pdpSuggestTitle">También le puede interesar</h2></div><div class="pdp-suggest-track">' + items + '</div></section>');
             }
         }
     }

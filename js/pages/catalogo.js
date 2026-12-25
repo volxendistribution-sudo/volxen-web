@@ -51,7 +51,7 @@ export async function initCatalogo() {
             var im = VX.ft(p)[0];
             var src = im ? VX.imgUrl(im, { w: 480, h: 360, format: "webp", quality: 80 }) : "";
             return '<a class="offer-card" href="producto.html?id=' + encodeURIComponent(p.id) + '">' +
-                '<div class="offer-img">' + (src ? '<img src="' + VX.esc(src) + '" alt="' + VX.esc(p.nombre) + '" loading="lazy">' : '<i class="fa-solid fa-tag" aria-hidden="true"></i>') +
+                '<div class="offer-img">' + (src ? '<img src="' + VX.esc(src) + '" alt="' + VX.esc(p.nombre) + '" width="480" height="360" loading="lazy" decoding="async">' : '<i class="fa-solid fa-tag" aria-hidden="true"></i>') +
                 '<span class="offer-badge">Oferta</span></div>' +
                 '<div class="offer-body"><h3>' + VX.esc(p.nombre) + '</h3>' +
                 '<div class="offer-price"><b>' + VX.fm(Number(O[p.id])) + '</b><s>' + VX.fm(Number(p.precio_usd)) + '</s></div>' +
@@ -69,7 +69,7 @@ export async function initCatalogo() {
             var fallback = VX.categoryImage(c);
             var src = c.imagen ? VX.imgUrl(c.imagen, { w: 600, h: 420, format: "webp", quality: 80 }) : fallback;
             return '<a class="category-card" href="catalogo.html?cat=' + encodeURIComponent(c.id) + '" data-a="cat" data-id="' + VX.esc(c.id) + '">' +
-                '<div class="category-img"><img src="' + VX.esc(src) + '" data-fallback="' + VX.esc(fallback) + '" alt="" loading="lazy" decoding="async"></div>' +
+                '<div class="category-img"><img src="' + VX.esc(src) + '" data-fallback="' + VX.esc(fallback) + '" alt="" width="600" height="420" loading="lazy" decoding="async"></div>' +
                 '<div class="category-info"><b>' + VX.esc(c.nombre) + '</b><span>Ver productos</span></div></a>';
         }).join("");
         categoryGrid.querySelectorAll("img").forEach(function (img) {
