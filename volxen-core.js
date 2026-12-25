@@ -233,6 +233,10 @@ function toast(t, type = "info") {
 
 function bd() {
     const n = Object.values(K).reduce((a, b) => a + b, 0);
+    const cartLink = $("cartLink");
+    if (cartLink) {
+        cartLink.setAttribute("aria-label", n ? "Carrito " + n : "Carrito");
+    }
     const badges = ["bd", "bd-cart", "bd-form", "bd2"];
     badges.forEach(id => {
         const b = $(id);
@@ -651,7 +655,7 @@ function shell() {
         themeToggle() +
         '<button data-a="menu" aria-label="Abrir menú" class="bg-s2 hover:bg-sf border border-bd text-fg px-2.5 py-2 rounded-lg transition flex items-center gap-1.5"><i class="fa-solid fa-bars text-base"></i><span class="hidden sm:inline text-xs font-bold">Menú</span></button>' +
         '<a href="pedidos.html" id="accountLink" aria-label="Mi cuenta" class="bg-s2 hover:bg-sf border border-bd text-fg px-2.5 py-2 rounded-lg transition flex items-center gap-1.5"><span id="navAccountAvatar" class="nav-account-avatar vx-avatar" data-account-avatar aria-hidden="true"><i class="fa-regular fa-user" style="font-size:.85rem"></i></span><span class="nav-account-name text-xs font-bold" data-account-name>Mi cuenta</span></a>' +
-        '<a href="carrito.html" aria-label="Ver su pedido" class="relative btn-primary hover:bg-g-hover hover:text-fg font-bold px-2.5 py-2 rounded-lg flex items-center space-x-1.5 transition shadow-sm"><i class="fa-solid fa-cart-shopping text-base"></i><span class="hidden sm:inline text-xs">Carrito</span><span id="bd" class="absolute -top-1.5 -right-1.5 bg-fg text-g text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center shadow-sm">0</span></a>' +
+        '<a id="cartLink" href="carrito.html" aria-label="Carrito" class="relative btn-primary hover:bg-g-hover hover:text-fg font-bold px-2.5 py-2 rounded-lg flex items-center space-x-1.5 transition shadow-sm"><i class="fa-solid fa-cart-shopping text-base" aria-hidden="true"></i><span class="hidden sm:inline text-xs">Carrito</span> <span id="bd" class="absolute -top-1.5 -right-1.5 bg-fg text-g text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center shadow-sm">0</span></a>' +
         '</div></div>' +
         '<div class="pb-2"><div class="relative w-full"><input type="text" id="searchInput" aria-label="Buscar productos" placeholder="Buscar productos..." class="w-full input-base placeholder-mu pr-12 focus-ring-g"><button data-search aria-label="Buscar" class="absolute right-1 top-1/2 -translate-y-1/2 px-3 py-2 btn-primary hover:bg-g-hover hover:text-fg rounded transition flex items-center justify-center"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button></div></div>' +
         '<div class="border-t border-bd"><div class="flex space-x-1 overflow-x-auto py-1.5 scrollbar-none font-medium" id="cn"></div></div>' +
