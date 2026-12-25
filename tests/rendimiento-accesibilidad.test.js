@@ -173,6 +173,7 @@ test("las imágenes dinámicas reservan dimensiones y se cargan de forma diferid
     assert.match(inicio, /width="400" height="300" class="w-full h-full object-contain" loading="lazy" decoding="async"/);
     assert.match(producto, /width="260" height="200" loading="lazy" decoding="async"/);
     assert.match(producto, /id="pimg"[^>]*width="1200" height="900"/);
+    assert.equal((core.match(/<img alt="" width="1200" height="900">/g) || []).length, 2);
 });
 
 test("el login de administración usa un main de nivel superior", () => {

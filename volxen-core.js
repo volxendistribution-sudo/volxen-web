@@ -643,7 +643,7 @@ function shell() {
     if (document.body.dataset.shell === "minimal") {
         document.body.insertAdjacentHTML("afterbegin", minimalHeader());
         document.body.insertAdjacentHTML("beforeend", '<div id="ts"></div>' + menuOverlay() + operadoras() +
-            '<div class="zm" id="zm"><button class="zx" aria-label="Cerrar">×</button><img alt=""></div>');
+            '<div class="zm" id="zm"><button class="zx" aria-label="Cerrar">×</button><img alt="" width="1200" height="900"></div>');
         return;
     }
 
@@ -673,7 +673,7 @@ function shell() {
 
     const overlays =
         '<div id="ts"></div>' + operadoras() +
-        '<div class="zm" id="zm"><button class="zx" aria-label="Cerrar">×</button><img alt=""></div>';
+        '<div class="zm" id="zm"><button class="zx" aria-label="Cerrar">×</button><img alt="" width="1200" height="900"></div>';
 
     document.body.insertAdjacentHTML("afterbegin", header);
     document.body.insertAdjacentHTML("beforeend", footer + menuOverlay() + overlays);
