@@ -174,3 +174,11 @@ test("las imágenes dinámicas reservan dimensiones y se cargan de forma diferid
     assert.match(producto, /width="260" height="200" loading="lazy" decoding="async"/);
     assert.match(producto, /id="pimg"[^>]*width="1200" height="900"/);
 });
+
+test("el login de administración usa un main de nivel superior", () => {
+    const html = read("admin.html");
+    assert.match(html, /<main id="lg" class="adm-login" aria-labelledby="admLoginTitle">/);
+    assert.match(html, /<div class="adm-login-art">/);
+    assert.match(html, /<div class="adm-login-main">/);
+    assert.doesNotMatch(html, /<aside class="adm-login-art">/);
+});
